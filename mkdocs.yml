@@ -13,14 +13,7 @@ nav:
                   - Overview: modules/loan-management/screens/2204/portal.md
                   - Operations:
                       - Operation Catalog: modules/loan-management/screens/2204/operations/README.md
-                      - "PAYMENT — Loan repayment":
-                          - Overview: modules/loan-management/screens/2204/operations/payment/README.md
-                          - Business Logic: modules/loan-management/screens/2204/operations/payment/business-logic.md
-                          - Operation Guide: modules/loan-management/screens/2204/operations/payment/user-guide.md
-                          - Accounting Rules: modules/loan-management/screens/2204/operations/payment/accounting.md
-                          - Payment Plan Effects: modules/loan-management/screens/2204/operations/payment/payment-plan.md
-                          - Technical Implementation: modules/loan-management/screens/2204/operations/payment/technical.md
-                          - Operation Errors: modules/loan-management/screens/2204/operations/payment/errors-qa.md
+                      - "PAYMENT — Loan repayment": modules/loan-management/screens/2204/operations/payment.md
                       - "TRANCHE — Loan or tranche disbursement":
                           - Overview: modules/loan-management/screens/2204/operations/tranche/README.md
                           - Business Logic: modules/loan-management/screens/2204/operations/tranche/business-logic.md

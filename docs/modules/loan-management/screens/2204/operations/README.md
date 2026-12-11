@@ -18,7 +18,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 
 | Operation | Description | Availability in supplied configuration |
 |---|---|---|
-| [PAYMENT](payment/README.md) | Ordinary loan repayment | Configured |
+| [PAYMENT](payment.md) | Ordinary loan repayment | Configured |
 | [WOFF_PAYMENT](woff-payment/README.md) | Written-off debt repayment | Configured |
 | [LP_PAYMENT](lp-payment/README.md) | Legal-process debt repayment | Configured |
 | [CLOSE](close/README.md) | Loan closure | Configured |

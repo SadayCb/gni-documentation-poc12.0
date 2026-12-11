@@ -73,7 +73,7 @@ Where available, review the applicable standard or manual allocation and account
 <a id="write-off-and-legal"></a>
 <a id="operation-availability-configuration-snapshot"></a>
 
-Find the operation in the [Operations catalog](operations/README.md). For PAYMENT, use the [Operation Guide](operations/payment/user-guide.md); for other operations, use the [operation-specific guidance](operations/operation-guidance.md).
+Find the operation in the [Operations catalog](operations/README.md). For PAYMENT, use the [PAYMENT](operations/payment.md#operation-fields); for other operations, use the [operation-specific guidance](operations/operation-guidance.md).
 
 ## Schedule preview
 

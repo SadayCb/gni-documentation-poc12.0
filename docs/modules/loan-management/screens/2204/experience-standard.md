@@ -46,3 +46,7 @@ During the pilot, the original operation profile and source registers remain aut
 4. Reconcile all source facts, operation coverage, links, QA IDs and approval status; strict build and browser checks before handoff.
 
 The original static review branch and main branch remain unchanged. The new layout does not imply operational or accounting certification.
+
+## Single-page operation reference trial
+
+PAYMENT is now presented as one standalone Markdown reference: operations/payment.md. The description, rules, inputs, process, plan, accounting, dependencies and error conditions appear on the same page. Use heading links for navigation and shared package links for deeper technical detail. The previous topic files are retained for link compatibility during the trial, not included in the primary MkDocs navigation. Apply the single-page layout to other operations only after review.
