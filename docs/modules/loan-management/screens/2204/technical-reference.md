@@ -93,7 +93,7 @@ The unique review key is page, TYPE, table name where applicable, and field name
 | Attribute | Meaning in this review | Source counts |
 |---|---|---|
 | REQUIRED_CND / REQ_BL | Requirement condition and named dependency list | 44 nonempty conditions; 28 dependency lists |
-| READONLY_CND / READ_BL | Read-only condition and dependency list | 80 conditions; 35 dependency lists |
+| READONLY_CND / READ_BL | Read-only condition and dependency list | 80 conditions; 34 dependency lists |
 | DISABLE_CND / DISABLE_BL | Disable condition and dependency list | 39 conditions; 19 dependency lists |
 | HIDE_CND / HIDE_BL | Hide condition and dependency list | 3 conditions; zero dependency lists |
 | INITIAL_DSP | Initial display code | RDO 57; DSB 20; REQ 8; blank 17 |
