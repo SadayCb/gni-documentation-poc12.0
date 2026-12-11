@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -493,3 +493,8 @@ The 27-code catalog now has a source-derived profile for every code, including i
 The main controller exposes separate validation and application paths. STARTTX registers the transaction header view; JUSTDOIT initializes persisted header and account details and runs row validation. An explicit VALIDATE request can prepare journal entries under the applicable accounting context and invoke the form-close document stage, then returns without running normal application, posting, history or ENDPROCESS. It is therefore not a read-only validation routine. All other requests follow the normal execution branch; the outer caller's request contract remains to be verified.
 
 For insert/update, ordinary operations apply business changes before booking, whereas CLOSE and DEL_FROM_NPL book first. For deletion, those closure-related operations erase in the first pass; other operations erase in the second pass. History is generated after the two passes. Insert/update from APEX or SS additionally invokes overdue correction before document processing and final transaction state. Actual approval, authorization, commits and recovery remain outside this routine's demonstrated contract. See [main controller](technical-reference.md#stage-41-main-controller).
+
+
+## Stage 4.2 — Master/detail responsibilities
+
+The main controller consumes operation detail for schedule, account allocation, proposed loan terms, floating rates, stop intervals and tranche processing. The seven detail controller bodies provide similar transaction-broker lifecycle hooks; they are not seven independent implementations of these financial operations. Group 3 is the current-loan information snapshot and group 4 the proposed information record, as established by page 3 collection fetch/upsert and main-controller consumption. A01 establishes page-level collection persistence calls, not their internal implementation. The detail bodies do not directly update permanent loan tables or execute accounting journals. Actual collection and log writes, business validation and financial effects must be traced to the persistence/main-controller/shared-service layers. See [detail controller reference](technical-reference.md#stage-42-detail-controllers).

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -85,3 +85,8 @@ WOFF, UN_WOFF and LEGAL_PROC are valid application-list candidates in A28. For a
 ## Controller processing boundary
 
 The application distinguishes validation/preparation from applying and posting an operation. A successful preview or validation is not evidence of final execution, approval or durable database commit. Closure-related operations have a distinct booking/application order. See [common controller lifecycle](business-workflows.md#stage-41-common-controller-lifecycle). Exact UI approval and rejection steps require the remaining workflow review and authorized runtime evidence.
+
+
+## Detail information on the operation form
+
+The operation form separates current loan information, proposed changes, plan, allocation, floating-rate and stop intervals, and tranche details. Which sections are available depends on operation features. A displayed or edited detail record is staged information; the individual detail controller's booking-step hook is not proof of financial posting. See [master/detail responsibilities](business-workflows.md#stage-42-masterdetail-responsibilities). Actual save, approval and cancellation behavior remains subject to collection/persistence and runtime review.

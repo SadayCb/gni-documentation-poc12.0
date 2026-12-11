@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -735,3 +735,99 @@ DO_SCHEDULE_ALLIGNMENT distributes positive payment amounts over open plan rows 
 ### 4.1.6 Dependency and review boundary
 
 The main controller coordinates LOAN_API for plan/account/journal/history and staged metadata, LOAN_TRANCHE_API for tranche-specific processing, LOAN_REPORT_API for feature and eligibility queries, TRN_BROKER for lifecycle state, GLBL_LOV for field events and GLBL_REPORT for documents. Existing shared API documentation may be linked, but the external implementations are not newly audited by this substage. The next substage is the seven detail controllers, including their row-state handling and integration with persisted data. A full workflow, approval model, runtime checks and independent accounting review are still required.
+
+
+## Stage 4.2 — Detail controllers
+
+**Evidence:** A04–A10 (the seven original December 11 body files, directly reopened and compared); A01 page 3 collection processes, especially 24849–24975, 25031–25033, 25093 and 25171–25187; A02 selected collection and persisted-detail consumers. The corresponding seven specifications, table/view DDL and runtime broker trace were not supplied. Routine definitions are body inventory, not proof that all routines are public.
+
+### 4.2.1 Data responsibilities and source inventory
+
+| Evidence | Controller | Physical lines | Defined routines | Detail responsibility |
+|---|---|---:|---:|---|
+| A04 | KRD2204_1_API | 217 | 19 | Payment-plan rows |
+| A05 | KRD2204_2_API | 238 | 19 | Account balance, allocation and payment/counter-account details |
+| A06 | KRD2204_3_API | 228 | 19 | Current-loan information snapshot |
+| A07 | KRD2204_4_API | 228 | 19 | Proposed loan parameters |
+| A08 | KRD2204_5_API | 229 | Floating-rate intervals |
+| A09 | KRD2204_6_API | 228 | Calculation-stop intervals and account group |
+| A10 | KRD2204_7_API | 227 | Tranche-level transaction amount and schedule-update information |
+| Total | 7 bodies | 1,595 | 133 | Seven detail groups |
+
+The body definitions share a common version marker and lifecycle structure. After removing comments, normalizing case and substituting group-specific identifiers, groups 3–7 have identical active text; group 2 adds an initialized rejection loop, and group 1 has simpler new/amend/erase hooks. These counts describe body definitions rather than distinct business capabilities.
+
+### 4.2.2 Shared routine register
+
+| Routine(s) | Source-observed responsibility |
+|---|---|
+| GETVER | Return package version marker |
+| ASSERT# | Delegate assertion with cached transaction and row context; no direct invocation in the active body identified |
+| GETRECORD | Linear lookup of a row FID in the cached collection; returns unpopulated record if no match |
+| STARTTX | Register the matching detail log view with the broker |
+| INIT | Set broker initialization step, resolve workflow process and transaction argument, bulk-load matching TX_FID rows |
+| VALIDATE_ROW | Mark validation step and invoke diagnostic logging; no explicit field predicate or financial validation in body |
+| VALIDATE_ALL | Mark validation step; no cross-row business predicate |
+| SET_PROCESS_PARAMETER | Resolve user-limit value through broker and set workflow LIMIT parameter |
+| DO_NEW / DO_AMMEND / DO_ERASE | Row lifecycle hooks; behavior differs slightly by group (below) |
+| AFTER_TX | Empty hook |
+| BOOK_NEW | Record booking step only; no explicit posting |
+| BOOK_ERASE | Empty action for ERASE, REVERSE and fallback |
+| DOCUMENT | Empty hook |
+| REJECT_PROCESS | Empty except group 2 initialization and empty row loop |
+| ENDPROCESS | Empty hook; no explicit final transaction state |
+| JUSTDOIT | Initialization, validation, row-state dispatch, booking-step loop and final hooks |
+| SET_MULTI_ITEM | Initialize response, delegate UI condition refresh and finalize response |
+
+This register contains 19 definitions per body (two functions and 17 procedures). All seven share INIT at lines 49–60 and validation/limit routines at 65–85. The logging method's name alone does not establish whether it raises or merely records a diagnostic; its implementation is not part of this review. The broker-derived limit parameter differs from the main controller's current fixed-value workflow parameter; effective approval precedence needs outer-workflow evidence.
+
+### 4.2.3 Lifecycle variants and exact source locations
+
+| Group | DO_NEW | DO_AMMEND | DO_ERASE | REJECT_PROCESS | JUSTDOIT | SET_MULTI_ITEM |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 87–90 | 92–95 | 96–99 | 129–132 | 139–196 | 200–215 |
+| 2 | 92–98 | 100–109 | 112–118 | 153–159 | 161–219 | 220–235 |
+| 3 | 88–94 | 95–104 | 106–112 | 146–149 | 151–209 | 210–225 |
+| 4 | 88–94 | 95–104 | 106–112 | 146–149 | 151–209 | 210–225 |
+| 5 | 89–95 | 96–105 | 107–113 | 147–150 | 152–210 | 211–226 |
+| 6 | 88–94 | 95–104 | 106–112 | 146–149 | 151–209 | 210–225 |
+| 7 | 88–94 | 95–104 | 106–112 | 145–148 | 150–208 | 209–224 |
+
+Group 1 marks the new-row broker step; amend and erase hooks are empty. Groups 2–7 assign the row FID, retrieve the cached record and set the corresponding broker step. Their amend hook additionally tests SQL%ROWCOUNT and falls back to DO_NEW if it is zero. No active UPDATE appears immediately before that test in the body; the implicit cursor value may depend on preceding or called SQL. Do not interpret this as proof of an update-or-insert implementation. Group 2's rejection hook initializes and iterates its rows but performs no explicit per-row rejection action. Other rejection hooks are empty. None of these bodies has active direct INSERT/UPDATE/DELETE on loan tables, explicit journal posting, COMMIT, ROLLBACK or SAVEPOINT. Effects of broker and logging calls remain external.
+
+### 4.2.4 Transaction and per-row state
+
+```mermaid
+flowchart TD
+  A["Detail JUSTDOIT"] --> B["INIT: load transaction rows"]
+  B --> C["Validate each row and all rows"]
+  C --> D{"VALIDATE request?"}
+  D -->|Yes| E["Return"]
+  D -->|No| F["Read persisted row state"]
+  F --> G{"I / U / D"}
+  G -->|I| H["DO_NEW"]
+  G -->|U| I["DO_AMMEND"]
+  G -->|D| J["DO_ERASE"]
+  H --> K["After all rows: AFTER_TX"]
+  I --> K
+  J --> K
+  K --> L["BOOK_NEW step for every loaded row"]
+  L --> M["DOCUMENT and ENDPROCESS hooks"]
+```
+
+INIT loads by TX_FID from the corresponding SSV detail view, without an explicit STATE exclusion in that query; the view definition was not supplied. JUSTDOIT subsequently retrieves each row's STATE from the matching base log using its FID and assigns the package transaction argument. I/U/D dispatch is based on that value, not necessarily the original header transaction argument. If the base row query returns no result, the package variable is not reset in the loop; stale-state reuse is a test target. The searched CASE has no ELSE, so a value outside I/U/D requires verification of exception handling and valid row-state contracts. Multiple matching base rows would leave the last iterated value; uniqueness has not been independently established. Amendment/deletion flags are assigned but their conditional booking block is commented out. The active second loop calls BOOK_NEW for every loaded row, including deletion rows if they were loaded. This records a broker step, not a financial journal. There is no active call to BOOK_ERASE in JUSTDOIT. An explicit VALIDATE returns before state dispatch and the booking loop. Errors are logged, the transaction is marked erroneous and the exception is re-raised; the order and effects of external error handlers remain unverified.
+
+SET_MULTI_ITEM derives an item suffix and calls the shared UI refresh with an unpopulated local field array; no group-specific business field transformation is present. The supplied item value is not used by the active body. On exception it finalizes JSON and logs the error, without an explicit re-raise. Verify shared response handling separately from transaction errors.
+
+### 4.2.5 Integration with the main controller and APEX
+
+| Group | Source-confirmed downstream use |
+|---|---|
+| 1 | A02 925–965: permanent plan snapshot/replacement from nondeleted persisted rows when feature enabled; 2185–2225: collection or persisted plan output by caller |
+| 2 | A02 110–182: caller-specific projection; 1152–1168: tranche account input; 1212–1224: account creation iterates persisted detail without an explicit state exclusion; 2875–2891: APEX staged allocation |
+| 3 | A01 24849–24975: current-loan collection fetch/upsert; A01 25093: collection apply; no dedicated group 3 consumption identified in A02 |
+| 4 | A02 739–765: exact proposed-information row read by transaction when NEW_INFO enabled; A01 page 3 proposed-parameter upsert |
+| 5 | A02 825–864: proposed floating-rate replacement; 1798 and 1849: caller-specific interval reads for generation |
+| 6 | A02 866–918: proposed all/PEN stop replacement; 1815 and 1872: caller-specific plan inputs; 2556: staged WOFF stop |
+| 7 | A02 1170–1193: nondeleted persisted tranche records passed to shared tranche service; 2896–2908: APEX staged tranche results |
+
+Group 3's current-information snapshot and group 4's proposed terms have different responsibilities. Group 4's exact-row read does not establish that multiple or missing rows are impossible. Group 2's tranche account conversion and account-creation iteration need independent field/state reconciliation. A01 confirms separate collection routines for detail creation, fetch, upsert and application; it does not establish their internal row-state persistence rules. No direct calls from the main controller to the seven detail JUSTDOIT bodies are identified in A02. The transaction broker's invocation order, view filtering, approval authority and persistence mechanisms remain to be established in later substages. The next substage is collection management (4.3).

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -202,3 +202,22 @@ These are static QA targets, not confirmed defects or successful test results.
 | Shared operations | Conditional booking, reverse-update, overdue correction, documents and context restoration |
 
 No runtime tests or database mutations were performed. The previous DEL_FROM_NPL profile was corrected after directly reviewing the collateral helper: the shared closure branch calls it, but actual guarantee release/erasure is CLOSE-only.
+
+
+## Stage 4.2 — Detail controller QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Seven body/spec contracts | Verify public declarations, broker registration and actual invocation order |
+| Detail INIT | TX_FID isolation, reused sessions, empty details and view-level state filtering |
+| Row state dispatch | I/U/D, missing base row, unexpected state and uniqueness; confirm stale-state risk |
+| Group 1 vs groups 2–7 | Empty amend/erase hooks versus step-recording hooks; verify actual persistence owner |
+| Amendment fallback | SQL%ROWCOUNT after broker call; distinguish hook fallback from real DML upsert |
+| Booking-step loop | Verify behavior for deletion rows and repeated execution; no independent posting inferred |
+| Validation and rejection | Logging contract, no explicit local business predicates, group 2 rejection initialization and empty hooks |
+| Workflow limit | Reconcile detail broker-derived limit with main controller parameter and approved workflow |
+| UI errors | JSON finalization, unused event value and shared field refresh response |
+| Master/detail linkage | Current/proposed records, exact-one group 4 row, group 2 state and account mappings, tranche details |
+| Transaction recovery | Broker error state, re-raise and outer commit/rollback ownership |
+
+These are static review observations and test targets, not confirmed defects. A04–A10 were reopened and compared; package specifications, log-view DDL, broker runtime trace and collection internals remain outside this substage.
