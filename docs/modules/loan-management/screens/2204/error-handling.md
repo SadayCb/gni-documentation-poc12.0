@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -306,3 +306,21 @@ A02/A20/A22 were reopened directly. The current underlying shared LOAN_API and L
 | Controller state and accounting errors | Reconcile posting result, plan control, history, status and outer transaction recovery |
 
 For each supported operation capture synthetic input, expected accounting roles and balances, actual journal and ledger output, relevant plan/contract changes, and reviewer decision in the authorized internal test record. No test has been executed or approved. This substage documents configuration and source call sites, not financial certification.
+
+
+## Stage 5.2 — Payment plan QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| All 27 codes | Reconcile 11 conditional ordinary features, 23 plan-control Y flags, latent code and application-list availability |
+| Update types 0–4 | Actual configured labels, applicable product/operation, copy/align vs generation vs interest recalculation |
+| Partial and excess payment | Paid/unpaid conservation, duplicate-date allocation, future/zero rows and logical paid date |
+| Tranche disbursement | Before/on/after maturity, ordinary amount addition vs separate tranche creation |
+| Schedule/maturity/restructuring | Proposed terms, generation cutoffs, paid history, empty output and contract vs plan-end metadata |
+| WOFF / UN_WOFF | Status-specific types, paid/unpaid split, zero rows, WOFF-only generation and restored totals |
+| Interest and grace | Fixed/floating rates, stop interval boundaries, grace, type-3 carry and ON_DUE_DAY behavior |
+| Residual balance | Approved sign convention, account grouping, and closure only when intended balance conditions hold |
+| Preview and application | APEX vs SS/OAPI vs DIRECT, staged row ownership, duplicate staging, valid nonempty plan and snapshot/replacement |
+| Plan control and reversal | Caller-specific control, independent journal/account reconciliation and authorized recovery |
+
+No runtime test has been executed. The above is an internal test-design register, not a finding that any specific loan plan is incorrect. The current update-type lookup, temporary-table DDL and shared-service implementations remain evidence gaps.

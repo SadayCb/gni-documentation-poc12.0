@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -566,3 +566,19 @@ Voucher preparation resolves configured operation-specific query results into de
 | DISBURSE_LOAN | Query present, no template in supplied extract or maintainer's follow-up | Confirm actual initial-disbursement route before asserting a journal outcome |
 
 All entries describe configured roles, not executed debits/credits or accounting-policy approval. The applicable amount, currency, account existence, product-specific rules, posting sequence and actual ledger balances require authorized validation. See [accounting architecture](technical-reference.md#stage-51-accounting-and-voucher-architecture). No exact GL mappings, account coordinates, raw query text or executable requirement configuration are reproduced.
+
+
+## Stage 5.2 — Payment plan business review
+
+A plan preview, persisted proposed plan, permanent plan and actual loan-account balance represent different states. Eleven catalog operations define the ordinary-plan feature, conditional on the loan not having tranche information; 23 configure the separate plan-control flag. The full 27-code matrix is in the [technical reference](technical-reference.md#stage-52-payment-plan-changes).
+
+| Business event | Source-derived plan effect | Review requirement |
+|---|---|---|
+| Ordinary repayment / written-off repayment | Allocate to existing plan; applicable update type selects regeneration or interest recalculation | Verify paid amounts, dates, outstanding principal, interest and account balance |
+| New disbursement through TRANCHE | Ordinary plan incorporates additional amount, or follows separate tranche creation path | Verify new principal, maturity, grace and product rules |
+| Schedule change / maturity change / restructuring | Generate from applicable current or proposed terms; operation-specific history retention differs | Confirm approved terms and historical paid rows, especially REST |
+| Interest stop / rate change | Generate applicable ordinary plan with proposed rate/interval data; rate change also has a tranche route | Confirm stop boundaries, accrual, remaining interest and unchanged terms |
+| Write-off / restoration | Map unpaid portions between normal and written-off types; WOFF can additionally regenerate | Confirm paid history, outstanding balances and status mapping |
+| Closure, legal, limit and penalty-only changes | No ordinary-plan feature in supplied configuration; other effects may be delegated | Do not infer a plan rewrite solely from a code name or plan-control flag |
+
+The repayment update types 1/2 select schedule generation, while 3/4 select interest recalculation within the ordinary-plan gate. Type 0 does not enter either dedicated recalculation branch. The exact business labels and permitted choices require the current update-type configuration; no label is inferred. INT_REDEMP has a conditional ordinary-plan feature but no explicit copy/generation branch and is invalid in the reported application list. These are static descriptions rather than instructions to execute a particular update type. The analyst must confirm expected plan invariants and the approved product behavior using synthetic fixtures before sign-off.

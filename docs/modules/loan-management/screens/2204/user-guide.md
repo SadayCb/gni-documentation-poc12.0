@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -120,3 +120,8 @@ The operation form uses common loan, tranche, report and transaction services. T
 ## Accounting review after operation submission
 
 Depending on the operation, configured accounting entries may be prepared before actual posting. Some operations change loan parameters or plans without a dedicated voucher query. A successful form save, preview or validation alone is not financial completion. Confirm the authorized transaction and accounting status through the approved workflow. See [accounting business review](business-workflows.md#stage-51-accounting-business-review). Detailed account mappings and ledger examples require internal analyst approval; no verified posting screenshot is available.
+
+
+## Reviewing the repayment plan
+
+Where the operation supports a plan preview, review the applicable dates, principal and interest amounts, paid amounts and remaining balances before submission. For tranche-enabled loans review the separate tranche information. An operation may update contract terms, penalty intervals or balances without enabling the ordinary plan preview. The schedule update option must follow the approved product and operation rules; exact configured labels and runtime outcomes have not been verified. A preview is staged data, not proof of permanent plan replacement or approval. See [payment plan business review](business-workflows.md#stage-52-payment-plan-business-review).

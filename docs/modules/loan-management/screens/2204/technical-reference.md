@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1218,3 +1218,92 @@ CREATE and POST are separate calls, not a single atomic accounting operation. Th
 | Posting and lifecycle | Obtain a synthetic transaction trace from prepared journal through posted ledger, history and final state |
 
 Accounting/business owners should approve the expected debit and credit roles, nominal/local amounts, exchange-rate date/basis, plan and contract effects, and any required reversals for each supported operation. Keep actual GL matrix, internal account identifiers and detailed posting traces in the authorized internal review environment. No accounting queries or postings were executed in this documentation session. Stage 5.2 will consolidate the payment-plan change paths and invariants.
+
+
+## Stage 5.2 — Payment plan changes
+
+**Evidence:** A02 272–581, 916–965, 1142–1209, 1288–1295, 1459–2274, 2820–2934; A14 schedule field metadata; A15 all 27 rows; relevant A01 item declarations. These original December 11 files were reopened directly. A24/A28 account-type and application-list reconciliation is inherited from earlier review. Central [create_schedule](../../loan-api/api-reference.md#create-schedule), [do_plan_control](../../loan-api/api-reference.md#do-plan-control) and [tranche operation](../../loan-tranche-api/api-reference.md#do-tranche-operation) are references, not newly audited shared package implementations. No calculation or database transaction was executed.
+
+### 5.2.1 Complete operation-to-plan matrix
+
+The ordinary feature column denotes the supplied A15 KRD2204_1 definition, not an actual evaluated result. All 11 present definitions are conditional on the loan's no-tranche-information flag. The plan-control column is independent and BOOK_NEW checks it for APEX/SS callers. In the table, a latent branch is code present inside a feature gate that is not enabled by the supplied operation row. Tranche route denotes application dispatch in A02, not proof that the shared service successfully executes the operation. External/partial paths remain unverified.
+
+| Operation | Ordinary feature | Ordinary-plan path | Tranche application boundary | PLAN_CONTROL |
+|---|---|---|---|---|
+| DISBURSE_LOAN | Absent | No dedicated path established | Upstream unverified | Y |
+| TRANCHE | Conditional | Copy/align; generate if existing maturity not past; logical-date adjustment if past | CREATE_TRANCHE | Y |
+| CREATE_ACCOUNT | Absent | No ordinary rewrite established | Allowed, no tranche payment call | Y |
+| PAYMENT | Conditional | Copy/align; type 1/2 generate, 3/4 recalculate interest | PAYMENT service | Y |
+| AUTO_PAYMENT | Absent | Indirect through resolved repayment codes, inherited API reference | Upstream unverified | Y |
+| WOFF_PAYMENT | Conditional | Copy/align; type 1/2 generate, 3/4 recalculate interest | PAYMENT service | Y |
+| LP_PAYMENT | Absent | Latent copy/align and repayment update branches | PAYMENT service | N |
+| CLOSE | Absent | Latent copy/align and balance-closure branch | PAYMENT service | N |
+| INCREASE_LIMIT | Absent | Limit metadata, not ordinary plan | Allowed, no tranche payment call | N |
+| DECREASE_LIMIT | Absent | Limit evaluation/metadata, not ordinary plan | Allowed, no tranche payment call | N |
+| CLOSE_LIMIT | Absent | No dedicated path established | Not listed as supported | Y |
+| UPD_SCHEDULE | Conditional | Copy/align and generation, maturity-gated | Ordinary selection; not listed in tranche application | Y |
+| CHANGE_END_DATE | Conditional | Copy/align and generation, maturity-gated | Ordinary selection; not listed in tranche application | Y |
+| REST | Conditional | Generation without initial ordinary copy, maturity-gated | Ordinary selection; not listed in tranche application | Y |
+| PROLONGATION | Absent | Partial amount initialization only | Not listed as supported | Y |
+| CAPITALIZATION | Absent | Partial proposed calculation behind unconfigured feature | Not listed as supported | Y |
+| REST_WITH_FROZEN | Absent | No dedicated path established | Not listed as supported | Y |
+| STOP_INT | Conditional | Copy/align and generation, maturity-gated | Ordinary selection; not listed in tranche application | Y |
+| STOP_PEN_INT | Absent | Penalty stop detail, not ordinary rewrite | Allowed, no tranche payment call | Y |
+| CHANGE_INT | Conditional | Copy/align and generation, maturity-gated | PAYMENT service | Y |
+| CHANGE_PEN_INT | Absent | Rate/flow metadata, not ordinary rewrite | Allowed, no tranche payment call | Y |
+| INT_REDEMP | Conditional | Feature enabled conditionally but no explicit copy/generation path; invalid application-list row | Not listed as supported | Y |
+| PEN_REDEMP | Absent | No ordinary rewrite established; invalid application-list row | Not listed as supported | Y |
+| WOFF | Conditional | Status mapping and maturity-gated generation | PAYMENT service | Y |
+| UN_WOFF | Conditional | Status mapping without explicit generation | PAYMENT service | Y |
+| DEL_FROM_NPL | Absent | Latent copy/align; closure path separate | Not listed as supported | Y |
+| LEGAL_PROC | Absent | Legal-account recognition, not ordinary rewrite | Allowed, no tranche payment call | Y |
+
+Totals: 11 conditional ordinary features, 16 absent; 23 plan-control Y, four N (CLOSE, LP_PAYMENT, INCREASE_LIMIT, DECREASE_LIMIT). Of the 11 feature-bearing codes, ten are valid in A28 and INT_REDEMP is invalid. Code references to COURT_DECISION in the residual-balance branch do not add an operation to the A15 catalog. All operation-specific profile qualifications in Stage 3 continue to apply.
+
+### 5.2.2 Event, update type and allocation boundaries
+
+A02 2924–2934 enters UPDATE_PAYMENT_PLAN on applicable non-null amount, schedule-update-type, recreate-schedule or manual-detail-create events. CREATE_SCHE triggers the recreate-schedule flow through the APEX action. The feature evaluator gates ordinary-plan construction; the form also has a separate allocation path for tranche information. A02 2820–2856 derives schedule-update availability from allocation output/manual principal detail and can restore the loan default update type; otherwise the form uses type 0. A14 declares a schedule-update-type LOV and a read-only condition containing an unconditional true term; actual framework/UI behavior requires confirmation. The present sources do not supply the complete deployed update-type lookup. Do not assign business labels to codes 0–4 based on guesses.
+
+| Type | Source-confirmed ordinary repayment behavior |
+|---|---|
+| 0 | Copy/align where the applicable feature and operation permit; neither explicit generation nor interest-recalculation type branch |
+| 1 | Generate schedule via shared service; replace relevant future rows and represent applicable excess allocation as paid logical-date rows |
+| 2 | Same generation branch; additional same-annuity/floating-rate compatibility check |
+| 3 | Interest recalculation with additional accumulated-interest handling for zero-principal/grace cases |
+| 4 | Interest recalculation without the type-3-only accumulation branch |
+
+The generation/recalculation type lists include PAYMENT, WOFF_PAYMENT and LP_PAYMENT; LP_PAYMENT's feature is absent in A15. A02 691–694 explicitly validates types 0–4 for PAYMENT and LP_PAYMENT, not WOFF_PAYMENT in that particular check. Type 1/2 generation has checks for editable/special and standard schedule compatibility, and type 2 has a multiple-floating-interval restriction when same annuity is Y. The behavior of message/field-clear helpers and approved allowed combinations must be confirmed. The matrix does not establish that every update type is selectable or valid for every contract.
+
+### 5.2.3 Ordinary-plan transformation
+
+1. Reload contract context and evaluate the ordinary-plan feature (1477–1481). Clear the temporary plan workspace and derive remaining MAIN/INT plan-enabled amounts from account detail (1490–1504). WOFF/UN_WOFF do not subtract staged payment amounts in that initialization.
+2. WOFF/UN_WOFF map existing rows to target-status account types (1506–1627); paid portions are represented as closed original-type rows and unpaid open portions as target-type rows. Other listed codes copy existing rows and align eligible account payments (1629–1678). REST is not in that initial copy list. The copy list also includes latent CLOSE, LP_PAYMENT and DEL_FROM_NPL paths.
+3. For TRANCHE after existing maturity, update/insert current logical-date principal and interest rows (1680–1749). For the seven maturity-gated generation operations (TRANCHE, REST, UPD_SCHEDULE, STOP_INT, WOFF, CHANGE_INT, CHANGE_END_DATE), use existing contract maturity as the entry gate (1751–1759). For the repayment family, types 1/2 enter generation independently of that maturity predicate.
+4. Populate schedule inputs from proposed APEX form data for six applicable operations (REST, UPD_SCHEDULE, STOP_INT, WOFF, CHANGE_INT, CHANGE_END_DATE), or current plan/contract with optional persisted/current intervals for other cases (1763–1969). For STOP_INT with calculation-in-stop disabled, include applicable virtual-interest balance in the proposed remaining-interest input. For ordinary TRANCHE add requested principal. Preserve the distinction between header amount and plan-enabled amounts.
+5. Apply applicable grace and compatibility processing, clear the schedule output workspace and call the shared generator (1971–2030). Repayment regeneration removes temporary rows from the first generated date and adds applicable excess-over-plan paid rows on the logical date (2032–2072). Other generation uses a different cutoff (2074–2085). Generated MAIN/INT rows are inserted using status-specific account types (2088–2117). Do not assume preservation of all original history or that an empty generated schedule is safe.
+6. Repayment types 3/4 can recalculate interest when a positive MAIN allocation exists (2120–2156). The residual-balance branch may mark open plan rows closed if its calculated balance is zero (2158–2183). The balance sign convention and account-type join cardinality require explicit internal reconciliation; the branch is not evidence that an actual loan balance is zero.
+7. Dispatch the resulting rows according to caller and clear the document-specific temporary workspace (2185–2274). No shared generator or downstream accounting result was executed in this review.
+
+### 5.2.4 Alignment and interest calculation
+
+DO_SCHEDULE_ALLIGNMENT (272–350) uses cumulative unpaid amounts ordered by plan date for the specified plan-enabled account type, allocating a positive payment up to each due amount and assigning the logical payment date. Future-dated rows are forced open even if fully allocated. The positive-payment branch also closes zero-amount rows due on or before the logical date. Negative inputs emit a message; zero/NULL do not take the positive branch. Multiple same-date rows, null amounts, excess payment and row cardinality must be tested rather than assuming unique dates or total conservation.
+
+RECALCULATE_INT_PAYMENT_PLAN (352–581) returns early for ON_DUE_DAY posting. It uses remaining principal, carried interest, applicable overdue principal, rate/stop intervals and the shared day-count function. For fixed rate the conceptual interest component is remaining principal multiplied by annual rate divided by 100 and the calculated day-count factor. Floating-rate paths accumulate applicable interval contributions; grace can suppress interest calculation. Type 3 has additional carry-forward logic, and both types update the matching interest row with rounded planned interest plus previously paid amount and update the remaining principal on matching plan rows. The source does not establish a universal financial formula or approved rounding policy. Review fully contained, boundary-crossing and overlapping stop intervals, missing rate coverage, corresponding MAIN/INT rows, null values and day-count conventions against approved fixtures. No numeric result is claimed.
+
+### 5.2.5 Preview, persistence, application and control
+
+| State / caller | Data destination and meaning |
+|---|---|
+| Temporary generation | LOAN_TEMPORARY_PAYMENT_PLAN and shared schedule output workspace; actual table isolation unverified |
+| APEX | KRD2204_1 collection, staged preview (A02 2185–2188); report projection is not permanent plan |
+| SS / OAPI | Insert SS_KRD2204_1_LOG rows with transaction/master context (2189–2226); repeated staging behavior unverified |
+| DIRECT | Direct delete/insert of permanent LOAN_PAYMENT_PLAN (2227–2261); no tranche-enabled output supported by that branch |
+| DO_NEW ordinary application | Snapshot then replace permanent plan using persisted nondeleted group 1 detail (916–965); derive maximum plan date and stage plan-end metadata |
+| BOOK_NEW plan control | Separate call to LOAN_API.DO_PLAN_CONTROL for APEX/SS when configured Y (1288–1295); not conditional on successful journal posting in this local branch |
+| Tranche application | CREATE_TRANCHE or DO_TRANCHE_OPERATION PAYMENT as applicable; distinct shared implementation |
+
+The persisted replacement reads group 1 by transaction and deletion state; correct document/master association, nonempty valid staged plan and history retention are critical invariants for authorized internal verification. Direct replacement and normal application are distinct paths; do not assume identical snapshots, metadata or rollback behavior. The plan report, plan-control call and journal are separate evidence. The local controller does not independently establish atomicity or the result of the shared plan control.
+
+### 5.2.6 Review acceptance criteria
+
+For supported operations, obtain synthetic before/after plan and account snapshots, expected and actual paid/unpaid totals, date and status transitions, ordinary/tranche distinction, interest and grace results, and reviewer-approved balance reconciliation. Check the appropriate logical-date boundary (before/on/after maturity), empty-result and repeated-staging cases, status mapping, plan-end vs contractual maturity and rollback behavior. The missing update-type lookup, temporary-table definitions, current shared package bodies and runtime traces remain open. Stage 5.3 will analyze reversal and recovery. No raw financial data or executable configuration is published.
