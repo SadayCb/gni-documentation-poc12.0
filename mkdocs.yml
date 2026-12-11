@@ -1,5 +1,5 @@
 site_name: GNI Software Documentation
-site_description: Banking modules and source-backed Oracle PL/SQL package documentation
+site_description: Banking modules, APEX screens, business processes and source-backed Oracle PL/SQL package documentation
 docs_dir: docs
 nav:
   - Home: index.md
@@ -8,27 +8,39 @@ nav:
       - "Customer Onboarding": modules/customer-onboarding/README.md
       - "Loan Management":
           - Module Overview: modules/loan-management/README.md
-          - LOAN_API:
-              - Overview: modules/loan-management/loan-api/README.md
-              - API Reference: modules/loan-management/loan-api/api-reference.md
-              - Workflows: modules/loan-management/loan-api/workflows.md
-              - Data Model: modules/loan-management/loan-api/data-model.md
-              - Dependencies: modules/loan-management/loan-api/dependencies.md
-              - Error Handling: modules/loan-management/loan-api/error-handling.md
-          - LOAN_TRANCHE_API:
-              - Overview: modules/loan-management/loan-tranche-api/README.md
-              - API Reference: modules/loan-management/loan-tranche-api/api-reference.md
-              - Workflows: modules/loan-management/loan-tranche-api/workflows.md
-              - Data Model: modules/loan-management/loan-tranche-api/data-model.md
-              - Dependencies: modules/loan-management/loan-tranche-api/dependencies.md
-              - Error Handling: modules/loan-management/loan-tranche-api/error-handling.md
-          - LOAN_CATEGORY_API:
-              - Overview: modules/loan-management/loan-category-api/README.md
-              - API Reference: modules/loan-management/loan-category-api/api-reference.md
-              - Workflows: modules/loan-management/loan-category-api/workflows.md
-              - Data Model: modules/loan-management/loan-category-api/data-model.md
-              - Dependencies: modules/loan-management/loan-category-api/dependencies.md
-              - Error Handling: modules/loan-management/loan-category-api/error-handling.md
+          - Screen Documentation Standard: modules/loan-management/screen-documentation-standard.md
+          - Business Processes:
+              - Process Catalog: modules/loan-management/business-processes/README.md
+          - Screens:
+              - Screen Catalog: modules/loan-management/screens/README.md
+              - "2204 (Pilot — Draft)":
+                  - Overview: modules/loan-management/screens/2204/README.md
+                  - User Guide: modules/loan-management/screens/2204/user-guide.md
+                  - Business Workflows: modules/loan-management/screens/2204/business-workflows.md
+                  - Technical Reference: modules/loan-management/screens/2204/technical-reference.md
+                  - Error Handling: modules/loan-management/screens/2204/error-handling.md
+          - Packages:
+              - LOAN_API:
+                  - Overview: modules/loan-management/loan-api/README.md
+                  - API Reference: modules/loan-management/loan-api/api-reference.md
+                  - Workflows: modules/loan-management/loan-api/workflows.md
+                  - Data Model: modules/loan-management/loan-api/data-model.md
+                  - Dependencies: modules/loan-management/loan-api/dependencies.md
+                  - Error Handling: modules/loan-management/loan-api/error-handling.md
+              - LOAN_TRANCHE_API:
+                  - Overview: modules/loan-management/loan-tranche-api/README.md
+                  - API Reference: modules/loan-management/loan-tranche-api/api-reference.md
+                  - Workflows: modules/loan-management/loan-tranche-api/workflows.md
+                  - Data Model: modules/loan-management/loan-tranche-api/data-model.md
+                  - Dependencies: modules/loan-management/loan-tranche-api/dependencies.md
+                  - Error Handling: modules/loan-management/loan-tranche-api/error-handling.md
+              - LOAN_CATEGORY_API:
+                  - Overview: modules/loan-management/loan-category-api/README.md
+                  - API Reference: modules/loan-management/loan-category-api/api-reference.md
+                  - Workflows: modules/loan-management/loan-category-api/workflows.md
+                  - Data Model: modules/loan-management/loan-category-api/data-model.md
+                  - Dependencies: modules/loan-management/loan-category-api/dependencies.md
+                  - Error Handling: modules/loan-management/loan-category-api/error-handling.md
       - "Anti-Money Laundering (AML)": modules/anti-money-laundering/README.md
       - "Credit Scoring": modules/credit-scoring/README.md
       - "Fraud Detection & Prevention": modules/fraud-detection-prevention/README.md
