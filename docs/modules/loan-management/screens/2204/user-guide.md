@@ -45,3 +45,7 @@ The supplied metadata marks operation, document and description required. Docume
 ## Schedule preview
 
 The loan-schedule region reads the current operation's staged KRD2204_1 collection through a reporting helper. The preview summarizes regular and transit principal and interest plus overdue amounts; deleted rows are excluded. A displayed preview is not evidence that the permanent loan plan was updated. Editable report presentation and collection updates use separate framework helpers; successful saving still requires operation-specific verification.
+
+## Document lookup and dependent field changes
+
+The operation-document search is configured specifically for application 2204. It can use the selected operation's loan lookup rules, with the configured default lookup as fallback. Search results are limited to 100 rows per response. Field events can recalculate required/read-only/disabled masks and refresh related controls; exact visual behavior depends on client interpretation and operation configuration. These are source-observed mechanics, not confirmation of authorization or successful transaction execution.

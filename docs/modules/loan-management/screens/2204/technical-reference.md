@@ -51,7 +51,7 @@ Exact item-name reconciliation for pages 3 and 4: 63 matches, three metadata-onl
 
 The export declares native text fields for operation type, document number and memorandum, while the supplied screenshots show selection controls. Metadata associates these items with LOV configuration. Shared application processes include dynamic JavaScript generation, LOV resolution, dynamic actions, form serialization and editable-report operations. The main controller's SET_MULTI_ITEM contains document/operation change, feature-based field initialization, balance allocation and schedule-related branches.
 
-LOAN_OPERATION_DESC (A15) provides operation-level feature metadata, loan selection SQL and voucher query configuration. The observed controller uses LOAN_REPORT_API.IS_FEATURE_ACTIVE in multiple field initialization and allocation paths. The exact link between configuration evaluation and UI generation requires review of external framework services.
+LOAN_OPERATION_DESC (A15) provides operation-level feature metadata, loan selection SQL and voucher query configuration. The observed controller uses LOAN_REPORT_API.IS_FEATURE_ACTIVE in multiple field initialization and allocation paths. The supplied A20–A22 Bodies establish server-side feature evaluation, metadata generation and event dispatch; the browser-side interpretation and deployment configuration remain separate verification items.
 
 ## Source layer inventory
 
@@ -84,7 +84,7 @@ The remaining method signatures, operation-specific branches, process sequencing
 
 ## Stage 2 — Dynamic field configuration
 
-**Evidence:** current A14 extract, all 102 CSV records (physical lines 1–104 including multiline conditions), A01 full application export, A02 controller Body. Only December 11 supplied files were used. This is an exhaustive field-metadata inventory and a static interaction trace, not a reproduction of executable configuration or proof of runtime rendering. The subsequent A20 and A21 sources establish the LOAN_REPORT_API feature evaluator and EDITABLE_RPT adapter behavior (see section below). GLBL_LOV implementation, IN_LIST ordering, complete custom LOV definitions, client/server enforcement and runtime behavior remain unverified.
+**Evidence:** current A14 extract, all 102 CSV records (physical lines 1–104 including multiline conditions), A01 full application export, A02 controller Body. Only December 11 supplied files were used. This is an exhaustive field-metadata inventory and a static interaction trace, not a reproduction of executable configuration or proof of runtime rendering. The subsequent A20 and A21 sources establish the LOAN_REPORT_API feature evaluator and EDITABLE_RPT adapter behavior (see section below). A22 supplies the GLBL_LOV server-side implementation. Client-side mask application, configured lookup definitions, IN_LIST ordering, external evaluator functions and runtime enforcement remain unverified.
 
 ### 1. Configuration schema and display states
 
@@ -105,7 +105,7 @@ The unique review key is page, TYPE, table name where applicable, and field name
 | LOV_NAME | Configured lookup | 33 assignments across 15 distinct names |
 | HTML_FEATURE | Rendering hint | lov-with-key 8; date 4; lov-wide 1 |
 
-RDO, DSB and REQ are preserved as metadata codes; their names suggest read-only, disabled and required initial display respectively, but the framework's mapping has not been audited. E and D markers are not interpreted as runtime authorization. Empty values do not establish defaults. Required, read-only, disabled and hidden are independent axes, not mutually exclusive. A nonempty condition may be constant NO or evaluate to NULL.
+RDO, DSB and REQ are confirmed initial read-only, disabled and required overrides respectively in A22 DYNAMIC_ACTIONS. The later Rander_Page evaluation is a separate step. E and D markers are not interpreted as runtime authorization. Empty values do not establish defaults. Required, read-only, disabled and hidden are independent axes, not mutually exclusive. A nonempty condition may be constant NO or evaluate to NULL.
 
 ### 2. Item conditions — complete 66-item metadata inventory
 
@@ -229,11 +229,11 @@ A01 lines 215–404 contain the following application process declarations:
 
 | Name / execution point | Observed responsibility |
 |---|---|
-| WriteJS / AFTER_HEADER | Generate dynamic JavaScript through GLBL_LOV.DYNAMI_WRITE_JS for current app/page |
+| WriteJS / AFTER_HEADER | Calls GLBL_LOV.DYNAMI_WRITE_JS, whose current Body returns immediately; no scripts emitted by this routine |
 | LOV_MFS / ON_DEMAND | Delegate lookup name, bind values and search to GLBL_LOV.SET_MULTI_ITEMS |
 | GET_DYNAMIC_ACTIONS / ON_DEMAND | Request dynamic actions for supplied app/page |
 | refresh_apex_items / ON_DEMAND | GLBL.GET_APEX_ITEM_QUE |
-| SET_MULTI_ITEMS / ON_DEMAND | Serialize form then perform dynamic action; actual dispatcher external |
+| SET_MULTI_ITEMS / ON_DEMAND | SERIALIZE_FORM sets trigger context; PERF_DYN_ACT reads submitted form state, dispatches field callbacks and re-evaluates rules |
 | EDITTABLE_RPT_FIELDS / ON_DEMAND | Request editable-report columns through EDITABLE_RPT.RPT_COLUMNS |
 | EDITTABLE_RPT_UPS / ON_DEMAND | Pass collection and report data to EDITABLE_RPT.RPT_SET_COLL |
 | refresh_seq_id / ON_DEMAND | Set current page sequence item and return JSON |
@@ -261,7 +261,7 @@ Source A01 21722–21760, 23362–23383, 24831–25261, 25517–25555, 25678–2
 
 ### 8. SET_MULTI_ITEM — field event execution
 
-A02 lines 2287–2974. Public interface accepts item name/value; most calculations read session/form state through V$ and helper functions. First INIT_JSON and CHANGE_UI_FIELDS; initialize local logical date, document/operation, amount and schedule flags. The main business block runs only when widget mode is not ONLOAD and page ID is 3. Page 4 behavior is not implemented in that main block. Final JSON is called on normal completion, on the local Finalize exception, and in the generic exception handler.
+A02 lines 2287–2974. Public interface accepts item name/value; most calculations read session/form state through V$ and helper functions. First INIT_JSON and CHANGE_UI_FIELDS (both no-op in supplied A22); initialize local logical date, document/operation, amount and schedule flags. The main business block runs only when widget mode is not ONLOAD and page ID is 3. Page 4 behavior is not implemented in that main block. FINAL_JSON is called on normal completion, on the local Finalize exception, and in the generic exception handler; A22 shows it is a no-op, with actual response emission owned by the framework dispatcher.
 
 **Operation/document change (2324–2357; clear_collections at 17–45).** Clear page state through helper except preserved transaction/sequence/state/FID, operation, recreate-schedule, add-payment-details and the changed item. Clear KRD2204_1 and KRD2204_2, delete LOAN_TEMPORARY_PAYMENT_PLAN without a document filter, reset four cached loan records. The actual temp-table scope is not known. TRN_AMOUNT change with allocation exactly 2 exits via Finalize. A non-null document ERR sentinel clears the document and finalizes. Load loan contract, offer, facility and plan records through INIT_GLOBAL_VARIABLES (47–108; cached document check; on failure reset cache, clear document and finalize). For document selection, set description from operation/document and allocation 1; conditionally set amount to offer amount for TRANCHE outside KX/KK/OV. A diagnostic check with 1=2 is inactive.
 
@@ -308,7 +308,7 @@ Review observations: schedule-update read-only contains OR 1=1; schedule LOV P5 
 
 ## Supplemental review — feature evaluator and editable reports
 
-**Current evidence:** A20 LOAN_REPORT_API Body and A21 EDITABLE_RPT Body, supplied after the initial Stage 2 commit. These are source-derived behavior summaries, not a new complete public API reference. The corresponding specifications, GLBL_LOV implementation, actual LOV definitions and most detail collection bodies are not provided. Only derived rules are published; account/customer data, privileged identities, raw diagnostics and executable query text are intentionally omitted.
+**Current evidence:** A20 LOAN_REPORT_API Body and A21 EDITABLE_RPT Body, supplied after the initial Stage 2 commit. These are source-derived behavior summaries, not a new complete public API reference. The corresponding specifications, actual LOV definitions and most detail collection bodies are not provided. The subsequently supplied GLBL_LOV Body is reviewed in sections 16–21. Only derived rules are published; account/customer data, privileged identities, raw diagnostics and executable query text are intentionally omitted.
 
 ### 10. LOAN_REPORT_API — operation feature evaluation
 
@@ -343,7 +343,7 @@ A20 lines 102–257. GET_LOAN_LOV_SQL and GET_LOAN_LOV_QUERY both resolve the op
 | GET_LOAN_LOV_QUERY, missing query | ERR sentinel row with missing-query diagnostic |
 | GET_LOAN_LOV_QUERY, other error | ERR sentinel with diagnostics; do not treat as a valid document |
 
-The second helper describes the query before building its collection projection; only the final bulk-collect dynamic block is active (an earlier constructed block is overwritten). Do not treat the SQL-returning helper and pipelined helper as interchangeable. The supplied export does not establish a direct GET_LOAN_LOV_QUERY call; routing of LOV_OPER_DOC_NO through GLBL_LOV remains pending. Stage 3 will analyze each supplied operation query in its own context without publishing the executable SQL.
+The second helper describes the query before building its collection projection; only the final bulk-collect dynamic block is active (an earlier constructed block is overwritten). Do not treat the SQL-returning helper and pipelined helper as interchangeable. The supplied export does not establish a direct GET_LOAN_LOV_QUERY call; A22 confirms that SET_MULTI_ITEMS invokes GET_LOAN_LOV_SQL for the 2204 operation-document LOV, with fallback to the configured LOV query. Stage 3 will analyze each supplied operation query in its own context without publishing the executable SQL.
 
 ### 12. Schedule and loan attributes
 
@@ -403,4 +403,107 @@ flowchart TD
 
 A20 lines 804–885. GET_LOAN_MESSAGE resolves the message name, subtype and language (default TR-AZ when the language is null), with a second lookup using subtype 1 after the first lookup fails. It replaces four numbered placeholders with supplied values. Missing message fallback depends on process type: overdue/transit, interest calculation, range interest calculation, or general process/subtype text. This is message generation, not the central error-handler contract; missing messages and non-NO_DATA_FOUND errors are not treated identically.
 
-The Body contains 18 function definitions including two GET_LOAN_INFO overloads. The unrelated LOAN_REPORT query (lines 888–1041) is outside the 2204 field/operation supplement. Public visibility of each function cannot be established without its specification. A20/A21 close the evaluator and report-adapter source gaps, but not GLBL_LOV dispatch, client-side condition ordering, custom LOV definitions, IN_LIST ordering, all detail collection handlers or authorization/runtime verification. Stage 3 remains pending; no operation is marked completed by this supplement.
+The Body contains 18 function definitions including two GET_LOAN_INFO overloads. The unrelated LOAN_REPORT query (lines 888–1041) is outside the 2204 field/operation supplement. Public visibility of each function cannot be established without its specification. A20/A21 close the evaluator and report-adapter source gaps. A22 addresses GLBL_LOV dispatch below; client-side condition application, custom LOV definitions, IN_LIST ordering, detail collection handlers and authorization/runtime verification remain open. Stage 3 remains pending; no operation is marked completed by this supplement.
+
+
+## Supplemental review — GLBL_LOV server-side framework
+
+**Evidence:** A22, supplied current GLBL_LOV Body, 3,155 physical lines. References below are to that Body except where A01/A20 are named. This is a scoped framework review for the 2204 interaction lifecycle, not a complete GLBL_LOV API inventory. Its Specification, the client JavaScript and external rule evaluator implementation were not supplied.
+
+### 16. Initial field metadata and rule caching
+
+DYNAMIC_ACTIONS (576–912) provides the initial metadata response. It hashes selected GLBL_#TABLE_FIELDS attributes for the application (453–493), checks GLBL_#APP_BUSINESS_RULES by application/page, and reuses cached metadata when its comparison succeeds; otherwise it regenerates and stores rule lines and trigger items. The hash query is application-scoped rather than restricted to the requested page, with conditional inclusion of shared application-0 rows. Not every configuration attribute is included in the hash. Cache behavior therefore requires verification after metadata changes; no cache invalidation or transaction outcome is inferred from the wrapper.
+
+For the regenerated metadata, it selects current application/page records, plus applicable shared records, and constructs the initial MASK, LOV and HTML_FEATURE entries. Report fields are qualified by their table/region name. The initial display code overrides its corresponding axis, while other axes are determined separately.
+
+| Metadata axis | Initial response mapping |
+|---|---|
+| Required / optional | REQ initial override or constant YES produces Q; otherwise O |
+| Read-only / editable | RDO initial override or constant YES produces R; otherwise E |
+| Disabled / enabled | DSB initial override or constant YES produces D; otherwise B |
+| Hide | Literal YES produces H; otherwise the initial axis is blank |
+| Type and length | Field type, min/max length and format, or resolved lexical metadata |
+| Trigger | E for configured trigger or qualifying dependency reference; otherwise H |
+| Lookup | LOV name, input/output mapping and optional HTML rendering feature |
+
+The trigger-generation check for dependent fields uses the stored dependency lists; not every reference necessarily matches the specific detection expression. The initial MASK is not the full dynamic evaluation of every condition. DYNAMIC_ACTIONS also handles queued report output and invalidates queued item entries for the current app/session before subsequent initialization. No direct explicit commit is present in this procedure.
+
+### 17. Actual event dispatcher and field callback
+
+A01 application process SET_MULTI_ITEMS calls SERIALIZE_FORM then PERF_DYN_ACT (289–301). A22 SERIALIZE_FORM (2277–2288) sets the trigger name only; active form extraction is in F2ARR (494–556), called by PERF_DYN_ACT (1484–1747).
+
+F2ARR normalizes submitted field names to uppercase, keeps full and page-prefix-stripped values, updates recognized APEX page-item session state, and collects relevant editable-report field changes. It uses string-based parsing of the submitted structure, rather than a general JSON parser. The application-level item validity lookup checks application and item name (29–44).
+
+The event dispatcher initializes context, distinguishes the original trigger from the current item, resolves a configured controller from URA_APPLICATION, resets its changed-item and response state, reads form values, and processes applicable changed items. The configured screen-controller mapping itself is external data, so the presence of the dispatcher alone does not prove the deployed mapping for application 2204. A02 supplies the intended 2204 SET_MULTI_ITEM implementation.
+
+| Step | Active behavior |
+|---|---|
+| Request context | Establish application/page/region and original trigger |
+| Submitted values | Populate form-state representation and applicable APEX item session state |
+| ONLOAD | Include non-null configured trigger/LOV items and applicable process context |
+| Changed-item iteration | Process matching app/page or shared field metadata with trigger E or configured LOV, plus applicable framework events |
+| Controller | Invoke configured SET_MULTI_ITEM callback with field name and value |
+| LOV | Resolve selected value and output mappings after controller callback where configured |
+| Final masks | Invoke Rander_Page for affected fields |
+| Response | Emit framework JSON via FINAL_JSON_PRIVATE |
+
+The original trigger and current field can differ during cascading changes. The loop condition depends on the changed-item queue length, which can grow when new values are set. This is not a guarantee of a particular number of callback invocations or of a fixed order among equal-priority metadata rows. A missing callback error is handled locally; other exceptions reach the enclosing dispatcher handler. Actual deployment and error presentation require runtime verification.
+
+### 18. Dynamic required/read-only/disabled/hidden rules
+
+Rander_Page (913–1098) materializes changed item names in a working list and selects affected field metadata. It uses field/condition references and region context; shared configuration is also considered. It then evaluates four condition axes separately. Blank/NULL or constant NO is treated as false in the condition selection; YES is true; other expressions pass through SET_RULE_TEXT and the external EVAL_IF function.
+
+SET_RULE_TEXT (2398–2436) uppercases the rule and uses the configured dependency names and current form values to construct the evaluation context through GLBL_FWK. The implementation of EVAL_IF and the framework context parser is not included in A22, so exact expression semantics and error handling inside them are not established here.
+
+| Evaluator result | Required | Read-only | Disabled |
+|---|---|---|---|
+| true | Q | R | D |
+| other non-null result | O | E | B |
+| NULL result | No new axis value | No new axis value | No new axis value |
+
+The source emits a different show/hide mapping in the dynamic Rander_Page path than the initial mask-generation convention (A22 1067–1085 compared with 654–725). It also uses a separate mask position for the dynamic hide result. This discrepancy must be checked against the client mask parser before treating either a displayed or hidden control as established runtime behavior. The selection of affected rules also does not explicitly include HIDE_CND in its concatenated condition search. These are static review observations, not confirmed UI defects.
+
+### 19. Lookup search and the 2204 operation-document LOV
+
+A01 LOV_MFS delegates search to GLBL_LOV.SET_MULTI_ITEMS. A22 SET_MULTI_ITEMS (1982–2129) loads matching LOV_DEFINITIONS for the current bank context. **Application 2204 has a dedicated LOV_OPER_DOC_NO branch:** it obtains operation-specific SQL from LOAN_REPORT_API.GET_LOAN_LOV_SQL using current document and operation context, falling back to the configured LOV query if that helper returns NULL. The branch occurs within the LOV-definition cursor, so a matching definition remains necessary. This confirms the linkage between A14 field metadata, A15 operation metadata and A20 feature/lookup helpers.
+
+The search procedure normalizes the search text, supports wildcard conversion, applies search conditions over described result columns when a search value is supplied, and limits returned rows to 100. It binds supplied values and serializes the executed result through APEX_JSON. The ordinary branch includes the configured sort expression; the special 2204 branch does not assign it in the same manner. Missing or invalid queries are not necessarily reported through a uniform error response: the final output block has a handled error path, but the preceding query selection, parsing and execution are outside that inner handler.
+
+GET_SMI_LOV (1105–1390) is the selected-value resolution path, distinct from search. It reads the current form/report value, resolves configured inputs, loads the named LOV definition, queries the result and uses the first fetched row to populate the response and applicable output fields. A NULL selected value clears configured output mappings; an exception emits an empty LOV array and logs the error. It does not repeat the explicit 2204 GET_LOAN_LOV_SQL substitution used in SET_MULTI_ITEMS. Whether its configured definition leads to the same document eligibility result remains to be verified from LOV_DEFINITIONS and actual calls.
+
+Neither helper constitutes a complete authorization contract. Do not assume a lookup's displayed choices prove server-side transaction eligibility.
+
+### 20. State and JSON ownership
+
+ADD_JSON_QUE variants (131–389) provide queued field SET, MASK and other actions. SET and SET_ONLOAD update form state, eligible item session state and changed-item tracking; specific variants treat ONLOAD, prefixes and regions differently. FINAL_JSON_PRIVATE (395–438) emits a row array plus selected-value LOV data, deduplicating serialized entries. No stable last-action-wins ordering is asserted.
+
+The supplied Body establishes four previously uncertain entry-point behaviors:
+
+| Routine | Actual current implementation |
+|---|---|
+| INIT_JSON | No-op |
+| FINAL_JSON | No-op |
+| CHANGE_UI_FIELDS | No-op |
+| DYNAMI_WRITE_JS | Immediate RETURN before script output |
+
+Private initialization/serialization procedures and PERF_DYN_ACT/Rander_Page own the active server-side lifecycle. A02's calls to these public wrappers must not be described as standalone JSON initialization, output or rule evaluation. DYNAMIC_ACTIONS uses private initialization and a separate private output helper; its call to CHANGE_UI_FIELDS does not evaluate rules in the supplied Body. The location of the active browser script loader is not established by these sources.
+
+### 21. Confirmed 2204 integration and remaining evidence
+
+```mermaid
+flowchart TD
+  F["GLBL_#TABLE_FIELDS"] --> I["DYNAMIC_ACTIONS: initial masks and LOV metadata"]
+  I --> U["APEX form / report"]
+  U --> A["SET_MULTI_ITEMS application process"]
+  A --> P["PERF_DYN_ACT: form state and trigger queue"]
+  P --> C["Configured controller SET_MULTI_ITEM"]
+  C --> Q["Queued changes / LOV output"]
+  Q --> R["Rander_Page: dynamic masks"]
+  R --> J["Private JSON response"]
+  U --> L["LOV_MFS search"]
+  L --> S["GLBL_LOV.SET_MULTI_ITEMS"]
+  S --> O["2204 document LOV: LOAN_REPORT_API.GET_LOAN_LOV_SQL"]
+  O --> D["LOAN_OPERATION_DESC"]
+```
+
+The two SET_MULTI_ITEMS labels denote different entry points: the APEX on-demand event process and the GLBL_LOV search procedure. The field event flow is confirmed by A01 and A22; the special document-search path is confirmed by A22 and A20. Actual URA_APPLICATION mapping, LOV_DEFINITIONS, shared metadata, external EVAL_IF/context evaluation, client code and runtime fixtures remain missing. This review does not expand the publication scope to raw framework code or internal configuration. Stage 3 operation-by-operation analysis remains pending.

@@ -60,3 +60,7 @@ The operation/document selection and allocation events are now traced in [Techni
 ## Feature and lookup evaluation — confirmed source behavior
 
 The current LOAN_REPORT_API Body (A20) establishes the operation feature evaluator and loan lookup helper behavior. Multi-feature conditions are not general OR expressions: literal Y returns immediately; other values update the local result and continue. Missing configuration or evaluation errors can return FALSE. The two operation LOV helpers distinguish new-entry from existing-document view context and have different return contracts. See [supplemental review](technical-reference.md#supplemental-review-feature-evaluator-and-editable-reports). Operation-level eligibility and the 27-operation review remain pending.
+
+## Confirmed server-side operation selection
+
+The current GLBL_LOV Body (A22) confirms that the application 2204 LOV_OPER_DOC_NO search resolves operation-specific SQL through LOAN_REPORT_API.GET_LOAN_LOV_SQL, falling back to the configured LOV definition. A selected document then participates in the field-event dispatcher, configured controller callback and dynamic mask evaluation. These are separate search and event paths. See [GLBL_LOV server-side framework](technical-reference.md#supplemental-review-glbl_lov-server-side-framework) for the verified source trace and remaining deployment requirements. The 27 individual operation reviews remain pending.

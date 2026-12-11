@@ -57,3 +57,18 @@ All 102 metadata rows were inventoried. No runtime or authorization tests were e
 | Editable collection handler failure | Verify whether caller detects a failed edit despite suppressed exception |
 
 A20/A21 source review is static. Sensitive diagnostic and authorization details are reserved for authorized internal review, not public documentation.
+
+## GLBL_LOV framework QA (not executed)
+
+| Scenario | Source-level verification |
+|---|---|
+| Initial REQ/RDO/DSB metadata | Verify initial masks versus subsequent condition evaluation |
+| Metadata changes | Verify cached-rule refresh for changed conditions and dependencies |
+| Cascading field updates | Distinguish original trigger and current item; verify callback/response ordering |
+| Operation document search | Verify configured definition, operation-specific lookup, fallback and 100-row result scope |
+| Selected LOV value | Compare selected-value resolution with search and verify output mapping / missing-value behavior |
+| Hidden fields | Reconcile initial and dynamic hide-mask conventions with client implementation |
+| Wrapper calls | Verify private dispatcher produces response; current public wrapper routines do not |
+| Rule and callback failures | Verify diagnostics, empty/partial responses, client behavior and transaction validation |
+
+A22 resolves server-side framework source gaps; runtime behavior, external evaluator and client-side controls remain unverified.
