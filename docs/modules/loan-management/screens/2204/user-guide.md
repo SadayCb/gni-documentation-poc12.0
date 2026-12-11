@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -37,3 +37,7 @@ The report's CREATE control redirects to page 3 with CREATE_MAIN (source A01, pa
 Visible labels are taken from supplied screenshots; the full field requirements and conditional behavior belong to the [Technical Reference](technical-reference.md). No successful creation, approval, accounting posting or reversal was demonstrated. Detailed instructions will be added after source trace and authorized screenshot sanitization.
 
 **Sources:** A01, A14, A17–A19 (see [source register](README.md)).
+
+## Conditional form behavior — static review
+
+The supplied metadata marks operation, document and description required. Document lookup is operation-dependent. Payment-account fields become required with PYMT_ACC; amount, allocation, commission and tranche fields depend on their own conditions. The controller initializes document-specific values and can regenerate allocation/plan previews when applicable. Current and proposed loan information are separated, with schedule, maturity, rate and stop fields controlled by feature rules. See [dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration) for the complete rule register. The user guide still awaits operation-specific trace and authorized sanitized screenshots; these conditions are not proof of UI permissions or successful creation.

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -52,3 +52,7 @@ The solid links summarize source-observed entry and initialization; dashed links
 Trace every configured operation through metadata, dynamic field behavior, document eligibility, header/detail persistence, controller dispatch, accounting, plan and history effects. Distinguish UI-driven, direct, EOD and unresolved paths; do not infer reachability from operation names.
 
 **Sources:** A01, A02, A14, A15, A17–A19.
+
+## Dynamic interaction prerequisites
+
+The operation/document selection and allocation events are now traced in [Technical Reference — Dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration). A configured operation's existence alone does not establish that a user can select it or that each feature is active. The detailed 27-operation review is the next stage.

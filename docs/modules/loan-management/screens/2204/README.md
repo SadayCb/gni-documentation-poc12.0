@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -22,14 +22,14 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 
 | Source ID | Supplied artifact | Coverage / status |
 |---|---|---|
-| A01 | f2204.sql, full application export (26,362 physical lines) | Page and shared-component declaration inventory; selected process/caller inspection |
-| A02 | KRD2204_0_API Body (2,976 lines) | Routine inventory and selected field-change branch inspection |
+| A01 | f2204.sql, full application export (26,362 physical lines) | Page and shared-component inventory; process sequencing and field-event inspection |
+| A02 | KRD2204_0_API Body (2,976 lines) | Routine inventory and full SET_MULTI_ITEM field-change trace |
 | A03 | KRD2204_0_API Specification (655 lines) | 12 active public routine declarations; commented alternatives excluded |
 | A04–A10 | KRD2204_1_API through KRD2204_7_API Bodies | Seven detail-controller bodies; specification files not supplied |
 | A11 | APEX_KRD2204_0_API_P Body (378 lines) | Persistence layer inventory |
 | A12 | APEX_KRD2204_0_API_P Specification (153 lines) | Seven public routine declarations including overloads |
 | A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Collection lifecycle inventory; specification not supplied |
-| A14 | GLBL_#TABLE_FIELDS extract | 102 rows, application 2204; field/region/report metadata |
+| A14 | GLBL_#TABLE_FIELDS extract | All 102 rows reviewed; field/region/report rule register |
 | A15 | LOAN_OPERATION_DESC extract | 27 rows, caller 2204; operation metadata |
 | A16 | Inline APEX_KRD2204_0_COLL_V definition | Header collection column mapping and deletion-marker filter |
 | A17–A19 | Three screenshots | Report, initial form and selected-operation form; observed in conversation only |
@@ -48,7 +48,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | Stage | Scope | Status |
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
-| 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Pending detailed review |
+| 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; external framework evaluation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | Pending detailed review |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
