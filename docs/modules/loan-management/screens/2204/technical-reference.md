@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -523,7 +523,7 @@ The voucher projection is distinct from the actual debit/credit configuration. A
 
 ### Voucher coverage
 
-A23 has 129 rows with unique FIDs, spanning ten operation codes. Four rows have explicit requirement expressions and 39 rows have nonempty sequence values. Compared with the 11 configured voucher queries in A15, ten have supplied template rows; DISBURSE_LOAN is the only query-backed operation with no matching template in the extract.
+A23 has 129 rows with unique FIDs, spanning ten operation codes. Four rows have explicit requirement expressions and 39 rows have nonempty sequence values. Compared with the 11 configured voucher queries in A15, ten have supplied template rows; DISBURSE_LOAN is the only query-backed operation with no matching template in the extract. A26 records the maintainer's targeted lookup also returning no rows; no generic configured voucher mapping exists in that checked environment. The upstream accounting route is not established.
 
 | Operation | Template rows | Distinct groups |
 |---|---:|---:|
@@ -555,7 +555,7 @@ A24 contains 32 account-type rows. Twelve are marked HAS_PAYMENT_PLAN_YN=Y; 24 a
 | NPL transit / frozen | NPL_MAIN_TRS, NPL_INT_TRS, NPL_TRS_CALC_INT, NPL_FROZEN_INT, NPL_FROZEN_PEN_INT | Separate conditional creation and allocation configuration |
 | Legal and deprecated partner | LP_MAIN, NPL_LP_MAIN, NPL_LP_PART_MAIN, NPL_LP_PART_PYMT | Legal principal currency is local; deprecated partner types are not marked payable |
 
-The family grouping is explanatory, not a replacement for ACC_TYPE_GROUP. The twelve plan-enabled types are MAIN, INT, OVD_MAIN, OVD_INT, MAIN_TRS, INT_TRS and their six NPL equivalents. Creation sequencing is separate from payment-allocation priority. The supplied account register does not contain PEN_INT or NPL_PEN_INT, although the voucher register references them; confirm the extract scope and legacy/deployed configuration. Do not invent missing rows or conclude they are active.
+The family grouping is explanatory, not a replacement for ACC_TYPE_GROUP. The twelve plan-enabled types are MAIN, INT, OVD_MAIN, OVD_INT, MAIN_TRS, INT_TRS and their six NPL equivalents. Creation sequencing is separate from payment-allocation priority. The supplied account register does not contain PEN_INT or NPL_PEN_INT, although the voucher register references them. A26 records the maintainer's targeted lookup returning no rows and explains that these penalty-interest account types are not used in the Azerbaijani deployment context. Treat this as a local implementation/configuration explanation, not a general legal conclusion or proof that all penalties are absent. Existing voucher references remain in the inventory as unmatched configuration references; their actual reachability is unverified.
 
 ### LOV definition reconciliation
 
@@ -564,3 +564,13 @@ A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL
 ### Remaining integration boundaries
 
 Stage 3.2 profiles are available in [Business Workflows](business-workflows.md#stage-32-payment-and-closure). The automatic-payment profile links to the inherited shared API description rather than reusing older source. Runtime accounting, allocation priorities, configured GL matrix and caller authorization are unverified.
+
+## Stage 3.3 — Limit operation integration index
+
+| Operation | Current source trace | Related documentation |
+|---|---|---|
+| INCREASE_LIMIT | A15 2–30; A23 row 3; A02 1130–1134 | [Increase profile](business-workflows.md#increase-limit) |
+| DECREASE_LIMIT | A15 310–343; A23 row 2; A02 1135–1140, 1364–1385 | [Decrease profile](business-workflows.md#decrease-limit), [evaluate_limit_amount](../../loan-api/api-reference.md#evaluate-limit-amount) |
+| CLOSE_LIMIT | A15 344; no dedicated A02 branch identified | [Configuration-only profile](business-workflows.md#close-limit) |
+
+Both increase/decrease voucher queries supply zero amount while their controller uses the header amount for cumulative metadata. DECREASE_LIMIT explicitly evaluates the available limit before applying that new change. These distinct layers must be reconciled with actual transaction evidence. See [Stage 3.3](business-workflows.md#stage-33-limit-management). No additional raw configuration is included.

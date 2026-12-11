@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -161,14 +161,14 @@ In DO_NEW, the CREATE_ACCOUNT-specific branch reads account detail rows belongin
 
 For all three operations, the normal 2204 JUSTDOIT flow separates validation (including optional journal preparation and form-close return) from transaction application. For insertion/update these non-closure operations run DO_NEW before BOOK_NEW; history is delegated afterward. Configured plan control depends on the caller and operation metadata. Actual workflow states, approval authority, accounting mode and error/rollback boundaries require stages 4–5. See [create_journal_entries](../../loan-api/api-reference.md#create-journal-entries), [create_loan_history](../../loan-api/api-reference.md#create-loan-history) and [do_plan_control](../../loan-api/api-reference.md#do-plan-control). Sources: A02 583–726, 739–1243, 1265–1296, 1338–1457.
 
-**Pending evidence (updated):** the missing DISBURSE_LOAN mapping, product-specific account/GL and tranche parameters, operation role-selection implementation, and upstream entry points for DISBURSE_LOAN and CREATE_ACCOUNT. The repository stores no raw configuration or live customer/account data.
+**Pending evidence (updated):** the DISBURSE_LOAN upstream accounting route (no template in the checked configuration), product-specific account/GL and tranche parameters, operation role-selection implementation, and upstream entry points for DISBURSE_LOAN and CREATE_ACCOUNT. The repository stores no raw configuration or live customer/account data.
 
 
 ### Stage 3.1 — configuration reconciliation (A23–A25)
 
 The current voucher extract provides four TRANCHE templates, all in the default result group. Their business roles are principal disbursement (loan principal debit, payment account credit), conditional revolving-limit movement, interest-to-income recognition, and conditional positive commission collection. The interest pair has explicit identical foreign/local amount inputs; the commission pair has no explicit local-currency fields. The principal and interest templates have no explicit requirement in this extract; downstream amount handling is a separate shared-service concern. See [create_journal_entries](../../loan-api/api-reference.md#create-journal-entries). No explicit sequence is populated for these four rows, so no deterministic relative order is asserted.
 
-DISBURSE_LOAN has a voucher query but zero matching rows in A23. This is an evidence gap, not proof of a production error: confirm the intended configuration and caller before asserting the accounting route. CREATE_ACCOUNT has neither a voucher query nor a template row. A24 supplies four account types with CREATE_ACCOUNT among creation operations: LP_MAIN, NPL_LP_MAIN, FROZEN_PEN_INT and FEE. The legal account types use local currency; the frozen penalty and fee types use loan currency. The shared account service still evaluates account-specific conditions and configured matrix dimensions. No actual account numbers, product-specific mapping values or executable conditions are published.
+DISBURSE_LOAN has a voucher query but zero matching rows in A23. A26 confirms that the maintainer's direct operation-specific lookup also returned no rows. The configured template is therefore absent in the checked environment, not merely missing from the extract. This does not establish that no accounting occurs through another caller, or that generic journal preparation would silently skip the operation. The upstream accounting route is unverified. CREATE_ACCOUNT has neither a voucher query nor a template row. A24 supplies four account types with CREATE_ACCOUNT among creation operations: LP_MAIN, NPL_LP_MAIN, FROZEN_PEN_INT and FEE. The legal account types use local currency; the frozen penalty and fee types use loan currency. The shared account service still evaluates account-specific conditions and configured matrix dimensions. No actual account numbers, product-specific mapping values or executable conditions are published.
 
 A25 establishes that the operation-type LOV delegates to a user/role/application/product selection function. Its implementation is not supplied. The default operation-document LOV delegates to GET_LOAN_LOV_QUERY; the special 2204 search path can instead use GET_LOAN_LOV_SQL. The existence of either definition is not proof that every operation is visible to a particular user.
 
@@ -241,4 +241,57 @@ flowchart TD
   J --> K
 ```
 
-This summarizes controller routes, not all workflow states or a successful runtime trace. The next operation group is limit management. Account allocation priority, product mapping, missing voucher rows and scheduler/caller contracts remain evidence-dependent.
+This summarizes controller routes, not all workflow states or a successful runtime trace. The limit-management group is documented below. Account allocation priority, product mapping, missing voucher rows and scheduler/caller contracts remain evidence-dependent.
+
+
+## Stage 3.3 — Limit management
+
+**Evidence:** A15 lines 2–30 and 310–344; A23 voucher rows 2–3; A24 LIM account configuration; A02 lines 1130–1140, 1195–1207, 1360–1389 and the field/allocation trace from Stage 2. The shared limit-evaluation API is linked to the existing repository documentation, not re-audited from older source. All descriptions are static; actual accounting and caller-specific behavior require authorized execution.
+
+| Operation | Features | Loan lookup | Voucher result | Templates | EOD | Delete control | Plan control |
+|---|---:|---|---|---:|---|---|---|
+| INCREASE_LIMIT | 3 | Present | SINGLE_ROW | 1 | N | Y | N |
+| DECREASE_LIMIT | 3 | Present | SINGLE_ROW | 1 | N | Y | N |
+| CLOSE_LIMIT | 0 | Absent | None | 0 | N | Y | Y |
+
+### Shared selection and UI rules
+
+INCREASE_LIMIT and DECREASE_LIMIT have equivalent selection predicates in the supplied extract: open loan, eligible disbursement status, an existing nonclosed LIM account and an eligible credit-line, card-line or overdraft loan type. The actual operation-type LOV still applies configured role/application/product selection.
+
+Both rows define TRN_AMOUNT, NOT_ALLOCATED_TRN_AMOUNT and KRD2204_2 as Y. No PYMT_INFO, PYMT_ACC, OPEN_ALLOCATE, KRD2204_1 or NEW_INFO feature is explicitly defined. The amount field and account region therefore participate in the configured interaction, subject to their own field and framework conditions; this is not an assertion that every payment control is visible. On the ordinary allocation path the controller passes zero to the account-detail allocation helper because NOT_ALLOCATED_TRN_AMOUNT is active, preserving the requested operation amount rather than replacing it with the returned repayment total. A24 classifies LIM as an off-balance, non-payable, non-plan account in loan currency, with both increase and decrease among allocation operation codes. This is limit maintenance, not ordinary loan repayment.
+
+<a id="increase-limit"></a>
+### INCREASE_LIMIT — Increase the recorded limit
+
+The header amount is the requested increase. In DO_NEW the controller stages the cumulative limit-increased field as the previous value (NULL normalized to zero) plus the header amount (A02 1130–1134). The operation is recognized as a non-payment route for tranche-enabled loans; it does not invoke the tranche repayment branch. Common account-creation/finalization and booking/history orchestration still apply. The supplied metadata does not enable ordinary-plan replacement. Neither the metadata nor the reviewed validation routine establishes a dedicated positive-amount or upper-limit validation for this operation; confirm the applicable UI, shared services and transaction controls before use.
+
+The single voucher template describes a debit of the passive counter-account and a credit of the customer's limit account, conditional on the supported loan type. The configured query projects a literal zero amount rather than the header amount. Consequently this template alone does not prove a nonzero journal for the requested increase. No explicit INCREASE_LIMIT-specific call to EVALUATE_LIMIT_AMOUNT is found in the reviewed 2204 controller; the timing of subsequent limit-balance reconciliation remains an upstream or downstream integration question.
+
+<a id="decrease-limit"></a>
+### DECREASE_LIMIT — Decrease the recorded limit
+
+The selection and field rules mirror increase. The header amount is used to accumulate the limit-decreased field in DO_NEW (A02 1135–1140). The voucher direction is the reverse of increase: debit customer's limit account, credit passive counter-account, conditional on supported loan type. The supplied query also projects literal zero. A nonzero posting cannot be inferred from the template alone.
+
+The insertion/update path in JUSTDOIT explicitly invokes [evaluate_limit_amount](../../loan-api/api-reference.md#evaluate-limit-amount) **before** DO_NEW for DECREASE_LIMIT (A02 1364–1385). It supplies the current document and originating transaction FID and preserves/restores broker process context on success or exception. The existing shared API reference describes calculation of available limit from recorded offer, cumulative changes and utilized principal, with a zero-limit condition for ineligible or matured contracts; it posts the difference when applicable. Its documented contract selection covers credit/card lines, not the entire overdraft-inclusive UI lookup. Because the call precedes staging and applying the new decrease, the observed order does not prove that this call already incorporates the new requested decrease. Reconcile pre/post balances and any subsequent evaluation or caller actions. No fresh shared package body has been reviewed in this stage.
+
+<a id="close-limit"></a>
+### CLOSE_LIMIT — Reset limit (configuration-only profile)
+
+A15 contains a named operation row with no voucher query, feature JSON, operation-specific document lookup or template in A23. No dedicated CLOSE_LIMIT branch is found in the reviewed A02 controller. It is not included in the recognized non-payment routes for tranche-enabled loans. The generic lookup fallback does not establish a valid manual transaction, and the metadata flag for plan control does not prove actual plan execution. No user-facing instructions or independent accounting effect can be verified. Do not conflate CLOSE_LIMIT with the separate limit-balance movement inside the CLOSE loan-closure voucher, or with the zero-limit rules in the shared evaluation service. Its actual caller, usage and active status remain open.
+
+### Limit flow — confirmed controller relationships
+
+```mermaid
+flowchart TD
+  A["Increase / decrease request"] --> B["Eligible loan and requested amount"]
+  B --> C["Applicable account detail preview"]
+  C --> D["Validation and configured voucher preparation"]
+  D --> E{"Decrease?"}
+  E -->|Yes| F["Shared limit evaluation"]
+  E -->|No| G["DO_NEW"]
+  F --> G
+  G --> H["Stage cumulative change and finalize"]
+  H --> I["Conditional booking and history"]
+```
+
+This describes the controller's normal insertion/update path; it does not prove a nonzero voucher or transaction success. CLOSE_LIMIT is excluded from this diagram because its dedicated path is not established. The next operation group is schedule and restructuring.

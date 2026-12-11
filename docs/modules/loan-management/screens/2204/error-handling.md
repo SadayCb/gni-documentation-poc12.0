@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -93,8 +93,8 @@ These are test design, not production defects. Exact configuration and authorize
 
 | Scenario | Verification target |
 |---|---|
-| Query-backed operation without supplied voucher templates | Confirm DISBURSE_LOAN mapping and authorized entry path |
-| Voucher group not represented by supplied account extract | Confirm PEN_INT/NPL_PEN_INT and actual configured account set |
+| Query-backed operation without supplied voucher templates | A26 confirms no template; verify actual upstream accounting path and generic preparation behavior |
+| Voucher group not represented by supplied account extract | A26 confirms both absent locally; verify unmatched voucher references are not emitted in local execution |
 | Operation list by role/application/product | Verify actual LOV result and authorization separately |
 | Ordinary repayment | Reconcile grouped amounts, funding, loan credit and conditional limit restoration |
 | WOFF repayment | Reconcile three template roles, normal counterpart resolution, reserve mapping and FX |
@@ -104,3 +104,17 @@ These are test design, not production defects. Exact configuration and authorize
 | Standard vs tranche-enabled repayment | Reconcile allocation, plan preview, persistent state, posting and history |
 
 No runtime or accounting tests were performed. The public repository contains only derived summaries; detailed configuration remains subject to authorized internal review.
+
+## Stage 3.3 — Limit QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Increase/decrease eligible contract | Open loan, eligible type and active limit account; separate role visibility |
+| Requested amount | Verify header amount remains independent of zero allocation and zero voucher projection |
+| Cumulative metadata | Reconcile old/new increase or decrease totals, including invalid and null inputs |
+| Decrease pre-evaluation | Reconcile timing of shared limit evaluation, broker-context restoration and new decrease application |
+| Limit ledger | Reconcile configured voucher direction, calculated nonzero difference and actual posted amount |
+| Overdraft eligibility | Compare UI selection with shared limit-evaluation service scope |
+| CLOSE_LIMIT | Confirm intended upstream caller and execution path before claiming support |
+
+A26 closes the two targeted absence checks; it does not establish the actual accounting outcome or eliminate the need for runtime testing.
