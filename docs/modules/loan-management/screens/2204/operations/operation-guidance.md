@@ -4,7 +4,7 @@
 
 Review the applicable operation below. Use the common guide for navigation and submission. Availability depends on configuration, eligibility and authorization; do not use an unestablished external path as a manual operation.
 
-[PAYMENT](payment.md#operation-fields) · [TRANCHE](tranche/user-guide.md) · [CLOSE](close/user-guide.md) · [WOFF_PAYMENT](woff-payment/user-guide.md) · [LP_PAYMENT](lp-payment/user-guide.md)
+[PAYMENT](payment.md#operation-fields) · [TRANCHE](tranche.md#operation-fields-and-process) · [CLOSE](close.md#operation-fields-and-process) · [WOFF_PAYMENT](woff-payment.md#operation-fields-and-process) · [LP_PAYMENT](lp-payment.md#operation-fields-and-process)
 
 ## Disbursement and account creation
 

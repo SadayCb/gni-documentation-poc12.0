@@ -19,7 +19,7 @@ Ordinary loans and tranche-enabled loans follow different allocation and plan-pr
 <a id="purpose-and-eligibility"></a>
 
 - The loan must be open and satisfy the configured disbursement-status and document-selection rules.
-- PAYMENT targets loans outside written-off status. Use the separate [WOFF_PAYMENT](woff-payment/README.md) and [LP_PAYMENT](lp-payment/README.md) profiles for written-off and legal-process debt.
+- PAYMENT targets loans outside written-off status. Use the separate [WOFF_PAYMENT](woff-payment.md) and [LP_PAYMENT](lp-payment.md) profiles for written-off and legal-process debt.
 - Select the applicable funding account and repayment amount. Payment-account and loan-currency compatibility is checked by the controller.
 - Allocation may be standard or manual, subject to the configured controls.
 - Repayment-plan processing depends on loan type, allocated amounts and the selected update type.

@@ -10,7 +10,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 
 | Operation | Description | Availability in supplied configuration |
 |---|---|---|
-| [TRANCHE](tranche/README.md) | Loan or tranche disbursement | Configured |
+| [TRANCHE](tranche.md) | Loan or tranche disbursement | Configured |
 | [DISBURSE_LOAN](../business-workflows.md#disburse-loan) | Initial disbursement — external entry unverified | Not listed |
 | [CREATE_ACCOUNT](../business-workflows.md#create-account) | Loan account creation — external entry unverified | Not listed |
 
@@ -19,9 +19,9 @@ Find an operation by its code or business purpose. Availability depends on appli
 | Operation | Description | Availability in supplied configuration |
 |---|---|---|
 | [PAYMENT](payment.md) | Ordinary loan repayment | Configured |
-| [WOFF_PAYMENT](woff-payment/README.md) | Written-off debt repayment | Configured |
-| [LP_PAYMENT](lp-payment/README.md) | Legal-process debt repayment | Configured |
-| [CLOSE](close/README.md) | Loan closure | Configured |
+| [WOFF_PAYMENT](woff-payment.md) | Written-off debt repayment | Configured |
+| [LP_PAYMENT](lp-payment.md) | Legal-process debt repayment | Configured |
+| [CLOSE](close.md) | Loan closure | Configured |
 | [AUTO_PAYMENT](../business-workflows.md#auto-payment) | Automatic repayment — external entry | Not listed |
 
 ## Limit management
