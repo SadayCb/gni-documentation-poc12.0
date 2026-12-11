@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -135,3 +135,7 @@ Cancel leaves the form through the configured navigation path; it is not confirm
 ## When an operation reports an error
 
 If the form reports invalid loan selection, amount, schedule choice or incompatible account currency, review the applicable operation and input values through the approved workflow. If an update reports a concurrent change, review the currently saved record and use the approved reload process rather than overwriting it. An empty lookup is not necessarily proof that no eligible loan exists. If an error occurs during saving, approval, posting, deletion or reversal, check the actual transaction status and consult the responsible support/accounting owner before submitting again. Do not assume the failed request was rolled back or that a second submission is harmless. Record the operation type, business date, stage and a permitted transaction reference in the authorized support channel; avoid customer or diagnostic data in public channels. See [error catalog](error-handling.md#stage-54-error-handling-catalog). These are review guidelines, not a runtime-verified support procedure.
+
+## Review and acceptance status
+
+The [QA and acceptance matrix](qa-matrix.md) is a proposed internal validation plan, not a list of completed tests. User guide instructions remain source-derived and must be reviewed against authorized runtime evidence. Business and accounting approval is pending.

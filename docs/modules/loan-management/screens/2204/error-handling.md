@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -422,3 +422,7 @@ This is not evidence that equivalent controls are absent in other layers. Inacti
 Accounting query preparation, group mapping, conditional journal generation, currency calculation, posting, plan control and reversal may fail in shared services. The current implementation of these services is not part of the directly reviewed A01/A02/A04–A13/A20/A22 error inventory. Cross-reference [central loan error handling](../../loan-api/error-handling.md) and [tranche error handling](../../loan-tranche-api/error-handling.md), and the Stage 5.1–5.3 sections. The local controller's error state does not establish durable rollback or ledger consistency. In a controlled test, record the operation and stage, expected validation/result, observed response, broker state, persistence state and relevant accounting/plan outcome; retain sensitive identifiers and logs only in authorized internal records. A financial operation with uncertain outcome should be reconciled by the responsible owner before retry or repair.
 
 The catalog has 38 documentation entries plus three inactive controls; it is a curated source-path register, not an exhaustive list of Oracle exceptions or every possible runtime failure. No error was reproduced, no production incident was diagnosed, and no runtime fix was attempted. Stage 5.5 will consolidate the accumulated QA scenarios into an acceptance matrix with explicit not-run status and reviewer ownership.
+
+## Stage 5.5 — Consolidated QA register
+
+The [QA and acceptance matrix](qa-matrix.md) consolidates the previously distributed review scenarios into 90 case IDs: 27 operation cases, 25 system/integration cases and 38 error cases covering E01–E38. Earlier stage-specific tables remain as detailed review context. Priorities and reviewer roles are proposed; each case is NOT RUN with no actual result or decision. The three inactive controls are excluded from active error case counts. No production diagnostic data or executed test evidence is published.

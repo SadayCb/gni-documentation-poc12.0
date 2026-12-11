@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -606,3 +606,7 @@ The local 2204 controller calls its business erasure routine, then the condition
 ## Stage 5.4 — Failure handling and business outcome
 
 Business validation, UI messages, persistence failures and accounting/transaction errors have different handling contracts. A field message may leave the form active, a report helper may return an empty/error result, and a transaction error may mark broker state without establishing rollback. A saved header, a normal-looking preview or a completed UI request alone does not prove financial success. The approved operational response is to verify the actual transaction and accounting outcome, preserve the relevant diagnostic reference and consult the responsible support or accounting owner before retrying an uncertain financial operation. See the [error catalog](error-handling.md#stage-54-error-handling-catalog). No approved production repair or recovery procedure is asserted.
+
+## Stage 5.5 — Business acceptance cases
+
+The [QA matrix](qa-matrix.md#operation-acceptance-cases-27) provides one baseline case per catalog code, separating valid, invalid and absent A28 candidates and unresolved entry paths. Analysts and accounting owners must approve the expected outcomes and scope before execution. No runtime result or business approval is recorded.

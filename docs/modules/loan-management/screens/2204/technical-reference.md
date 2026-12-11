@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1372,3 +1372,7 @@ The directly reviewed A02 body distinguishes local UI finalization from transact
 A11 update raises ORA-20001 on an original-checksum mismatch; this is a confirmed explicit application error, not a generic mapping for all R calls. A11/A13 do not provide general CRUD/apply exception recovery. A13 normal commits and autonomous session-state handling were documented in Stage 4.3. A01 declares inline-notification handling for the relevant form processes and a generic row-fetch error; actual rendered UI and shared APEX error handler are unverified.
 
 A20 feature evaluation can return FALSE on lookup/evaluation failures; its LOV SQL helper can return NULL, and its pipelined loan LOV can emit an ERR result row. A22 lookup/render handlers may emit an empty response and log diagnostic context; this is distinct from a legitimate zero-result lookup. The main validation's row-count check and the report's error-result contract require joint verification in authorized internal QA. The shared journal/plan/reversal error contracts remain inherited documentation, not newly audited current implementations. See [error catalog](error-handling.md#stage-54-error-handling-catalog) for the source-indexed symptom and verification register. No raw diagnostic values, user identifiers, error payloads or production data are reproduced.
+
+## Stage 5.5 — Technical acceptance cases
+
+See the [QA matrix](qa-matrix.md#system-and-integration-cases-25) for 25 cross-cutting cases covering configuration, UI, authorization, lifecycle, persistence, plan, accounting, reversal, recovery and integration. Existing evidence references are retained; this is a consolidation of prior source review, not a new audit of unavailable external implementations. All statuses remain NOT RUN.
