@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1307,3 +1307,59 @@ The persisted replacement reads group 1 by transaction and deletion state; corre
 ### 5.2.6 Review acceptance criteria
 
 For supported operations, obtain synthetic before/after plan and account snapshots, expected and actual paid/unpaid totals, date and status transitions, ordinary/tranche distinction, interest and grace results, and reviewer-approved balance reconciliation. Check the appropriate logical-date boundary (before/on/after maturity), empty-result and repeated-staging cases, status mapping, plan-end vs contractual maturity and rollback behavior. The missing update-type lookup, temporary-table definitions, current shared package bodies and runtime traces remain open. Stage 5.3 will analyze reversal and recovery. No raw financial data or executable configuration is published.
+
+
+## Stage 5.3 — Reversal and transaction recovery
+
+**Evidence:** A02 (directly reopened, 195–270, 642–726, 739–1243, 1246–1263, 1298–1322, 1329–1457); A15 (all 27 original configuration rows, parsed directly); relevant A01/A11/A13 transaction statements checked. Central LOAN_API and LOAN_TRANCHE_API reversal references were reopened and are explicitly inherited source summaries, not new audits of the current shared bodies. A28 application availability is previously reconciled evidence. No transaction or accounting erasure was executed.
+
+### 5.3.1 Control and lifecycle boundaries
+
+A15 contains 25 rows with DELETE_CONTROL=Y and two with N: LP_PAYMENT and CREATE_ACCOUNT. No direct reference to DELETE_CONTROL appears in A02 or A01. The inherited [create_loan_history](../../loan-api/api-reference.md#create-loan-history) reference describes the D-mode history-sequence check: after marking the history row deleted, it checks for later nondeleted transaction FIDs for the same document and business date when the flag is Y. A later FID is not necessarily a chronological timestamp. The history-state update precedes that check in the inherited implementation; recovery of a rejected deletion requires surrounding transaction handling. This flag is neither an authorization predicate nor a categorical prohibition on deletion. The deployed shared implementation and framework policies still require verification.
+
+The local VALIDATE_ROW sets a broker validation step but skips the nondeletion business validation block when G_TXARG is D (A02 653–725). This is an operation-specific observation, not proof that deletion has no other controls. Page 3 deletion and cancellation processing, lock and broker boundaries are in Stage 4.5. A13 header collection deletion marks/removes staged members and persists through A11; this is not financial reversal. The local controller has no explicit COMMIT/ROLLBACK/SAVEPOINT. A13 has explicit commits and an autonomous session-state commit; do not infer atomicity across these layers. The COMMIT at the end of the A01 export is an application-install script statement, not evidence of a runtime form commit.
+
+### 5.3.2 Direct 2204 erasure path
+
+| Step | Source | Observed responsibility |
+|---|---|---|
+| INIT / VALIDATE_ROW | A02 1343–1347, 642–726 | Load persisted context and invoke validation hook |
+| Closure deletion pass | 1385–1389 | CLOSE/DEL_FROM_NPL: DO_ERASE then BOOK_ERASE |
+| Other deletion pass | 1400–1404 | Other operations: DO_ERASE then BOOK_ERASE |
+| DO_ERASE | 1246–1263 | Retrieve cached row, delegate tranche deletion where applicable, reopen closure accounts and invoke collateral helper, then REVERSE_UPDATE |
+| BOOK_ERASE | 1298–1322 | Conditional journal erasure in the applicable broker state and ERASE mode |
+| History | 1408–1416 | Call CREATE_LOAN_HISTORY with D and current logical business date |
+| Documents / ENDPROCESS | 1441–1442, 1329–1336 | After-transaction document call and DELETED state |
+| Exception | 1443–1457 | Clear cached loan records, mark broker transaction error, delegate diagnostic reporting |
+
+BOOK_ERASE checks the broker's applicable state and existence of journal-entry header records before invoking PA_API# journal erasure; its REVERSE and fallback branches are empty. JUSTDOIT invokes ERASE, not REVERSE, in both deletion passes. The output error variable from the erasure call is not explicitly evaluated in this local routine; the delegated error and transaction contract needs authorized verification. This is not a claim that posted entries are never reversed elsewhere. Deletion does not use the insert/update overdue-correction branch. The main controller passes the current logical business date to history; the shared deletion API described below passes the original date. Whether this distinction affects permitted use depends on broker and history context. No raw state-dependent accounting configuration or diagnostic identity is published.
+
+DO_ERASE calls LOAN_TRANCHE_API.DO_DELETE_OPERATION for a tranche-enabled cached loan, then for CLOSE and DEL_FROM_NPL requests account reopening and calls DO_COLLATERAL_OUT in deletion mode, followed by LOAN_API.REVERSE_UPDATE. The collateral helper only performs actual guarantee release/erasure for CLOSE; it retrieves the related guarantee-operation identifier from history metadata and delegates reversal to KRD22030_0_API when present (A02 238–259). The helper preserves broker context around the delegated call. The guarantee package is not supplied. Reopening accounts and restoring mapped fields are distinct effects; newly created accounts, external guarantees, related operations and actual ledger balances require reconciliation rather than assumption of a full inverse.
+
+### 5.3.3 Snapshot register — five distinct ordinary tables
+
+| Source table | Snapshot table (inherited API reference) | Direct A02 logging sites | Triggering condition |
+|---|---|---|---|
+| LOAN_FLOW_RATIO_INFO | LOAN_FLOW_RATIO_INFO_LOG | 844–847 | Applicable rate/penalty feature |
+| LOAN_STOP_RATIO_INFO | LOAN_STOP_RATIO_INFO_LOG | 870–873, 893–896 | All-stop feature or penalty-only alternative |
+| LOAN_PAYMENT_PLAN | LOAN_PAYMENT_PLAN_LOG | 920–923 | Ordinary-plan feature |
+| KRD_KOM_PLAN_DETAY | KRD_KOM_PLAN_DETAY_LOG | 974–977, 1047–1050 | Initial TRANCHE commission schedule or applicable CLOSE commission alignment |
+| LOAN_CATEGORY | LOAN_CATEGORY_TEMP | 1089–1092 | WOFF category change |
+
+There are seven logging call sites across five distinct ordinary tables. The current controller requests LOGGING before the corresponding mutations. [TABLE_LOG_OPERATION](../../loan-api/api-reference.md#table-log-operation) in the inherited central reference captures before-change rows and registers the table for later restoration; RESTORING replaces scoped rows from the stored snapshot. Snapshot association, completeness, repeated logging behavior, restored-column coverage and later dependent operations must be verified internally. A recorded table name is not proof that a complete and valid snapshot exists. DIRECT plan replacement is a separate path and must not inherit snapshot guarantees from DO_NEW without evidence.
+
+### 5.3.4 Mapped metadata and shared reversal contract
+
+The direct controller invokes CLEAR_ADDTIONAL_DATA, ADD_COLUMN_UPDATE, TABLE_LOG_OPERATION and FINALIZE_ADDTIONAL_PROCESS in its application path; history is created after the application/booking passes. Mapped changes include schedule parameters, maturity, rates, plan-end date, commission/disbursement information, closure fields, write-off status/payment order and limit totals. Additional metadata records related guarantee operations and applicable created-account information. The current mapping configuration is not supplied.
+
+The inherited [finalize_addtional_process](../../loan-api/api-reference.md#finalize-addtional-process) and [create_loan_history](../../loan-api/api-reference.md#create-loan-history) descriptions establish a metadata contract with OLD, NEW, optional TRANCHES, LOGGING and additional operation tags. [reverse_update](../../loan-api/api-reference.md#reverse-update) describes reading the original history, processing linked operations, restoring listed snapshots and staging historical values through current mappings in reversal mode. It is not a replay of all original SQL, nor a complete journal-reversal routine. The mapping version, JSON/snapshot completeness and correct dependency order must be verified before treating restoration as reliable. History D-mode and residual-interest reopening are separate delegated effects, not demonstrated by snapshot replacement alone.
+
+### 5.3.5 Tranche recovery and separate shared deletion path
+
+The controller's direct tranche call is distinct from the public shared [LOAN_TRANCHE_API.do_delete_operation](../../loan-tranche-api/api-reference.md#do-delete-operation) documentation. That inherited reference describes restoration of tranche payment-plan and master snapshots, reversal of applicable interest-history movements and removal of transaction-linked tranche/history/category data. It does not establish a complete financial reversal. Verify snapshots, related or merged tranches, residuals, original creation identity and avoidance of overlapping recovery effects. See [tranche table logging](../../loan-tranche-api/api-reference.md#table-log-operation) and [delete tranche](../../loan-tranche-api/api-reference.md#delete-tranche). Neither the current shared implementation nor an executed reversal trace was reviewed here.
+
+The separate [LOAN_API.do_delete_operation](../../loan-api/api-reference.md#do-delete-operation) reference describes history eligibility/date control, tranche restoration, reverse_update, accounting treatment conditional on posted lines and original business date, deleted transaction/history state and optional plan control. Its inherited accounting contract distinguishes same-business-date deletion from a prior-date compensating voucher path. These rules must not be attributed to the local BOOK_ERASE path without evidence. A02 directly calls REVERSE_UPDATE and the tranche deletion routine, not LOAN_API.DO_DELETE_OPERATION as its main erasure entry. The inherited REVERSE_UPDATE may itself delegate related-operation deletion. The actual caller, broker dispatch and authorized date restrictions remain to be confirmed. No instructions for bypassing the approved workflow are provided.
+
+### 5.3.6 Recovery acceptance boundary
+
+For an authorized synthetic scenario, capture pre-operation, applied-operation and recovered states: transaction identity and status, loan and tranche balances, payment-plan amounts/dates/statuses, account open/closed state, floating/stop intervals, commission/category and guarantee state, journal and actual ledger results, and dependent operations/history. Check all expected changes against the approved business reversal rules, not just the return status. Include interrupted processing and rejected reversal in controlled QA; do not retry or manually repair production data from this documentation. Recovery must follow the approved internal process and be confirmed by the responsible technical/accounting owner. No runtime transaction, journal or database rollback was executed. Stage 5.4 will consolidate the error-handling contracts and diagnostic ownership.

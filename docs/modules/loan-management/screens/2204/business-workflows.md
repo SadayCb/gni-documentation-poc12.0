@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -582,3 +582,22 @@ A plan preview, persisted proposed plan, permanent plan and actual loan-account 
 | Closure, legal, limit and penalty-only changes | No ordinary-plan feature in supplied configuration; other effects may be delegated | Do not infer a plan rewrite solely from a code name or plan-control flag |
 
 The repayment update types 1/2 select schedule generation, while 3/4 select interest recalculation within the ordinary-plan gate. Type 0 does not enter either dedicated recalculation branch. The exact business labels and permitted choices require the current update-type configuration; no label is inferred. INT_REDEMP has a conditional ordinary-plan feature but no explicit copy/generation branch and is invalid in the reported application list. These are static descriptions rather than instructions to execute a particular update type. The analyst must confirm expected plan invariants and the approved product behavior using synthetic fixtures before sign-off.
+
+
+## Stage 5.3 — Reversal and recovery business review
+
+Cancellation of the form, deletion of staged information, erasure of an existing operation, financial reversal and database rollback are separate actions. The current APEX export and controller establish some of their boundaries, not a universal approved recovery procedure.
+
+| Operation family | Forward effects requiring reconciliation on reversal |
+|---|---|
+| TRANCHE | Principal and commission metadata, ordinary plan or tranche creation, applicable commission plan and accounting |
+| PAYMENT / WOFF_PAYMENT / LP_PAYMENT | Applicable allocations, posted balances, ordinary/tranche plan and linked interest or overdue effects |
+| CLOSE / DEL_FROM_NPL | Account reopening, closure metadata, applicable plan and accounting; commission alignment and actual guarantee release/reversal are CLOSE-only |
+| WOFF / UN_WOFF | Loan status, payment-order metadata, applicable normal/NPL plan mapping and accounting; WOFF also has category and stop effects |
+| Schedule, maturity, restructuring and interest changes | Applicable plan, mapped loan fields, floating-rate and stop intervals |
+| Limit changes | Cumulative limit metadata, separate evaluation/accounting effects and linked operations |
+| Legal recognition / account creation / other partial paths | Actual account and accounting effects depend on the confirmed external and shared-service contract |
+
+A15 contains 25 deletion-control Y flags and two N flags (LP_PAYMENT and CREATE_ACCOUNT). According to the inherited CREATE_LOAN_HISTORY contract, the flag controls a later-operation history-sequence check for the same loan and business date. N does not mean deletion is prohibited; Y does not authorize deletion. The approved workflow and any additional eligibility checks must be verified. See [reversal reference](technical-reference.md#stage-53-reversal-and-transaction-recovery).
+
+The local 2204 controller calls its business erasure routine, then the conditional journal-erasure hook, and later history/document/final state routines. The separate shared LOAN_API.DO_DELETE_OPERATION contract has its own date/history eligibility and accounting route. Do not present those as a single confirmed call chain or imply that UN_WOFF is the same as erasing a WOFF transaction. Actual balances, plan, account states, related operations and history must be reconciled together after any authorized reversal. No reversal was performed for this review.

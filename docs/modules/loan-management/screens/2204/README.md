@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -61,7 +61,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Static review complete for supplied sources (4.1–4.6); shared call sites mapped; broker orchestration, detail collection/persistence internals and external implementation/runtime evidence remain open |
-| 5 | Posting, plan changes, errors, QA and sanitized user guide | In progress: 5.1 accounting/voucher and 5.2 payment-plan static reconciliation complete |
+| 5 | Posting, plan changes, errors, QA and sanitized user guide | In progress: 5.1–5.3 static review complete for accounting, payment-plan changes and reversal boundaries |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
 The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. A28 establishes 19 configured valid operation-list candidates; 2 invalid and 6 absent catalog operations are not standard list candidates in this snapshot. Actual runtime output and authorization remain unverified. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
@@ -111,7 +111,7 @@ Stage 4.6 directly reopens A02, A20 and A22. Existing LOAN_API and LOAN_TRANCHE_
 |---|---|---|
 | 5.1 | Accounting and voucher architecture | [Static reconciliation complete](technical-reference.md#stage-51-accounting-and-voucher-architecture) |
 | 5.2 | Payment plan changes | [Static reconciliation complete](technical-reference.md#stage-52-payment-plan-changes) |
-| 5.3 | Reversal and transaction recovery | Pending |
+| 5.3 | Reversal and transaction recovery | [Static boundary review complete](technical-reference.md#stage-53-reversal-and-transaction-recovery)
 | 5.4 | Error handling | Pending |
 | 5.5 | Functional and technical QA | Pending |
 | 5.6 | User guide and business validation | Pending |
@@ -119,3 +119,5 @@ Stage 4.6 directly reopens A02, A20 and A22. Existing LOAN_API and LOAN_TRANCHE_
 Stage 5.1 directly reopened A02, A15 and A23, parsed all 27 operation records and 129 voucher records, and reconciled aggregate configuration counts and debit/credit roles. The central journal-service documentation is inherited, not a fresh audit of the current shared package implementation. No accounting execution, actual GL balance reconciliation or analyst sign-off has occurred. The detailed raw accounting configuration is intentionally not reproduced in the public repository.
 
 Stage 5.2 directly reopens A02, A14, A15 and the relevant A01 item declarations. All 27 operation codes are reconciled against the ordinary-plan feature and separate plan-control flag. Eleven operations configure the conditional ordinary-plan feature, and 23 configure plan control. The source does not certify a generated plan, current update-type lookup labels, shared calculation implementation or runtime accounting. The next substage is reversal and transaction recovery (5.3).
+
+Stage 5.3 directly reopened A02 and A15, and checked transaction-related statements in A01/A11/A13. All 27 deletion-control flags and the five distinct ordinary snapshot targets were reconciled. Existing central LOAN_API and LOAN_TRANCHE_API reversal references were reopened, not their current package bodies. The local controller erasure path and the shared loan deletion API are distinct. Actual recovery, authorization, accounting reversal and final transaction ownership remain unverified. The next substage is error handling (5.4).

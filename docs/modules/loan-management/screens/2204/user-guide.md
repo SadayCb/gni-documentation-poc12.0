@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -125,3 +125,8 @@ Depending on the operation, configured accounting entries may be prepared before
 ## Reviewing the repayment plan
 
 Where the operation supports a plan preview, review the applicable dates, principal and interest amounts, paid amounts and remaining balances before submission. For tranche-enabled loans review the separate tranche information. An operation may update contract terms, penalty intervals or balances without enabling the ordinary plan preview. The schedule update option must follow the approved product and operation rules; exact configured labels and runtime outcomes have not been verified. A preview is staged data, not proof of permanent plan replacement or approval. See [payment plan business review](business-workflows.md#stage-52-payment-plan-business-review).
+
+
+## Cancellation, deletion and reversal
+
+Cancel leaves the form through the configured navigation path; it is not confirmation that a posted operation was reversed. Where the approved workflow allows deletion of an existing operation, the system has separate business restoration, accounting and history processing. The source does not establish the full approval, date eligibility, recovery or journal reversal policy. Do not assume that the opposite business operation (for example, restoring a written-off loan) is equivalent to deleting the original transaction. Confirm the actual outcome through the responsible workflow and accounting owner. See [reversal business review](business-workflows.md#stage-53-reversal-and-recovery-business-review). No verified end-user reversal procedure or successful runtime screenshot was supplied.

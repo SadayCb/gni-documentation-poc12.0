@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.2 (payment plan changes; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -324,3 +324,21 @@ For each supported operation capture synthetic input, expected accounting roles 
 | Plan control and reversal | Caller-specific control, independent journal/account reconciliation and authorized recovery |
 
 No runtime test has been executed. The above is an internal test-design register, not a finding that any specific loan plan is incorrect. The current update-type lookup, temporary-table DDL and shared-service implementations remain evidence gaps.
+
+
+## Stage 5.3 — Reversal and recovery QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Deletion control | Reconcile all 27 flags; sequence check, independent authorization, later same-date history and rejection handling |
+| Cancel versus delete | Staged collection behavior, lock release, broker dispatch and no unintended financial effect |
+| Ordinary reversal | Complete before/after/restored plan, metadata, account and ledger reconciliation |
+| Closure reversal | Account reopening, CLOSE-only guarantee/commission effects, DEL_FROM_NPL external entry |
+| Write-off reversal | Category/stop/plan/status restoration; distinguish erasure from UN_WOFF |
+| Snapshot integrity | Correct transaction/document association, complete snapshots, repeated logging and restored field coverage |
+| Tranche and related operations | Plan/master recovery, merged tranches, linked operations, interest residuals and history |
+| Accounting erasure | Verify local ERASE path versus approved shared deletion/reversal paths, date policy and actual ledger outcome |
+| History and status | Sequence validation, residual reopening, state/date consistency and no false completion |
+| Interrupted processing | Controlled failure before/after restoration, journal erasure, history/document handling; outer transaction and recovery ownership |
+
+These are internal QA objectives, not confirmed defects or executed tests. The current shared package bodies, broker, guarantee/accounting services, mapping metadata and recovery policy remain outside the verified scope. Production data, detailed accounting credentials/configuration and direct repair instructions are not published.
