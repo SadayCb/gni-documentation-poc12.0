@@ -84,7 +84,7 @@ The remaining method signatures, operation-specific branches, process sequencing
 
 ## Stage 2 — Dynamic field configuration
 
-**Evidence:** current A14 extract, all 102 CSV records (physical lines 1–104 including multiline conditions), A01 full application export, A02 controller Body. Only December 11 supplied files were used. This is an exhaustive field-metadata inventory and a static interaction trace, not a reproduction of executable configuration or proof of runtime rendering. The implementation of GLBL_LOV, EDITABLE_RPT and LOAN_REPORT_API is not supplied; the exact evaluation order, comma-separated feature semantics, short-circuit behavior and client/server enforcement remain unverified.
+**Evidence:** current A14 extract, all 102 CSV records (physical lines 1–104 including multiline conditions), A01 full application export, A02 controller Body. Only December 11 supplied files were used. This is an exhaustive field-metadata inventory and a static interaction trace, not a reproduction of executable configuration or proof of runtime rendering. The subsequent A20 and A21 sources establish the LOAN_REPORT_API feature evaluator and EDITABLE_RPT adapter behavior (see section below). GLBL_LOV implementation, IN_LIST ordering, complete custom LOV definitions, client/server enforcement and runtime behavior remain unverified.
 
 ### 1. Configuration schema and display states
 
@@ -191,7 +191,7 @@ CALC_INT_IN_STOP_NEW (listed above) is the third metadata-only item. Total cover
 | NEW_INFO_KRD2204_5 | Combined CAN_UPD_INT,CAN_UPD_PEN feature check true OR proposed flow rate defaults to N |
 | NEW_INFO_KRD2204_6 | Combined CAN_UPD_STOP_INT,CAN_UPD_STOP_PEN feature check true |
 
-The paired proposed-information and editable rate/stop regions have opposite feature polarity, but this is not proof of mutual exclusivity of all rendered regions. OPER_INFO has blank INITIAL_DSP; the other 14 have DSB. Do not reinterpret the combined feature string as Boolean OR or AND without its evaluator.
+The paired proposed-information and editable rate/stop regions have opposite feature polarity, but this is not proof of mutual exclusivity of all rendered regions. OPER_INFO has blank INITIAL_DSP; the other 14 have DSB. Combined feature strings use the evaluator's mixed early-return and last-result behavior described in the supplemental section below; do not simplify them to Boolean OR or AND.
 
 ### 4. Report field metadata — all 21 rows
 
@@ -221,7 +221,7 @@ The paired proposed-information and editable rate/stop regions have opposite fea
 | LOV_TRANCHE_NO | TRANCHE_NO; document | 1 |
 | LOV_TRANCHE_TYPES | TRANCHE_TYPE; document | 1 |
 
-These 33 assignments are not the same inventory as the four APEX shared LOV declarations. The export delegates lookup resolution to GLBL_LOV.SET_MULTI_ITEMS. The SQL/results for the custom LOV names and their validation rules are not supplied.
+These 33 assignments are not the same inventory as the four APEX shared LOV declarations. The export delegates lookup resolution to GLBL_LOV.SET_MULTI_ITEMS. A20 supplies the operation-specific loan LOV query helpers, but the complete custom LOV definitions, routing to those helpers, deployed results and validation rules remain unverified.
 
 ### 6. Application process and client-event trace
 
@@ -234,8 +234,8 @@ A01 lines 215–404 contain the following application process declarations:
 | GET_DYNAMIC_ACTIONS / ON_DEMAND | Request dynamic actions for supplied app/page |
 | refresh_apex_items / ON_DEMAND | GLBL.GET_APEX_ITEM_QUE |
 | SET_MULTI_ITEMS / ON_DEMAND | Serialize form then perform dynamic action; actual dispatcher external |
-| EDITTABLE_RPT_FIELDS / ON_DEMAND | Request editable-report columns |
-| EDITTABLE_RPT_UPS / ON_DEMAND | Pass collection and report data to editable-report service |
+| EDITTABLE_RPT_FIELDS / ON_DEMAND | Request editable-report columns through EDITABLE_RPT.RPT_COLUMNS |
+| EDITTABLE_RPT_UPS / ON_DEMAND | Pass collection and report data to EDITABLE_RPT.RPT_SET_COLL |
 | refresh_seq_id / ON_DEMAND | Set current page sequence item and return JSON |
 | GETAPPITEM / ON_DEMAND | Read a named application/session item |
 | GetErrorMessage / ON_DEMAND | Echo received error; translation block commented |
@@ -304,3 +304,103 @@ flowchart TD
 The diagram is a condensed source trace, not a mandatory path through every conditional block.
 
 Review observations: schedule-update read-only contains OR 1=1; schedule LOV P5 bindings on P3; metadata uses differing NVL defaults for allocation (1 and 2); main/new-date and flow conditions reference different state values; no separate active plan-error check at document selection due to 1=2. Confirm framework handling of blank/NULL, conditions and trigger cascades before declaring defects. UI conditions are not proof of backend authorization. The next stage will reconcile all 27 operation rows with the corresponding controller and voucher logic.
+
+
+## Supplemental review — feature evaluator and editable reports
+
+**Current evidence:** A20 LOAN_REPORT_API Body and A21 EDITABLE_RPT Body, supplied after the initial Stage 2 commit. These are source-derived behavior summaries, not a new complete public API reference. The corresponding specifications, GLBL_LOV implementation, actual LOV definitions and most detail collection bodies are not provided. Only derived rules are published; account/customer data, privileged identities, raw diagnostics and executable query text are intentionally omitted.
+
+### 10. LOAN_REPORT_API — operation feature evaluation
+
+A20 lines 7–100.
+
+CREATE_FEATURE_JSON serializes the supplied typed collection into an APEX_CONDITIONS JSON array using APEX_JSON. GET_FEATURE_CONDITION parses the JSON and reads the requested property at array index 1; additional array elements are not searched by this accessor.
+
+IS_FEATURE_ACTIVE accepts a feature name or feature list, document number (default from DOC_NO context) and operation type (default from OPER_TYPE context). In normal mode both context values must be present. The source initializes administrative mode to false; the exceptional administrative behavior is not part of the ordinary screen flow.
+
+The function reads one LOAN_OPERATION_DESC row by OPER_TYPE and non-null APEX_CONDITIONS. The lookup does not independently filter TRN_CALLER. The provided extract for caller 2204 therefore does not by itself prove global uniqueness. Lookup errors return FALSE.
+
+| Configured feature value | Active evaluator behavior |
+|---|---|
+| Literal Y | Return TRUE immediately |
+| Literal N or missing/NULL | Set local result FALSE and continue |
+| Other expression | Evaluate configured condition for document context; assign TRUE/FALSE to local result and continue |
+| No feature iterations | Return initial FALSE |
+| Evaluation exception | Return FALSE |
+
+For multiple feature names, IN_LIST provides the iteration sequence (its definition was not supplied). A literal Y exits early, but a dynamically true condition is not an early-return branch. Without a literal Y, the last evaluated assignment determines the result. For an assumed sequence of dynamic TRUE then N, the result is FALSE; N then dynamic TRUE gives TRUE; literal Y gives TRUE without evaluating subsequent features. An exception before reaching a literal Y can return FALSE. These are logical examples, not execution results.
+
+Accordingly, comma-separated CAN_UPD_INT,CAN_UPD_PEN and CAN_UPD_STOP_INT,CAN_UPD_STOP_PEN checks in region metadata are neither a general Boolean OR nor AND. Their effects depend on the actual feature values and iteration order. A failed lookup and an inactive feature both appear as FALSE to a caller, including when the surrounding field expression negates the result. This is a static observation, not a finding about deployed permissions.
+
+### 11. Operation document lookup helpers
+
+A20 lines 102–257. GET_LOAN_LOV_SQL and GET_LOAN_LOV_QUERY both resolve the operation row by OPER_TYPE (no caller predicate) and use its LOAN_LOV_QUERY. They distinguish ordinary entry context from existing-document historical/view context, so current eligibility filters are not necessarily identical when viewing an existing record. Marked conditional SQL segments are handled differently by the two helpers: one replaces the marked segment with a neutral predicate; the other removes the marked segment. In the ordinary path the delimiter markers alone are removed. The exact configured queries must match the respective transformation contract.
+
+| Helper | Output and handling |
+|---|---|
+| GET_LOAN_LOV_SQL | SQL text projecting C0/C1 as KOD/ADI; errors return NULL |
+| GET_LOAN_LOV_QUERY | Pipelined typed result; describe returned columns, project up to ten, pad missing positions with NULL; bind document; return result rows |
+| GET_LOAN_LOV_QUERY, missing query | ERR sentinel row with missing-query diagnostic |
+| GET_LOAN_LOV_QUERY, other error | ERR sentinel with diagnostics; do not treat as a valid document |
+
+The second helper describes the query before building its collection projection; only the final bulk-collect dynamic block is active (an earlier constructed block is overwritten). Do not treat the SQL-returning helper and pipelined helper as interchangeable. The supplied export does not establish a direct GET_LOAN_LOV_QUERY call; routing of LOV_OPER_DOC_NO through GLBL_LOV remains pending. Stage 3 will analyze each supplied operation query in its own context without publishing the executable SQL.
+
+### 12. Schedule and loan attributes
+
+A20 lines 259–294, 661–801.
+
+| Function | Source-derived result |
+|---|---|
+| GET_SCHEDULE_INFO | GRACE / PERIOD returns Y when matching configured account type or BOTH, otherwise N; EDITABLE / TYPE returns configured attribute; no match or unknown info returns N |
+| GET_ACC_NAME | Lookup account-type description; delegates error to R when lookup fails |
+| GET_LOAN_INFO (customer, main account, field) | First matching contract from customer/main-account cursor; delegates to document overload; no ordering or explicit fallback return on no match |
+| GET_LOAN_INFO (document, field) | LOAN_TYPE, TRANCHE_STATUS, WITH_TRANCHE_INFO, COMBINATION_NO from contract; BLOCKED_ACC_NO from facility; unsupported selector returns uninitialized NULL; exceptions return string 0 |
+| GET_TRANCH_PR | Resolve parameter row by combination and tranche type (default DEFAULT); failures return NULL |
+| HAS_CALC_INT_IN_STOP | Y if any row qualifies by end date and calculation flag; the supplied document argument is not used in the active cursor |
+| GET_COMBINATION_NAME | Scalar name lookup by combination FID; errors propagate |
+| GET_ALLOW_PRODUCT_INTEREST_FREE | 1 if minimum configured rate is zero, otherwise 0 |
+| IS_OPER_2204_APEX | Y if a transaction header exists with matching FID and IS_EOD_TRN=N; otherwise N |
+
+HAS_CALC_INT_IN_STOP does not check the beginning of the stop interval either. Do not interpret its return as a verified document-specific current stop flag. GET_LOAN_INFO uses exact selector strings and returns 0 on lookup exceptions rather than NULL; consumers must distinguish that behavior. These helpers are related to the existing field-condition and schedule rules, not proof that every helper is invoked by the current form.
+
+### 13. Loan schedule report and preview
+
+A20 lines 297–659; A01 line 21883 (direct report query reference).
+
+GET_SCHEDULE_REPORT selects the tranche flag from the contract and chooses ordinary or tranche plan, then live or logged rows based on whether the input transaction FID is NULL.
+
+| Loan type | Input transaction FID NULL | Input transaction FID supplied |
+|---|---|---|
+| Tranche-enabled | LOAN_TRANCHE_PAYMENT_PLAN, optional tranche selector | LOAN_TRANCHE_PAYMENT_PLAN_LOG, log FID and optional tranche |
+| Other | LOAN_PAYMENT_PLAN | LOAN_PAYMENT_PLAN_LOG, transaction FID |
+
+All four routes join configured account types with HAS_PAYMENT_PLAN_YN=Y. They aggregate per document/date, pivot the six groups MAIN, MAIN_TRS, INT, INT_TRS, OVD_MAIN and OVD_INT, combine transit and regular principal/interest, and order by date. TOTAL_AMOUNT comes from the per-date sum of payment minus NVL(paid,0); the live routes map closed status through the Y/N display lookup. The logged routes retain the status value and do not explicitly populate TRANSIT_DATE in the returned record.
+
+Supplying P_DATE clears the local FID but the live/log branch still tests the original input P_TX_FID. It does not introduce a date filter in these SELECTs. A non-null original FID with a non-null date therefore reaches the logged route with a NULL local FID. Do not label this an as-of-date report without runtime verification.
+
+GET_APEX2204_SCHEDULE_REPORT is the directly observed 2204 preview source. It reads the KRD2204_1 collection view, omits state D, joins plan-enabled account types, pivots the same six groups, combines regular and transit amounts, returns plan dates, statuses, payment/paid amounts and remaining total. It has no document parameter; collection scope supplies the current rows. The APEX report at A01 line 21883 invokes this function. The result is a collection preview, not evidence of permanent payment-plan changes.
+
+### 14. Editable report adapter
+
+A21, RPT_COLUMNS and RPT_SET_COLL; A01 application processes EDITTABLE_RPT_FIELDS and EDITTABLE_RPT_UPS (lines 380–404).
+
+RPT_COLUMNS accepts application, page and region identifier. It reads default interactive report column configuration, excludes FID and SEQ_ID in that interactive-report path, and resolves column labels. It also reads non-hidden columns for classic SQL, function and tabular report regions, ordered by display sequence. EXPENSE uses page 0 in the classic-report query only. The region lookup compares REGION_NAME, despite the P_STATIC_ID parameter name. Both result sets are appended to a JSON-shaped columns list; an empty result produces an empty array. The column metadata response describes report presentation, not write authorization. The response uses a bounded text buffer; label formatting and response validity should be included in runtime verification.
+
+RPT_SET_COLL delegates edits to the collection-specific edit-table routine. The adapter has a WHEN OTHERS handler that suppresses exceptions, without an explicit success result, rollback or diagnostic. A normal return is not evidence that a collection edit succeeded. The generated header collection handler is separately present in A13 (lines 572–675); it parses the first record of its supplied list, extracts header values, obtains transaction FID from context, and dispatches I/U state to UPSERT and other states to DEL. This confirms only the header implementation; the detail collection edit handlers require their own sources. The adapter is not a posting or database commit service.
+
+```mermaid
+flowchart TD
+  A["Editable report"] --> B["EDITTABLE_RPT_FIELDS"]
+  B --> C["RPT_COLUMNS: metadata"]
+  C --> D["Column presentation"]
+  A --> E["EDITTABLE_RPT_UPS"]
+  E --> F["RPT_SET_COLL"]
+  F --> G["Collection-specific edit handler"]
+  G --> H["Staged row mutation"]
+```
+
+### 15. Message resolution and review boundary
+
+A20 lines 804–885. GET_LOAN_MESSAGE resolves the message name, subtype and language (default TR-AZ when the language is null), with a second lookup using subtype 1 after the first lookup fails. It replaces four numbered placeholders with supplied values. Missing message fallback depends on process type: overdue/transit, interest calculation, range interest calculation, or general process/subtype text. This is message generation, not the central error-handler contract; missing messages and non-NO_DATA_FOUND errors are not treated identically.
+
+The Body contains 18 function definitions including two GET_LOAN_INFO overloads. The unrelated LOAN_REPORT query (lines 888–1041) is outside the 2204 field/operation supplement. Public visibility of each function cannot be established without its specification. A20/A21 close the evaluator and report-adapter source gaps, but not GLBL_LOV dispatch, client-side condition ordering, custom LOV definitions, IN_LIST ordering, all detail collection handlers or authorization/runtime verification. Stage 3 remains pending; no operation is marked completed by this supplement.

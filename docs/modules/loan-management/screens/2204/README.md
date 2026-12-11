@@ -33,6 +33,8 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A15 | LOAN_OPERATION_DESC extract | 27 rows, caller 2204; operation metadata |
 | A16 | Inline APEX_KRD2204_0_COLL_V definition | Header collection column mapping and deletion-marker filter |
 | A17–A19 | Three screenshots | Report, initial form and selected-operation form; observed in conversation only |
+| A20 | LOAN_REPORT_API Body (1,043 physical lines) | 18 function definitions including the GET_LOAN_INFO overload; selected 2204-facing functions reviewed |
+| A21 | EDITABLE_RPT Body (inline, current submission) | Both procedure bodies reviewed; specification and deployment tests not supplied |
 
 The raw source, configuration extracts and screenshots are not committed. Screenshots contain environment and customer/account information and must be sanitized before authorized publication. No credentials, session identifiers, internal host addresses, customer identifiers or real balances are reproduced.
 
@@ -48,7 +50,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | Stage | Scope | Status |
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
-| 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; external framework evaluation pending |
+| 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator and report adapter documented; GLBL_LOV and runtime evaluation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | Pending detailed review |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |

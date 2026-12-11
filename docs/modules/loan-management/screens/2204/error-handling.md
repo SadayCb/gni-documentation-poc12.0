@@ -42,3 +42,18 @@ Static inventory completed. Deep source review, independent checks, authorized r
 | Widget ONLOAD / page 4 | Main SET_MULTI_ITEM page-3 branch skipped; framework-specific behavior unverified |
 
 All 102 metadata rows were inventoried. No runtime or authorization tests were executed. Review exact evaluator and custom LOV contracts before making corrections.
+
+## Supplemental evaluator and report QA (not executed)
+
+| Scenario | Source-level verification |
+|---|---|
+| Feature lookup with missing or duplicate global operation configuration | FALSE result; distinguish inactive feature from lookup error |
+| Multiple feature names with literal Y or dynamic conditions | Verify early-return versus last-assignment and actual IN_LIST order |
+| Missing or invalid operation LOV query | NULL SQL text or ERR pipelined row; verify caller behavior |
+| Existing-document view versus new entry | Verify query transformation and separate server authorization |
+| Stop calculation flag for different documents | Verify document scope and start/end interval behavior |
+| Schedule report with date and transaction FID | Verify local FID reset versus original input branch |
+| Editable report response | Verify label formatting, bounded output and empty columns list |
+| Editable collection handler failure | Verify whether caller detects a failed edit despite suppressed exception |
+
+A20/A21 source review is static. Sensitive diagnostic and authorization details are reserved for authorized internal review, not public documentation.

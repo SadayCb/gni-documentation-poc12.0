@@ -56,3 +56,7 @@ Trace every configured operation through metadata, dynamic field behavior, docum
 ## Dynamic interaction prerequisites
 
 The operation/document selection and allocation events are now traced in [Technical Reference — Dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration). A configured operation's existence alone does not establish that a user can select it or that each feature is active. The detailed 27-operation review is the next stage.
+
+## Feature and lookup evaluation — confirmed source behavior
+
+The current LOAN_REPORT_API Body (A20) establishes the operation feature evaluator and loan lookup helper behavior. Multi-feature conditions are not general OR expressions: literal Y returns immediately; other values update the local result and continue. Missing configuration or evaluation errors can return FALSE. The two operation LOV helpers distinguish new-entry from existing-document view context and have different return contracts. See [supplemental review](technical-reference.md#supplemental-review-feature-evaluator-and-editable-reports). Operation-level eligibility and the 27-operation review remain pending.

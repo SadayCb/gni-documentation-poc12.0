@@ -41,3 +41,7 @@ Visible labels are taken from supplied screenshots; the full field requirements 
 ## Conditional form behavior — static review
 
 The supplied metadata marks operation, document and description required. Document lookup is operation-dependent. Payment-account fields become required with PYMT_ACC; amount, allocation, commission and tranche fields depend on their own conditions. The controller initializes document-specific values and can regenerate allocation/plan previews when applicable. Current and proposed loan information are separated, with schedule, maturity, rate and stop fields controlled by feature rules. See [dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration) for the complete rule register. The user guide still awaits operation-specific trace and authorized sanitized screenshots; these conditions are not proof of UI permissions or successful creation.
+
+## Schedule preview
+
+The loan-schedule region reads the current operation's staged KRD2204_1 collection through a reporting helper. The preview summarizes regular and transit principal and interest plus overdue amounts; deleted rows are excluded. A displayed preview is not evidence that the permanent loan plan was updated. Editable report presentation and collection updates use separate framework helpers; successful saving still requires operation-specific verification.
