@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -831,3 +831,94 @@ SET_MULTI_ITEM derives an item suffix and calls the shared UI refresh with an un
 | 7 | A02 1170–1193: nondeleted persisted tranche records passed to shared tranche service; 2896–2908: APEX staged tranche results |
 
 Group 3's current-information snapshot and group 4's proposed terms have different responsibilities. Group 4's exact-row read does not establish that multiple or missing rows are impossible. Group 2's tranche account conversion and account-creation iteration need independent field/state reconciliation. A01 confirms separate collection routines for detail creation, fetch, upsert and application; it does not establish their internal row-state persistence rules. No direct calls from the main controller to the seven detail JUSTDOIT bodies are identified in A02. The transaction broker's invocation order, view filtering, approval authority and persistence mechanisms remain to be established in later substages. The next substage is collection management (4.3).
+
+
+## Stage 4.3 — Header collection management
+
+**Evidence:** A13, 675 physical lines, directly reopened; A01 page 3 processes (24921–25014, 25017–25063, 25079–25115, 25155–25205); A11 36–202 for targeted persistence cross-check. A16 is an inherited description of the supplied inline view; its exact original text was not retrieved in this session. No collection specification, seven detail collection bodies or runtime APEX session trace was supplied.
+
+### 4.3.1 Routine inventory
+
+| Routine | A13 lines | Responsibility |
+|---|---:|---|
+| GETVER | 6–9 | Return version marker |
+| SET_COLL_NAME / GET_COLL_NAME | 10–20 | Set uppercase package collection context / return it |
+| GET_COLL_META | 21–39 | Read stored checksum option and source predicate; missing metadata row returns NULL values |
+| CREATE_COLL | 40–119 | Recreate from log view, save metadata and commit |
+| DROP_COLL | 120–126 | Delete collection and commit |
+| SET_SEQ_ID | 127–132 | Set APEX session sequence identifier using an autonomous transaction |
+| INS | 133–189 | Add staged member and return sequence identifier |
+| UPSERT | 190–277 | Select insert or update by visible collection sequence |
+| UPDFK | 278–313 | Read matching members; local marker assignment only, no member update |
+| UPD | 314–389 | Replace staged values; preserve original checksum and new-row marker |
+| DEL | 390–412 | Remove new member or mark existing member deleted |
+| QRY | 413–461 | Pipelined typed collection projection excluding deletion markers |
+| APPLY_CHANGES | 462–570 | Dispatch persistence calls, delete collection, commit and optionally refresh |
+| EDIT_TABLE_RPT | 572–665 | Parse first JSON row and dispatch upsert or deletion |
+| EDIT_TABLE_FUNC | 668–672 | Empty hook |
+
+There are 15 routine definitions (4 functions and 11 procedures). Visibility cannot be established without the specification. Mutable package collection name defaults to a different name from the page 3 explicit header collection; UPSERT and UPD set context before QRY. Test other callers that rely on default context.
+
+### 4.3.2 Header mapping and original state
+
+The CREATE_COLL query projects 21 business values followed by ORIGINAL_FLAG, CHECKED_FLAG and optional original checksum. The APEX native generated checksum is disabled for that query; the custom persistence checksum is stored in a character attribute instead.
+
+| Slot | Field | Slot | Field |
+|---|---|---|---|
+| C001 | FID | C013 | HAS_SCHEDULE_UPD_TYPE |
+| C002 | TX_FID | C014 | TRANCHE_TYPE |
+| C003 | OPER_TYPE | C015 | TRANCHE_TERM |
+| C004 | DOC_NO | C016 | INT_COM_AMOUNT |
+| C005 | MEMORANDUM_ID | C017 | PYMT_BRANCH_NO |
+| C006 | ALLOCATE_TYPE | C018 | PYMT_CUSTOMER_NO |
+| C007 | SCHEDULE_UPD_TYPE | C019 | PYMT_ACCOUNT_NO |
+| C008 | TRN_AMOUNT | C020 | TRANCHE_NO |
+| C009 | COM_AMOUNT | C021 | IS_EOD_TRN |
+| C010 | HAS_COM_SCHEDULE | C022 | ORIGINAL_FLAG |
+| C011 | DESCRIPTION | C023 | CHECKED_FLAG |
+| C012 | STATE | C024 | ORIGINAL_MD5 |
+
+QRY explicitly converts numeric attributes with TO_NUMBER and returns 21 business values plus the sequence and two flags. C024 is not in the returned QRY record. It excludes C022='D' and includes NULL flags. A16 was previously documented with matching mapping and deletion-marker filtering, but no fresh exact-definition comparison is claimed. SEQ_ID is collection member identity, not database FID or TX_FID. STATE in C012 is passed to persistence; it must not be confused with ORIGINAL_FLAG in C022. CHECKED_FLAG is initialized and carried by the write routines; APPLY_CHANGES does not use it to decide whether to persist.
+
+### 4.3.3 Create, edit and delete mechanics
+
+CREATE_COLL deletes an existing named collection, then loads the header log view using a caller-supplied predicate and optional custom checksum. Loaded members have O/N original/checked markers. It creates or updates the GEN_COLL_META record with collection name, checksum option and predicate, then commits. The supplied page 3 process sets all eight collection names and initializes them with checksum enabled and a TX_FID predicate. The metadata row lookup does not explicitly handle multiple rows. Dynamic predicate provenance, duplicate metadata, session reuse and concurrent tabs are review targets; no raw predicate construction beyond the documented scope is published.
+
+UPSERT chooses by SEQ_ID from QRY, not by business key: zero visible matches inserts, otherwise it updates and retains existing FID when none is passed. INS defaults ORIGINAL_FLAG=N and CHECKED_FLAG=N, enables the native member checksum and records the returned SEQ_ID through autonomous SET_SEQ_ID. UPD preserves C024 and converts a non-N original flag to U; new N rows stay N. A NULL flag remains NULL under the actual comparison. DEL physically removes an N member, otherwise sets C022=D. QRY then hides D members, while APPLY_CHANGES still reads them. Reusing a deleted sequence, NULL or unexpected markers, and passing inconsistent FID and sequence are QA boundaries.
+
+| Marker at apply | Persistence action |
+|---|---|
+| N | INS_KRD2204_0 with 21 values |
+| U | UPD_KRD2204_0 with 21 values plus original C024 checksum |
+| D | DEL_KRD2204_0 with FID only |
+| O / NULL / other | No matching action |
+
+UPDFK reads the marker/checksum for matching rows and assigns a local U marker where applicable, but has no active member write; its value input is not applied. EDIT_TABLE_RPT processes the first JSON element only, takes TX_FID from session state, maps other attributes from parsed values, upserts for I/U and deletes otherwise. Unexpected/NULL STATE, invalid numeric conversion and multiple JSON records need caller-contract verification. EDIT_TABLE_FUNC has no active body logic.
+
+### 4.3.4 Apply, refresh and transaction boundaries
+
+```mermaid
+flowchart TD
+  A["Page 3 header collection"] --> B["APPLY_CHANGES reads all members"]
+  B --> C{"Original marker"}
+  C -->|N| D["Persistence insert"]
+  C -->|U| E["Persistence update with original checksum"]
+  C -->|D| F["Persistence delete"]
+  C -->|Other| G["No persistence call"]
+  D --> H["Delete collection"]
+  E --> H
+  F --> H
+  G --> H
+  H --> I["COMMIT"]
+  I --> J{"Refresh enabled?"}
+  J -->|Yes| K["Read metadata and recreate collection"]
+  J -->|No| L["Return"]
+```
+
+The persistence update optionally compares the original checksum with current values; insert/update derive G_NEW_FID from the maximum FID in the transaction's log view. Delete receives FID only, not C024. Full persistence checksum and DML semantics are deferred to Stage 4.4. APPLY_CHANGES iterates without explicit ordering, clears the collection and commits before refreshing. No local exception handler or rollback is defined. CREATE_COLL and DROP_COLL also commit. SET_SEQ_ID has an autonomous transaction and its own commit. These four explicit commit statements span three normal routines and one autonomous routine; normal commits affect the calling transaction, not solely collection work. Consequently a successful header write followed by refresh or later detail failure may already have committed changes; verify the actual framework transaction scope. No runtime failure has been reproduced.
+
+Refresh defaults to Y. It reloads metadata, uses a textual FID predicate check to select the replacement branch, and recreates the collection. L_OLD_FID is declared but not assigned in APPLY_CHANGES; its replacement expression therefore defaults to -1. The branch matching a space followed by FID sets PK from G_NEW_FID, whereas the alternative branch substitutes P_FKID (default NULL) and does not explicitly set PK. The page 3 header initialization uses a TX_FID predicate, not a standalone FID predicate; the header apply call omits P_FKID. Page 3 then reads PK into the master identifier passed to all detail applies. Confirm where PK actually gets populated for new and existing transactions, including any view trigger or framework state side effects. This is a source-level integration gap, not a confirmed missing-key defect. Text replacement and missing metadata require separate refresh tests.
+
+### 4.3.5 APEX integration and evidence limits
+
+Page 3 AFTER_SUBMIT sequence 20 upserts header and groups 3/4 for SAVE/CREATE. Sequence 30 marks header and detail deletion. Sequence 40 WriteDB for SAVE/DELETE/CREATE applies the header, reads PK into the master identifier, applies groups 1–7 with that identifier and then invokes TRN_BROKER.STARTTX. The local CREATE_D1 exception condition appears in WriteDB, but CREATE_D1 is not in the supplied process request list. BEFORE_HEADER collection creation runs for CREATE_MAIN, INIT, VIEW, RVIEW and RINIT; the INIT request also performs the broker lock check. Exact lock/trigger behavior is external. The header collection implementation is not evidence that detail collection bodies have identical mappings, markers, checksums or commit behavior. Obtain their current bodies/specifications or explicitly retain that boundary in the review package. No database statements were executed. Stage 4.4 examines the supplied A11/A12 header persistence contract.

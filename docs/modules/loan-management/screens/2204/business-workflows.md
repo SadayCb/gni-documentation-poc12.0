@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -498,3 +498,8 @@ For insert/update, ordinary operations apply business changes before booking, wh
 ## Stage 4.2 — Master/detail responsibilities
 
 The main controller consumes operation detail for schedule, account allocation, proposed loan terms, floating rates, stop intervals and tranche processing. The seven detail controller bodies provide similar transaction-broker lifecycle hooks; they are not seven independent implementations of these financial operations. Group 3 is the current-loan information snapshot and group 4 the proposed information record, as established by page 3 collection fetch/upsert and main-controller consumption. A01 establishes page-level collection persistence calls, not their internal implementation. The detail bodies do not directly update permanent loan tables or execute accounting journals. Actual collection and log writes, business validation and financial effects must be traced to the persistence/main-controller/shared-service layers. See [detail controller reference](technical-reference.md#stage-42-detail-controllers).
+
+
+## Stage 4.3 — Header collection and save boundary
+
+Page 3 initializes one header and seven detail collections for the transaction. The header collection stores current values, independent change markers and optionally an original checksum. New and edited values are staged before WriteDB applies the header and then the detail collections. Deleting a new collection row removes the member; deleting a previously loaded row marks it for a persistence-layer deletion. This is different from the transaction STATE field. APPLY_CHANGES dispatches header insert/update/delete, drops the collection and explicitly commits before optional refresh. A separate autonomous call commits the sequence identifier in session state. These are actual transaction boundaries in the header collection body, not proof that the entire eight-collection save is atomic or that an operation is approved or posted. The page subsequently calls the transaction broker. See [header collection reference](technical-reference.md#stage-43-header-collection-management). The seven detail collection implementations were not supplied; their internal commits and marker rules must not be inferred from the header implementation.

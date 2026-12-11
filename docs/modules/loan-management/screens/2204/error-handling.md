@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -221,3 +221,21 @@ No runtime tests or database mutations were performed. The previous DEL_FROM_NPL
 | Transaction recovery | Broker error state, re-raise and outer commit/rollback ownership |
 
 These are static review observations and test targets, not confirmed defects. A04–A10 were reopened and compared; package specifications, log-view DDL, broker runtime trace and collection internals remain outside this substage.
+
+
+## Stage 4.3 — Header collection QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Collection recreation | Existing staged edits, transaction filter, checksum option and metadata uniqueness |
+| Marker transitions | O→U, N→N, N removal, O/U→D; NULL/unknown marker behavior |
+| Identity mapping | SEQ_ID vs FID/TX_FID; missing/deleted member and mismatched FID |
+| Numeric conversion | Session numeric settings, invalid values and NULLs |
+| Concurrent editing | Original checksum on update, missing digest, deletion path and lock ownership |
+| Apply and refresh | Failure before/after commit, missing metadata, refresh disabled and repeated calls |
+| Master key | TX_FID predicate branch, G_NEW_FID, PK assignment and detail FK propagation |
+| Multi-collection save | Header commit before seven detail applies, later failure and broker start ordering |
+| Autonomous sequence state | Session-state persistence across rollback; concurrent tabs/session reuse |
+| UPDFK and editable report | No member mutation in UPDFK; first-row JSON handling and non-I/U deletion dispatch |
+
+The normal CREATE_COLL, DROP_COLL and APPLY_CHANGES routines explicitly commit; SET_SEQ_ID commits autonomously. The main controller's lack of explicit commit does not establish atomic end-to-end processing. Detail collection implementations, view DDL/triggers, and runtime verification remain outstanding. These observations are not confirmed production defects.

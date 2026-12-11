@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.2 (detail controllers; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -29,7 +29,7 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A04–A10 | KRD2204_1_API through KRD2204_7_API Bodies | Seven detail-controller bodies, 1,595 physical lines; directly compared in Stage 4.2; specification files not supplied |
 | A11 | APEX_KRD2204_0_API_P Body (378 lines) | Persistence layer inventory |
 | A12 | APEX_KRD2204_0_API_P Specification (153 lines) | Seven public routine declarations including overloads |
-| A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Collection lifecycle inventory; specification not supplied |
+| A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Header collection lifecycle directly reviewed in Stage 4.3; specification not supplied |
 | A14 | GLBL_#TABLE_FIELDS extract | All 102 rows reviewed; field/region/report rule register |
 | A15 | LOAN_OPERATION_DESC extract | 27 rows, caller 2204; operation metadata |
 | A16 | Inline APEX_KRD2204_0_COLL_V definition | Header collection column mapping and deletion-marker filter |
@@ -60,7 +60,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
-| 4 | Controller, collection and transaction lifecycle; shared API links | In progress: 4.1 main controller and 4.2 detail controllers static review complete; collection, persistence, end-to-end workflow and shared integration pending |
+| 4 | Controller, collection and transaction lifecycle; shared API links | In progress: 4.1–4.3 static review complete for main/detail controllers and header collection; persistence, detail collection internals, end-to-end workflow and shared integration remain open |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
@@ -87,7 +87,7 @@ A profile is a static source-derived operation description, not a runtime certif
 |---|---|---|
 | 4.1 | Main controller (A02/A03) | [Static review complete](technical-reference.md#stage-41-main-controller) |
 | 4.2 | Detail controllers (A04–A10) | [Static review complete](technical-reference.md#stage-42-detail-controllers) |
-| 4.3 | Collection management (A13/A16) | Pending |
+| 4.3 | Header collection management (A13; A01/A11 integration) | [Static review complete for header](technical-reference.md#stage-43-header-collection-management); detail collection bodies not supplied |
 | 4.4 | Persistence (A11/A12) | Pending |
 | 4.5 | End-to-end transaction lifecycle | Pending |
 | 4.6 | Shared-service integration | Pending |
@@ -95,3 +95,5 @@ A profile is a static source-derived operation description, not a runtime certif
 These substages are a proposed review structure, not a verified runtime implementation. Stage 4.1 directly reopens the current December 11 controller body and specification. Runtime test evidence, framework implementations and formal business/accounting approval remain outstanding.
 
 Stage 4.2 directly reopens A04–A10 and cross-checks their data responsibilities against A01/A02. The seven bodies have 19 routine definitions each. No corresponding package specifications or independent broker invocation trace were supplied. The next review concerns collection creation, row markers and persistence boundaries.
+
+Stage 4.3 directly reopens A13, A01 and relevant A11 routines. A16 is retained as a previously recorded inline view reference, not a newly retrieved full definition. The seven detail collection packages are distinct from A04–A10 detail controllers; their bodies and specifications are not supplied. The next review is header persistence (4.4).
