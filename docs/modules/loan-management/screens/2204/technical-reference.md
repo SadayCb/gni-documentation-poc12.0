@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1363,3 +1363,12 @@ The separate [LOAN_API.do_delete_operation](../../loan-api/api-reference.md#do-d
 ### 5.3.6 Recovery acceptance boundary
 
 For an authorized synthetic scenario, capture pre-operation, applied-operation and recovered states: transaction identity and status, loan and tranche balances, payment-plan amounts/dates/statuses, account open/closed state, floating/stop intervals, commission/category and guarantee state, journal and actual ledger results, and dependent operations/history. Check all expected changes against the approved business reversal rules, not just the return status. Include interrupted processing and rejected reversal in controlled QA; do not retry or manually repair production data from this documentation. Recovery must follow the approved internal process and be confirmed by the responsible technical/accounting owner. No runtime transaction, journal or database rollback was executed. Stage 5.4 will consolidate the error-handling contracts and diagnostic ownership.
+
+
+## Stage 5.4 — Error propagation contracts
+
+The directly reviewed A02 body distinguishes local UI finalization from transaction errors. A02 INIT_GLOBAL_VARIABLES (47–108) clears its cached loan records and document field on exception, emits a message and raises the local Finalize exception. SET_MULTI_ITEM (2287–2974) catches Finalize to finalize the JSON response; its general handler emits a diagnostic, finalizes JSON and logs the error. Neither handler contains an explicit re-raise. Message-only M# calls must not be described as unconditional execution stops; the helper implementation is external. JUSTDOIT (1338–1457) clears cached loan records, calls SETTXERROR and delegates error reporting through R. The exact exception/transaction behavior of R and the broker is unverified. UPDATE_PAYMENT_PLAN (2266–2274) attempts document-scoped workspace cleanup, resets cached loan records and delegates an error with context; this is not an explicit database rollback. A04–A10 transaction handlers log, set broker error and explicitly re-raise; their UI handlers finalize JSON and log without an explicit re-raise.
+
+A11 update raises ORA-20001 on an original-checksum mismatch; this is a confirmed explicit application error, not a generic mapping for all R calls. A11/A13 do not provide general CRUD/apply exception recovery. A13 normal commits and autonomous session-state handling were documented in Stage 4.3. A01 declares inline-notification handling for the relevant form processes and a generic row-fetch error; actual rendered UI and shared APEX error handler are unverified.
+
+A20 feature evaluation can return FALSE on lookup/evaluation failures; its LOV SQL helper can return NULL, and its pipelined loan LOV can emit an ERR result row. A22 lookup/render handlers may emit an empty response and log diagnostic context; this is distinct from a legitimate zero-result lookup. The main validation's row-count check and the report's error-result contract require joint verification in authorized internal QA. The shared journal/plan/reversal error contracts remain inherited documentation, not newly audited current implementations. See [error catalog](error-handling.md#stage-54-error-handling-catalog) for the source-indexed symptom and verification register. No raw diagnostic values, user identifiers, error payloads or production data are reproduced.

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -601,3 +601,8 @@ Cancellation of the form, deletion of staged information, erasure of an existing
 A15 contains 25 deletion-control Y flags and two N flags (LP_PAYMENT and CREATE_ACCOUNT). According to the inherited CREATE_LOAN_HISTORY contract, the flag controls a later-operation history-sequence check for the same loan and business date. N does not mean deletion is prohibited; Y does not authorize deletion. The approved workflow and any additional eligibility checks must be verified. See [reversal reference](technical-reference.md#stage-53-reversal-and-transaction-recovery).
 
 The local 2204 controller calls its business erasure routine, then the conditional journal-erasure hook, and later history/document/final state routines. The separate shared LOAN_API.DO_DELETE_OPERATION contract has its own date/history eligibility and accounting route. Do not present those as a single confirmed call chain or imply that UN_WOFF is the same as erasing a WOFF transaction. Actual balances, plan, account states, related operations and history must be reconciled together after any authorized reversal. No reversal was performed for this review.
+
+
+## Stage 5.4 — Failure handling and business outcome
+
+Business validation, UI messages, persistence failures and accounting/transaction errors have different handling contracts. A field message may leave the form active, a report helper may return an empty/error result, and a transaction error may mark broker state without establishing rollback. A saved header, a normal-looking preview or a completed UI request alone does not prove financial success. The approved operational response is to verify the actual transaction and accounting outcome, preserve the relevant diagnostic reference and consult the responsible support or accounting owner before retrying an uncertain financial operation. See the [error catalog](error-handling.md#stage-54-error-handling-catalog). No approved production repair or recovery procedure is asserted.

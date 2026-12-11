@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -130,3 +130,8 @@ Where the operation supports a plan preview, review the applicable dates, princi
 ## Cancellation, deletion and reversal
 
 Cancel leaves the form through the configured navigation path; it is not confirmation that a posted operation was reversed. Where the approved workflow allows deletion of an existing operation, the system has separate business restoration, accounting and history processing. The source does not establish the full approval, date eligibility, recovery or journal reversal policy. Do not assume that the opposite business operation (for example, restoring a written-off loan) is equivalent to deleting the original transaction. Confirm the actual outcome through the responsible workflow and accounting owner. See [reversal business review](business-workflows.md#stage-53-reversal-and-recovery-business-review). No verified end-user reversal procedure or successful runtime screenshot was supplied.
+
+
+## When an operation reports an error
+
+If the form reports invalid loan selection, amount, schedule choice or incompatible account currency, review the applicable operation and input values through the approved workflow. If an update reports a concurrent change, review the currently saved record and use the approved reload process rather than overwriting it. An empty lookup is not necessarily proof that no eligible loan exists. If an error occurs during saving, approval, posting, deletion or reversal, check the actual transaction status and consult the responsible support/accounting owner before submitting again. Do not assume the failed request was rolled back or that a second submission is harmless. Record the operation type, business date, stage and a permitted transaction reference in the authorized support channel; avoid customer or diagnostic data in public channels. See [error catalog](error-handling.md#stage-54-error-handling-catalog). These are review guidelines, not a runtime-verified support procedure.

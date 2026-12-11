@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.3 (reversal and transaction recovery; static review).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.4 (error handling; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -342,3 +342,83 @@ No runtime test has been executed. The above is an internal test-design register
 | Interrupted processing | Controlled failure before/after restoration, journal erasure, history/document handling; outer transaction and recovery ownership |
 
 These are internal QA objectives, not confirmed defects or executed tests. The current shared package bodies, broker, guarantee/accounting services, mapping metadata and recovery policy remain outside the verified scope. Production data, detailed accounting credentials/configuration and direct repair instructions are not published.
+
+
+## Stage 5.4 — Error handling catalog
+
+**Evidence:** A02 main body (directly reopened); A01 relevant form process definitions; A04–A10 detail-controller exception patterns; A11/A13 header persistence and collection bodies; A20 report and A22 LOV framework paths. Existing shared accounting/plan/reversal documentation is inherited evidence. No runtime error reproduction, message translation extract, production logs or approved recovery procedure was supplied. The identifiers below are documentation IDs except where a source message key or explicit Oracle error is named. Messages are paraphrased rather than asserting exact translated UI text. Internal diagnostic payloads and identities are intentionally omitted.
+
+### 5.4.1 Business validation and initialization
+
+| ID | Source / source key when applicable | Trigger or observed symptom | Handling / review target |
+|---|---|---|---|
+| E01 | A02 51–55 | Missing document during loan initialization | Message, clear document and local finalization; check selection and context |
+| E02 | A02 57–108 | Contract, offer, facility or plan lookup fails | Reset cached records; message and finalization; verify expected record cardinality |
+| E03 | A02 655–665; GNI_LOAN_LOV_QUERY_CONTROL | Configured loan LOV count is zero | R helper; verify eligibility and operation configuration |
+| E04 | A02 666–668 | More than one LOV result | R helper; reconcile lookup cardinality |
+| E05 | A02 670–678 | Portfolio view lookup fails | R helper; verify expected loan row |
+| E06 | A02 680–683 | TRANCHE amount <= 0 | R helper; verify positive amount and separate NULL handling |
+| E07 | A02 691–694; GNI_2204_CEDVEL_YENIELNME | PAYMENT/LP_PAYMENT update type outside 0–4, including NULL | R helper; verify configured allowed choice |
+| E08 | A02 696–710; GNI_2204_WOFF | Operation not in the permitted written-off-loan set | R helper; review loan status and approved operation |
+| E09 | A02 717–724; GNI_WOFF_RISK_GROUP_ISNOTFIVE | WOFF risk-group rule fails | R helper; verify approved risk-control parameter |
+| E10 | A02 1046–1067; GNI_2204_ILKINKOMISSIYA | CLOSE with commission plan and calculated remaining commission < 0 | R helper; reconcile commission figures and outer recovery |
+| E11 | A02 1195–1206 | Unsupported operation on tranche-enabled loan | R helper; review applicable ordinary/tranche route |
+| E12 | A02 199–210, 263–269 | Collateral helper state/header lookup or mode failure | Explicit application error or R wrapper; confirm original linked transaction and guarantee service outcome |
+
+E03/E04 are local count checks rather than a proof that every returned LOV row denotes valid eligibility. CREATE_ACCOUNT has a specific count override. A20's report-error result contract must be reconciled with the validation consumer in internal QA. A02's nondeletion business validation block is not executed for D; this is not an authorization conclusion. The original G_MESG translation records and implementations of R/M#/S# are not supplied, so exact end-user wording and error numbers are not invented.
+
+### 5.4.2 Plan, interest and UI errors
+
+| ID | Source | Trigger or observed symptom | Handling / review target |
+|---|---|---|---|
+| E13 | A02 346–348 | Negative alignment payment amount | M# message; no explicit raise at this branch |
+| E14 | A02 423–426 | Recalculation type outside 3/4 | Message and document clear; no explicit immediate return at check; NULL behavior separate |
+| E15 | A02 470–484 | Matching plan row lookup fails during interest recalculation | Message and document clear; verify corresponding plan rows |
+| E16 | A02 535–539 | Floating-rate coverage not resolved for the relevant plan date | R helper, followed by loop exit; verify intervals and date coverage |
+| E17 | A02 1483–1488 | Type 1/2 with special/editable schedule | Message only at check; approved compatibility rules require verification |
+| E18 | A02 1889–1895 | Type 1/2 with standard schedule in repayment generation | Message at check; do not assume unconditional termination |
+| E19 | A02 1993–2001 | Type 2, same annuity and multiple floating-rate intervals | Generic message, document clear and Finalize; verify compatibility |
+| E20 | A02 2227–2231 | DIRECT output path with tranche information | R helper; confirm supported caller/plan route |
+| E21 | A02 2266–2274 | Unexpected plan-processing exception | Workspace cleanup attempt, cache reset and contextual R error; not explicit rollback |
+| E22 | A02 2276–2285 | Payment account and loan currency mismatch | Clear amount and group 2 details; emit message; no explicit raise/return at check |
+| E23 | A02 2336–2339 | Selected document is report error sentinel | Clear document and local finalization |
+| E24 | A02 2634–2647 | Proposed schedule lookup fails | Message; verify configured schedule and dependent fields |
+| E25 | A02 2790–2808 | Ordinary allocation helper fails | Message, document clear and Finalize |
+| E26 | A02 2965–2974 | Unexpected dynamic field-processing exception | Message, JSON finalization and logging; no explicit re-raise |
+
+Some routines issue a message and continue unless the external helper interrupts execution. Do not certify that every message blocks submission or leaves staged data unchanged. A02's local Finalize exception is a UI-response control path and may also represent intentional early exit; it is not inherently a failed financial transaction. The dynamic field controller has no direct proof of final approval. Floating-rate/stop detail fallback behavior and actual client rendering remain subject to runtime review.
+
+### 5.4.3 Persistence, report and transaction failures
+
+| ID | Source | Trigger or observed symptom | Handling / review target |
+|---|---|---|---|
+| E27 | A11 110–196 | Original header checksum does not match | Explicit ORA-20001; review current saved record and authorized reload/concurrency procedure |
+| E28 | A11 CRUD; A13 462–570 | DML, conversion or collection apply fails | Exception propagation; no local general recovery; confirm save/commit state |
+| E29 | A20 40–101 | Feature lookup/evaluation fails | FALSE fallback; distinguish inactive feature from failure |
+| E30 | A20 116–150 | Operation-specific LOV SQL cannot be resolved | NULL fallback; confirm configuration through authorized support |
+| E31 | A20 152–256 | Missing or failed pipelined LOV query | ERR result row; verify consumer and safe user-facing diagnostic handling |
+| E32 | A22 1972–1980, 2108–2123 | LOV result rendering/lookup exception in relevant handler | Empty result response and logging; verify actual failed lookup vs no eligible records |
+| E33 | A22 1741–1747 | Dynamic action dispatcher exception | Error response, private JSON finalization and debug; client behavior unverified |
+| E34 | A04–A10 JUSTDOIT | Detail controller transaction error | Log, mark transaction error and re-raise; verify surrounding rollback/recovery |
+| E35 | A04–A10 SET_MULTI_ITEM | Detail UI callback error | JSON finalization and logging, no explicit re-raise |
+| E36 | A02 1443–1457 | Main transaction controller exception | Cache reset, broker error state and R delegation; outer transaction outcome unknown |
+| E37 | A02 1298–1322 | Journal erasure failure or error result | Delegated service; verify accounting outcome and error contract (Stage 5.3) |
+| E38 | A01 24841–24842; page 3 submit processes | Form row fetch or server process failure | Configured notification location; confirm actual UI and error handler behavior |
+
+No single Oracle error number is assigned to R, M# or external helper calls. ORA-20001 is explicitly present in the header checksum and collateral application-error calls, but it is not a unique business-error identifier. Diagnostic rendering, localization, log retention and access are external to the reviewed code.
+
+### 5.4.4 Inactive checks (not current validation behavior)
+
+| Source | Control | Status |
+|---|---|---|
+| A02 684–688 | GNI_2204_LIMIT | Unreachable condition includes 1=2 |
+| A02 712–715 | GNI_2204_MORTGAGE_LOAN_RESTRICTION | Commented-out validation |
+| A02 2345–2347 | Initial plan diagnostic | Unreachable condition includes 1=2 |
+
+This is not evidence that equivalent controls are absent in other layers. Inactive controls are retained as review context rather than test expectations of the active controller.
+
+### 5.4.5 Shared-service failures and approved escalation
+
+Accounting query preparation, group mapping, conditional journal generation, currency calculation, posting, plan control and reversal may fail in shared services. The current implementation of these services is not part of the directly reviewed A01/A02/A04–A13/A20/A22 error inventory. Cross-reference [central loan error handling](../../loan-api/error-handling.md) and [tranche error handling](../../loan-tranche-api/error-handling.md), and the Stage 5.1–5.3 sections. The local controller's error state does not establish durable rollback or ledger consistency. In a controlled test, record the operation and stage, expected validation/result, observed response, broker state, persistence state and relevant accounting/plan outcome; retain sensitive identifiers and logs only in authorized internal records. A financial operation with uncertain outcome should be reconciled by the responsible owner before retry or repair.
+
+The catalog has 38 documentation entries plus three inactive controls; it is a curated source-path register, not an exhaustive list of Oracle exceptions or every possible runtime failure. No error was reproduced, no production incident was diagnosed, and no runtime fix was attempted. Stage 5.5 will consolidate the accumulated QA scenarios into an acceptance matrix with explicit not-run status and reviewer ownership.
