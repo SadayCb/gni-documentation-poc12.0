@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -60,7 +60,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
-| 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
+| 4 | Controller, collection and transaction lifecycle; shared API links | In progress: 4.1 main controller static review complete; detail controllers, collection, persistence, end-to-end workflow and shared integration pending |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
@@ -79,3 +79,17 @@ The catalog is not an assertion that every configured operation is selectable, a
 | Total | 27 | 0 |
 
 A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management), [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty) and [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
+
+
+## Stage 4 — Controller and collection review
+
+| Substage | Scope | Status |
+|---|---|---|
+| 4.1 | Main controller (A02/A03) | [Static review complete](technical-reference.md#stage-41-main-controller) |
+| 4.2 | Detail controllers (A04–A10) | Pending |
+| 4.3 | Collection management (A13/A16) | Pending |
+| 4.4 | Persistence (A11/A12) | Pending |
+| 4.5 | End-to-end transaction lifecycle | Pending |
+| 4.6 | Shared-service integration | Pending |
+
+These substages are a proposed review structure, not a verified runtime implementation. Stage 4.1 directly reopens the current December 11 controller body and specification. Runtime test evidence, framework implementations and formal business/accounting approval remain outstanding.

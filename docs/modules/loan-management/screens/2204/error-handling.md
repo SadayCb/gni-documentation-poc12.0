@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -183,3 +183,22 @@ No runtime LOV execution, accounting test or independent database query was perf
 | All four operations | Conditional journal preparation/posting, closure ordering, plan control, history, authorization and rollback |
 
 These are static QA targets, not confirmed defects or successful test results.
+
+
+## Stage 4.1 — Main controller QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Initialization | Fresh/reused session context, empty/multiple headers, correct document and transaction association |
+| Validation only | Prepared journal/document side effects versus absence of normal application/history/final state |
+| Application request | Caller contract, allowed requests, insert/update/delete sequencing and broker states |
+| Closure order | Book before closing; erase in first pass; guarantee helper applies only to CLOSE |
+| Error ownership | Failure between application and posting, history/document failure, broker error state and outer rollback |
+| Caller switching | APEX/SS/OAPI/DIRECT detail source and plan output; reset package state |
+| Workspace scope | Confirm actual temporary table DDL, session/transaction isolation, cleanup and repeat calls |
+| Persisted details | Group 1 repeated staging, group 2 duplicate types and deleted-row handling |
+| Schedule alignment | Same-date rows, partial/full payment, future dates and zero/negative/NULL amounts |
+| Interest recalculation | Types 3/4, ON_DUE_DAY, stop and floating-rate interval boundaries, grace and rounding |
+| Shared operations | Conditional booking, reverse-update, overdue correction, documents and context restoration |
+
+No runtime tests or database mutations were performed. The previous DEL_FROM_NPL profile was corrected after directly reviewing the collateral helper: the shared closure branch calls it, but actual guarantee release/erasure is CLOSE-only.

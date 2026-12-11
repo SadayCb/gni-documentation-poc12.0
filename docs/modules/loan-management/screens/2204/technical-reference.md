@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -641,3 +641,97 @@ The 19 valid codes are candidates, not a guarantee of exactly 19 runtime LOV res
 | DEL_FROM_NPL | A15 286; A02 696–711, 1036–1076, 1256–1263, 1382–1405, 1629–1660 | [Closure-related profile](business-workflows.md#del-from-npl) |
 
 The four codes cover 51 supplied voucher templates across 26 operation-specific groups (26/13 WOFF, 24/12 UN_WOFF, 1/1 LEGAL_PROC, 0/0 DEL_FROM_NPL); none has explicit sequence values. Account creation, status mappings, reserve matrix, tranche service and final posting remain shared-service boundaries. A02/A15/A23 were directly reopened; A24/A26/A28 reconciliation is inherited from earlier documentation. See [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). No raw source, internal account identifiers or raw configuration is published.
+
+
+## Stage 4.1 — Main controller
+
+**Evidence:** A02 (2,976 physical lines) and A03 (655 physical lines), reopened directly from the December 11 files. This is a static body/specification review. Prior Stage 2 and 3 profiles remain the detailed field/operation references. Public PL/SQL visibility is distinct from application authorization.
+
+### 4.1.1 Routine and responsibility register
+
+The active specification declares 12 routines. The body additionally defines 10 private top-level helpers and one nested factor helper. Commented alternative declarations are excluded.
+
+| Routine | Visibility | A02 lines | Responsibility |
+|---|---|---|---|
+| CLEAR_COLLECTIONS | Private | 17–45 | Clear dependent form values, groups 1/2 and temporary plan; reset cached loan records |
+| INIT_GLOBAL_VARIABLES | Public | 47–108 | Load contract, offer, facility and plan header; optional forced reset |
+| APEX_KRD2204_2_VIEW | Public | 110–182 | Caller-dependent account-detail projection with payable-account fallback |
+| GET_ACC_BALANCE | Private | 184–193 | Aggregate projected balances by account type |
+| DO_COLLATERAL_OUT | Public | 195–270 | CLOSE-only guarantee release/erasure helper; journal branch has no active action |
+| DO_SCHEDULE_ALLIGNMENT | Public | 272–350 | Apply positive amounts to temporary open plan rows in date order |
+| RECALCULATE_INT_PAYMENT_PLAN | Public | 352–581 | Recalculate temporary interest plan; nested GET_FACTOR uses day-count basis and stop intervals |
+| GETRECORD | Private | 583–593 | Find header record by FID in cached transaction rows |
+| STARTTX | Public | 595–602 | Register header view with transaction broker |
+| INIT | Public | 604–640 | Initialize transaction context, bulk-load detail/header and set broker summary |
+| VALIDATE_ROW | Private | 642–726 | Validate persisted row against applicable business rules |
+| SET_PROCESS_PARAMETER | Public | 728–737 | Set workflow LIMIT parameter to the current fixed value; actual user-limit call is commented |
+| DO_NEW | Private | 739–1244 | Apply feature/operation-dependent changes and finalize shared staged metadata |
+| DO_ERASE | Public | 1246–1263 | Delegate tranche deletion, reopen closure accounts and reverse shared changes |
+| BOOK_NEW | Private | 1265–1296 | Conditional posting and caller-specific plan control |
+| BOOK_ERASE | Private | 1298–1322 | Conditional journal erasure; REVERSE branch is empty |
+| DOCUMENT | Private | 1324–1327 | Delegate form document generation |
+| ENDPROCESS | Private | 1329–1336 | Mark deleted or closed transaction state |
+| JUSTDOIT | Public | 1338–1457 | Orchestrate validation, application, posting, history and finalization |
+| UPDATE_PAYMENT_PLAN | Public | 1459–2274 | Build temporary plan and dispatch output by caller |
+| CHECK_PYMT_ACC | Private | 2276–2285 | Compare account/loan currencies; clear dependent state and emit message on mismatch |
+| SET_MULTI_ITEM | Public | 2287–2974 | Dynamic UI controller; documented in Stage 2 |
+
+### 4.1.2 State ownership and initialization
+
+A03 declares mutable caller, transaction FID, row FID and risk-control state. The caller defaults to APEX. A02 additionally keeps transaction argument, process identifier, bulk-collected header/account-detail records and cached contract/offer/facility/plan records. These are PL/SQL package state, not automatically isolated per business transaction. Verify caller initialization and reuse across pooled database sessions. INIT_GLOBAL_VARIABLES reloads when the document changes or a reset is requested; failures clear the four loan records, clear the document field and route through the local finalization exception. INIT forces a reload using the first persisted header row, then sets broker summary values (loan/payment account coordinates, amount, currency, local equivalent and description). An empty header set or multiple inconsistent headers is an explicit test boundary. The initial broker-step call precedes assignment of the incoming transaction identifier; verify initialization ownership without assuming a defect.
+
+STARTTX only registers the header view. SET_PROCESS_PARAMETER sets a workflow parameter; the commented user-limit lookup does not demonstrate approval authority. GETRECORD searches cached rows; a missing FID returns an unpopulated record rather than explicitly raising in that helper. DO_ERASE is publicly declared but relies on initialized package context. Public routine visibility does not authorize direct invocation.
+
+### 4.1.3 Validation and application orchestration
+
+A02 642–726 validates nondeletion rows against the configured document lookup (with the CREATE_ACCOUNT-specific result treatment), retrieves a portfolio row, checks applicable tranche amount, schedule-update choice, written-off restrictions and write-off risk group. Disabled/commented checks are not active controls. This is not a complete authorization, balance or accounting contract.
+
+A02 1338–1457 orchestrates the following:
+
+```mermaid
+flowchart TD
+  A["JUSTDOIT"] --> B["INIT"]
+  B --> C["Validate each header"]
+  C --> D{"VALIDATE request?"}
+  D -->|Yes| E["Conditional journal preparation"]
+  E --> F["Collateral journal helper / form-close document"]
+  F --> G["Return"]
+  D -->|No| H["First pass: ordinary application / closure erasure"]
+  H --> I["Second pass: booking then closure application / other erasure"]
+  I --> J["Loan history"]
+  J --> K["Applicable overdue correction"]
+  K --> L["After-transaction documents"]
+  L --> M["ENDPROCESS"]
+```
+
+The explicit validation branch is not side-effect-free: it can create journal preparation data depending on accounting context, invokes the collateral journal helper and form-close document stage, and returns without the application passes or final state transition. The common application path does not independently recreate the validation-stage journal in this routine; the outer workflow and shared journal service need review. A non-VALIDATE request enters the main branch; allowable requests and broker state transitions must be established by caller evidence.
+
+| Transaction class | First pass | Second pass |
+|---|---|---|
+| Insert/update, ordinary | DO_NEW; applicable decrease-limit evaluation before it | BOOK_NEW |
+| Insert/update, CLOSE / DEL_FROM_NPL | Defer application | BOOK_NEW then DO_NEW |
+| Delete, CLOSE / DEL_FROM_NPL | DO_ERASE then BOOK_ERASE | No further erase for this class |
+| Delete, other | No erase for this class | DO_ERASE then BOOK_ERASE |
+
+History is created per header after both passes. For APEX/SS insert/update the controller additionally delegates overdue correction, preserving broker context around the call. DOCUMENT defaults to the after-transaction stage; ENDPROCESS sets DELETED for delete, CLOSED otherwise. These are broker status values, not proof of database commit or an approval record. Error handling clears cached loan records, sets transaction error and delegates error reporting. No explicit COMMIT, ROLLBACK, SAVEPOINT or autonomous transaction declaration appears in A02. Commit/rollback ownership and side effects of called services remain unverified. UI field-event exceptions use a separate JSON-finalization/message route and must not be confused with transaction exceptions.
+
+### 4.1.4 Application effects and shared service boundary
+
+DO_NEW clears shared staged additional data, selects persisted proposed information when NEW_INFO is enabled, and reloads the loan context. It stages column changes, snapshots/replaces applicable flow/stop/plan rows, handles operation-specific account/status/category/limit/commission/tranche changes, invokes account creation and finalizes shared metadata. Direct table changes and staged changes are different effects. DO_ERASE delegates tranche erasure when applicable, reopens accounts for closure-related operations and calls shared reverse_update. The collateral helper checks the actual operation internally: release and erasure are CLOSE-only, not DEL_FROM_NPL. BOOK_NEW posts only if journal lines exist and the accounting context permits it; plan control runs for APEX/SS based on configured rows. BOOK_ERASE conditionally erases existing journal entries in its configured broker state; its REVERSE branch is empty. Detailed posting and reverse-update semantics remain Stage 5 work.
+
+### 4.1.5 Plan workspace and caller contracts
+
+| Caller | Account-detail input in APEX_KRD2204_2_VIEW | Plan output in UPDATE_PAYMENT_PLAN |
+|---|---|---|
+| APEX | Group 2 collection view | Group 1 collection via set_data_from |
+| SS | Nondeleted persisted group 2 rows for transaction | Insert group 1 log rows with current FID/transaction context |
+| OAPI | Same persisted group 2 route | Same group 1 log insertion route |
+| DIRECT | Same persisted group 2 route | Replace permanent LOAN_PAYMENT_PLAN rows directly; rejects tranche-enabled loans at this output branch |
+
+The projection adds payable account rows not represented in the selected input by account type; balance is derived from posted and daily debit/credit fields. The account-type exclusion and document scoping require tests for duplicate types and mixed transaction rows. The fallback is not a confirmed full ledger reconciliation. APEX collection marker behavior must be verified against the actual view definition. UPDATE_PAYMENT_PLAN deletes the temporary workspace at the start of its feature-gated branch, then calculates, maps and aligns plan details before dispatch. It clears document-specific workspace rows on completion or exception. CLEAR_COLLECTIONS also clears the entire workspace without a document predicate. The table's DDL and session/transaction isolation are not provided; do not assume it is a global temporary table based only on its name. DIRECT is a mutation path, not an APEX preview. SS/OAPI append persisted group 1 rows here; deduplication and lifecycle ownership must be checked in the outer caller.
+
+DO_SCHEDULE_ALLIGNMENT distributes positive payment amounts over open plan rows for the specified type, closes fully paid rows except future-dated rows, and separately closes due zero-amount rows. Negative input emits a message; zero does not enter the positive branch. Same-date ordering, partial payment and zero/NULL behavior require tests. RECALCULATE_INT_PAYMENT_PLAN is intended for schedule-update types 3/4; an unexpected type emits a message and clears the document but does not explicitly return at that check. The ON_DUE_DAY posting mode returns early. It reads stop and floating-rate intervals, uses the nested day-count factor helper, applies grace behavior and remaining principal, and updates temporary interest/principal rows. The date boundaries, floating-rate coverage and rounding are review points rather than validated calculation results.
+
+### 4.1.6 Dependency and review boundary
+
+The main controller coordinates LOAN_API for plan/account/journal/history and staged metadata, LOAN_TRANCHE_API for tranche-specific processing, LOAN_REPORT_API for feature and eligibility queries, TRN_BROKER for lifecycle state, GLBL_LOV for field events and GLBL_REPORT for documents. Existing shared API documentation may be linked, but the external implementations are not newly audited by this substage. The next substage is the seven detail controllers, including their row-state handling and integration with persisted data. A full workflow, approval model, runtime checks and independent accounting review are still required.

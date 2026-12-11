@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.1 (main controller; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -479,10 +479,17 @@ No dedicated loan-status change or ordinary-plan replacement feature is establis
 <a id="del-from-npl"></a>
 ### DEL_FROM_NPL — Closure-related controller profile (external entry unverified)
 
-A15 contains a named row but no feature JSON, dedicated loan lookup or voucher query; A23 has no template, and A28 has no application-list row. A02's written-off validation permits the code but does not establish a dedicated eligible-status check for it. In DO_NEW it shares the CLOSE branch: stages disbursement status D, closes loan accounts, applies collateral table changes, and stages closure date/time. CLOSE-only commission alignment does not apply to this code. In DO_ERASE the shared closure branch reopens accounts and reverses collateral table changes before common reverse_update. PROCESS orders booking before DO_NEW for the closure-related codes. The plan copy list includes DEL_FROM_NPL inside the ordinary-plan feature gate, but A15 does not enable that feature for this operation. The tranche application branch does not list DEL_FROM_NPL as supported. No manual creation, successful closure, write-off balance extinction or upstream invocation is proven; identify the external caller and its validations before an executable guide.
+A15 contains a named row but no feature JSON, dedicated loan lookup or voucher query; A23 has no template, and A28 has no application-list row. A02's written-off validation permits the code but does not establish a dedicated eligible-status check for it. In DO_NEW it shares the CLOSE branch: stages disbursement status D, closes loan accounts, calls the collateral helper, and stages closure date/time. The collateral helper itself performs guarantee release/reversal only for CLOSE (A02 195–270); therefore DEL_FROM_NPL does not establish a collateral mutation. CLOSE-only commission alignment does not apply to this code. In DO_ERASE the shared closure branch reopens accounts and invokes the same collateral helper before common reverse_update. JUSTDOIT orders booking before DO_NEW for the closure-related codes. The plan copy list includes DEL_FROM_NPL inside the ordinary-plan feature gate, but A15 does not enable that feature for this operation. The tranche application branch does not list DEL_FROM_NPL as supported. No manual creation, successful closure, write-off balance extinction or upstream invocation is proven; identify the external caller and its validations before an executable guide.
 
 ### Accounting and reversal boundary
 
 The common controller prepares journals, applies nonclosure operations before BOOK_NEW, applies closure-related operations after BOOK_NEW, and invokes history creation. Posting is conditional on existing journal lines and the applicable accounting context. Deletion invokes reverse_update and the configured journal erasure path subject to transaction state; BOOK_ERASE's REVERSE branch has no explicit action. This is not a verified financial rollback contract. Stage 4 will reconcile the complete transaction and collection lifecycle; Stage 5 will address posting and reversal in depth.
 
 The 27-code catalog now has a source-derived profile for every code, including incomplete and configuration-only paths. This concludes the static Stage 3 profile inventory, not runtime validation.
+
+
+## Stage 4.1 — Common controller lifecycle
+
+The main controller exposes separate validation and application paths. STARTTX registers the transaction header view; JUSTDOIT initializes persisted header and account details and runs row validation. An explicit VALIDATE request can prepare journal entries under the applicable accounting context and invoke the form-close document stage, then returns without running normal application, posting, history or ENDPROCESS. It is therefore not a read-only validation routine. All other requests follow the normal execution branch; the outer caller's request contract remains to be verified.
+
+For insert/update, ordinary operations apply business changes before booking, whereas CLOSE and DEL_FROM_NPL book first. For deletion, those closure-related operations erase in the first pass; other operations erase in the second pass. History is generated after the two passes. Insert/update from APEX or SS additionally invokes overdue correction before document processing and final transaction state. Actual approval, authorization, commits and recovery remain outside this routine's demonstrated contract. See [main controller](technical-reference.md#stage-41-main-controller).
