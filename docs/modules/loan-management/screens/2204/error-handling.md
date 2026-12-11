@@ -2,20 +2,24 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Awaiting evidence.** This is an unpopulated documentation scaffold. No actual 2204 behavior, component, permission, label or operation has been verified for POC 12.0.
+**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
 
-## Error register
+## Initial evidence and review queue
 
-| Error / diagnostic | Trigger and layer | Effect | Recovery | Evidence |
-|---|---|---|---|---|
-| Pending | Pending | Pending | Pending | Pending |
+The export and main controller contain validation and transaction-dependent processing. No comprehensive diagnostic catalog or functional test has been completed. The following are review targets, not confirmed production defects.
 
-## Test design
+| Review target | Source-level verification needed |
+|---|---|
+| Field configuration reconciliation | Determine why three metadata item names lack a static page declaration and ten static item names lack matching metadata |
+| Operation reachability | Distinguish configured operations, LOV eligibility, EOD-specific paths and controller support |
+| Dynamic fields | Verify condition evaluation, initial display and dependent refresh against operation and product |
+| Collection lifecycle | Verify header/detail initialization, edit/delete markers, persistence, digest and transaction boundaries |
+| Report vs form | Verify add, edit, cancellation, approval and navigation |
+| Accounting and schedule | Reconcile journal effects, shared API behavior, payment-plan updates and history |
+| Error propagation | Trace active validation and exception paths, recovery and rollback ownership |
 
-| Scenario | Preconditions | Expected source behavior | Test status |
-|---|---|---|---|
-| Pending operation inventory | Pending | Pending | Not run |
+Screenshots confirm an empty report and form display only. They do not establish a successful transaction, correct accounting or effective access control.
 
-## Transaction and recovery boundaries
+## Verification scope
 
-Pending explicit source review of validation, commit/rollback, posting, error propagation and reversal. Strict MkDocs build is not a functional test. Oracle and APEX runtime tests have not been performed.
+Static inventory completed. Deep source review, independent checks, authorized runtime fixtures and final synchronization pending. Do not execute the supplied full APEX import or package DDL against any database as part of documentation review.

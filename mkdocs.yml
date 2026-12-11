@@ -13,7 +13,7 @@ nav:
               - Process Catalog: modules/loan-management/business-processes/README.md
           - Screens:
               - Screen Catalog: modules/loan-management/screens/README.md
-              - "2204 (Pilot — Draft)":
+              - "2204 — Loan Operations (Draft)":
                   - Overview: modules/loan-management/screens/2204/README.md
                   - User Guide: modules/loan-management/screens/2204/user-guide.md
                   - Business Workflows: modules/loan-management/screens/2204/business-workflows.md

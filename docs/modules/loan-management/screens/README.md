@@ -2,11 +2,11 @@
 
 [← Loan Management](../README.md) · [Documentation standard](../screen-documentation-standard.md)
 
-The catalog is a planned inventory, not a verified list of deployed application pages. Application ID, page title, role and screen relationships await current evidence.
+The catalog is a planned inventory, not a verified list of deployed application pages. The 2204 pilot has received its current application export, controller sources and metadata; other screen identities and roles await evidence.
 
 | Screen number | Application ID | Status | Documentation |
 |---|---|---|---|
-| 2204 | Pending | Awaiting evidence — pilot | [Open scaffold](2204/README.md) |
+| 2204 | 2204 | Source review in progress — pilot | [Open documentation](2204/README.md) |
 | 2201 | Pending | Planned | Not started |
 | 2220 | Pending | Planned | Not started |
 

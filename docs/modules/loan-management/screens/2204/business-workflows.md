@@ -2,18 +2,53 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Awaiting evidence.** This is an unpopulated documentation scaffold. No actual 2204 behavior, component, permission, label or operation has been verified for POC 12.0.
+**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
 
-## Operation catalog
+## Configuration-driven operations
 
-| Operation | Trigger | Preconditions | Result | Source |
-|---|---|---|---|---|
-| Pending | Pending | Pending | Pending | Pending |
+The supplied LOAN_OPERATION_DESC extract for TRN_CALLER 2204 contains 27 unique operation codes. The functional grouping below is a documentation classification, not a stored grouping or a verified execution order. The existence of a metadata row is not evidence of UI availability.
 
-## State transitions and execution
+| Group | Operation codes | Count |
+|---|---|---:|
+| Disbursement and accounts | DISBURSE_LOAN, TRANCHE, CREATE_ACCOUNT | 3 |
+| Payment and closure | PAYMENT, AUTO_PAYMENT, WOFF_PAYMENT, LP_PAYMENT, CLOSE | 5 |
+| Limit management | INCREASE_LIMIT, DECREASE_LIMIT, CLOSE_LIMIT | 3 |
+| Schedule and restructuring | UPD_SCHEDULE, CHANGE_END_DATE, PROLONGATION, CAPITALIZATION, REST, REST_WITH_FROZEN | 6 |
+| Interest and penalty | STOP_INT, STOP_PEN_INT, CHANGE_INT, CHANGE_PEN_INT, INT_REDEMP, PEN_REDEMP | 6 |
+| Write-off and legal | WOFF, UN_WOFF, DEL_FROM_NPL, LEGAL_PROC | 4 |
 
-Pending evidence of actual requests, validation branches, approval, posting, reversal and screen handoffs. Add Mermaid diagrams only after tracing active source.
+## Configuration dimensions
 
-## Accounting and downstream effects
+| Metadata dimension | Counts in supplied extract |
+|---|---|
+| VOUCHER_QUERY populated | 11 of 27 |
+| QUERY_RESULT_TYPE | 5 SINGLE_ROW; 6 MULTI_ROW; 16 blank |
+| APEX_CONDITIONS populated | 19 of 27 |
+| LOAN_LOV_QUERY populated | 19 of 27 |
+| IS_EOD_OPER_YN | 2 Y; 25 N |
+| DELETE_CONTROL | 25 Y; 2 N |
+| PLAN_CONTROL | 23 Y; 4 N |
 
-Pending verified direct/delegated DML, journals, plan changes, history and transaction boundaries. Link exact shared package anchors when supported.
+These flags describe the supplied configuration, not verified deletion permission, posting success, EOD execution or plan validation. For instance, the two EOD-marked operation rows still require separate caller and eligibility analysis. The dynamic predicates and voucher-query semantics will be reviewed individually in the operation stage.
+
+## Initial page flow
+
+```mermaid
+flowchart TD
+  R["Page 2: report"] -->|"CREATE / CREATE_MAIN"| F["Page 3: operation form"]
+  F --> C["Transaction context and collection initialization"]
+  C --> S["Operation / document selection"]
+  S --> D["Dynamic field behavior and controller calculations"]
+  D --> O["Configured request and processing"]
+  O -.-> A["Page 4: manual allocation adjustment"]
+  O -.-> R
+  A -.-> P["Page 30: success page"]
+```
+
+The solid links summarize source-observed entry and initialization; dashed links represent export-declared navigation whose complete conditions and runtime handoffs still need analysis. Page 3 includes both a branch to page 4 and a branch to page 2. Page 4 includes a branch to page 30. This is not a complete transaction state machine.
+
+## Next review
+
+Trace every configured operation through metadata, dynamic field behavior, document eligibility, header/detail persistence, controller dispatch, accounting, plan and history effects. Distinguish UI-driven, direct, EOD and unresolved paths; do not infer reachability from operation names.
+
+**Sources:** A01, A02, A14, A15, A17–A19.

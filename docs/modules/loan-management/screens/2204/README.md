@@ -1,34 +1,57 @@
-# Screen 2204 — Overview
+# Screen 2204 — Loan Operations
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Awaiting evidence.** This is an unpopulated documentation scaffold. No actual 2204 behavior, component, permission, label or operation has been verified for POC 12.0.
+**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
 
-| Attribute | Value |
+| Attribute | Source-observed value |
 |---|---|
-| Screen number | 2204 (user-provided pilot identifier) |
-| APEX application ID | Pending |
-| Page ID / title | Pending export verification |
-| Business purpose / roles | Pending |
-| Source revision | Pending |
-| Controller / collection packages | Pending |
-| Runtime validation | Not performed |
+| APEX application ID | 2204 |
+| Application name | LOAN_OPERATIONS |
+| Display title | 2204-Kredit Üzrə Əməliyyatlar |
+| APEX export release | 5.0.4.00.12 |
+| Export date | 11 December 2026 |
+| Main user-facing pages | 2 — report; 3 — operation form; 4 — manual allocation adjustment |
+| Configured operation types | 27 distinct rows, caller 2204 |
+| Field metadata | 102 rows for application 2204 |
+| Runtime / accounting validation | Not performed |
+
+## Evidence register
+
+Only the newly supplied December 11 materials are used for this stage. Earlier conversation files are not substituted. Line counts exclude trailing blank EOF lines where applicable.
+
+| Source ID | Supplied artifact | Coverage / status |
+|---|---|---|
+| A01 | f2204.sql, full application export (26,362 physical lines) | Page and shared-component declaration inventory; selected process/caller inspection |
+| A02 | KRD2204_0_API Body (2,976 lines) | Routine inventory and selected field-change branch inspection |
+| A03 | KRD2204_0_API Specification (655 lines) | 12 active public routine declarations; commented alternatives excluded |
+| A04–A10 | KRD2204_1_API through KRD2204_7_API Bodies | Seven detail-controller bodies; specification files not supplied |
+| A11 | APEX_KRD2204_0_API_P Body (378 lines) | Persistence layer inventory |
+| A12 | APEX_KRD2204_0_API_P Specification (153 lines) | Seven public routine declarations including overloads |
+| A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Collection lifecycle inventory; specification not supplied |
+| A14 | GLBL_#TABLE_FIELDS extract | 102 rows, application 2204; field/region/report metadata |
+| A15 | LOAN_OPERATION_DESC extract | 27 rows, caller 2204; operation metadata |
+| A16 | Inline APEX_KRD2204_0_COLL_V definition | Header collection column mapping and deletion-marker filter |
+| A17–A19 | Three screenshots | Report, initial form and selected-operation form; observed in conversation only |
+
+The raw source, configuration extracts and screenshots are not committed. Screenshots contain environment and customer/account information and must be sanitized before authorized publication. No credentials, session identifiers, internal host addresses, customer identifiers or real balances are reproduced.
 
 ## Documentation
 
 - [User Guide](user-guide.md)
 - [Business Workflows](business-workflows.md)
 - [Technical Reference](technical-reference.md)
-- [Error Handling](error-handling.md)
+- [Error Handling and QA](error-handling.md)
 
-## Evidence intake
+## Documentation stages
 
-| Material | Received / status |
-|---|---|
-| Current APEX page export | Pending |
-| Controller specification and body | Pending |
-| Relevant collection package | Pending |
-| Sanitized screenshots | Pending |
-| Approved configuration or requirements | Pending |
+| Stage | Scope | Status |
+|---|---|---|
+| 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
+| 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Pending detailed review |
+| 3 | Operation configuration catalog and source-backed operation workflows | Pending detailed review |
+| 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
+| 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
+| 6 | Synchronization, independent source audit and strict build | Pending |
 
-Record file name, version, date, component ID/line range and coverage once materials arrive. Do not substitute earlier source without flagging it first.
+The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. Deployed configuration may differ.

@@ -2,20 +2,38 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Awaiting evidence.** This is an unpopulated documentation scaffold. No actual 2204 behavior, component, permission, label or operation has been verified for POC 12.0.
+**Status: Source review in progress — Stage 1 (source inventory and initial architecture).** Business-rule, configuration and runtime reconciliation remain pending.
 
-## Audience and prerequisites
+## Observed screens
 
-Pending verified roles, access route, entry state and required data.
+Three supplied screenshots establish the following initial UI states. The guide records only visible labels and generic observations; no account, customer, balance or environment values are retained.
 
-## Screen layout and controls
+| Screen | Observed UI |
+|---|---|
+| Report (page 2) | Loan Operations heading, search controls, options, instruction button and add (+) control; empty result state prompts the user to add information |
+| Initial form (page 3) | Operation section, operation type, document number, amount, memorandum and description; Cancel and Create controls |
+| Selected TRANCHE form (page 3) | Operation, Account Information, Current Account, Balances and Loan Schedule sections; additional tranche and commission-related fields |
 
-Pending sanitized screenshots and export reconciliation.
+## Initial navigation
 
-| Region / field / button | Visible label | Purpose | Condition | Evidence |
-|---|---|---|---|---|
-| Pending | Pending | Pending | Pending | Pending |
+The report's CREATE control redirects to page 3 with CREATE_MAIN (source A01, page 2). The initial form screenshot shows the operation type as required. Selecting an operation and a document can change visible fields and regions. The screenshot with TRANCHE selected shows additional account and balance information; this is one observed form state, not a guarantee for every product or operation.
 
-## Operation instructions
+| Visible label | English meaning |
+|---|---|
+| Əməliyyat Növü | Operation type |
+| Sənəd № | Document number |
+| Əməliyyat Məbləği | Operation amount |
+| Memorandum | Memorandum |
+| Açıqlama | Description |
+| Hesab Məlumatları | Account information |
+| Bölgülənmə Növü | Allocation type |
+| Cədvəl Yenilənməsi | Schedule update |
+| Cari hesab | Current account |
+| Filial / Müştəri № / Sub | Branch / customer / subaccount |
+| Qalıqlar | Balances |
+| Kredit cədvəli | Loan schedule |
+| İmtina / Yarat | Cancel / Create |
 
-For each verified operation: prerequisites, navigation, input fields, actions, confirmation, result, recovery and screenshot reference. Do not publish real customer records or unredacted account information.
+Visible labels are taken from supplied screenshots; the full field requirements and conditional behavior belong to the [Technical Reference](technical-reference.md). No successful creation, approval, accounting posting or reversal was demonstrated. Detailed instructions will be added after source trace and authorized screenshot sanitization.
+
+**Sources:** A01, A14, A17–A19 (see [source register](README.md)).
