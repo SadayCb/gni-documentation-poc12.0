@@ -17,7 +17,14 @@ nav:
                   - Overview: modules/loan-management/screens/2204/portal.md
                   - Operations:
                       - Operation Catalog: modules/loan-management/screens/2204/operations/README.md
-                      - "PAYMENT — Loan repayment": modules/loan-management/screens/2204/operations/payment.md
+                      - "PAYMENT — Loan repayment":
+                          - Overview: modules/loan-management/screens/2204/operations/payment/README.md
+                          - Business Logic: modules/loan-management/screens/2204/operations/payment/business-logic.md
+                          - User Guide: modules/loan-management/screens/2204/operations/payment/user-guide.md
+                          - Accounting: modules/loan-management/screens/2204/operations/payment/accounting.md
+                          - Payment Plan: modules/loan-management/screens/2204/operations/payment/payment-plan.md
+                          - Technical: modules/loan-management/screens/2204/operations/payment/technical.md
+                          - Errors and QA: modules/loan-management/screens/2204/operations/payment/errors-qa.md
                   - User Guide: modules/loan-management/screens/2204/user-guide.md
                   - Architecture and Accounting: modules/loan-management/screens/2204/technical-reference.md
                   - Troubleshooting: modules/loan-management/screens/2204/error-handling.md
@@ -28,6 +35,7 @@ nav:
                       - Source Register and Audit: modules/loan-management/screens/2204/README.md
                       - Original Business Profiles: modules/loan-management/screens/2204/business-workflows.md
                       - Experience Standard: modules/loan-management/screens/2204/experience-standard.md
+                      - Previous PAYMENT Entry: modules/loan-management/screens/2204/operations/payment.md
           - Packages:
               - LOAN_API:
                   - Overview: modules/loan-management/loan-api/README.md
@@ -68,8 +76,6 @@ markdown_extensions:
   - admonition
   - attr_list
   - md_in_html
-  - pymdownx.tabbed:
-      alternate_style: true
   - toc:
       permalink: true
   - pymdownx.superfences:

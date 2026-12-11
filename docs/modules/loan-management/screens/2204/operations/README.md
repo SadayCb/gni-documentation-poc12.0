@@ -2,7 +2,7 @@
 
 [← 2204 overview](../portal.md)
 
-Find the operation by code or by business purpose. This catalog covers all 27 source profiles. Only PAYMENT has been migrated to the new operation-page layout; all other links open the original, preserved profiles.
+Find the operation by code or by business purpose. This catalog covers all 27 source profiles. Only PAYMENT has been migrated to the new topic-based layout; all other links open the original, preserved profiles.
 
 | List status (A28) | Count | Meaning |
 |---|---:|---|
@@ -22,7 +22,7 @@ Find the operation by code or by business purpose. This catalog covers all 27 so
 
 | Operation | Purpose / scope | List status | QA case |
 |---|---|---|---|
-| [PAYMENT](payment.md) | Ordinary loan repayment | Valid | OP-04 |
+| [PAYMENT](payment/README.md) | Ordinary loan repayment | Valid | OP-04 |
 | [WOFF_PAYMENT](../business-workflows.md#woff-payment) | Written-off debt repayment | Valid | OP-06 |
 | [LP_PAYMENT](../business-workflows.md#lp-payment) | Legal-process debt repayment | Valid | OP-07 |
 | [CLOSE](../business-workflows.md#close) | Loan closure | Valid | OP-08 |
@@ -67,5 +67,4 @@ Find the operation by code or by business purpose. This catalog covers all 27 so
 | [LEGAL_PROC](../business-workflows.md#legal-proc) | Recognize legal debt | Valid | OP-27 |
 | [DEL_FROM_NPL](../business-workflows.md#del-from-npl) | Closure-related external entry | Absent | OP-26 |
 
-!!! note "Migration boundary"
-    The original profiles remain the baseline until each new page is reviewed and reconciled. The A28 availability snapshot is not a live authorization check. [Review scope and source register](../README.md) · [QA matrix](../qa-matrix.md).
+> **Migration boundary:** The original profiles remain the baseline until each new page is reviewed and reconciled. The A28 availability snapshot is not a live authorization check. [Review scope and source register](../README.md) · [QA matrix](../qa-matrix.md).

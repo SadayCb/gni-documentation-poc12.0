@@ -9,7 +9,7 @@
 | Destination | Purpose | Pilot status |
 |---|---|---|
 | Overview | Task-oriented entry points | Implemented |
-| Operations | Business grouping and one page per operation | Catalog complete; PAYMENT pilot only |
+| Operations | Business grouping and an overview plus topic pages per operation | Catalog complete; PAYMENT pilot only |
 | User guide | Shared UI and user workflow | Existing guide linked |
 | Architecture / accounting | Shared components, common logic, data and lifecycle | Existing references linked; decomposition pending |
 | Troubleshooting | Canonical error IDs and diagnostic scope | Existing catalog linked |
@@ -18,9 +18,9 @@
 
 ## Operation-page contract
 
-Each operation page starts with purpose, configuration availability, important effects and approval status. The six tabs are Business logic, User guide, Accounting, Payment plan, Technical, and Errors & QA. A section may explicitly say not applicable or not established; do not manufacture a workflow. Link exact shared methods, existing error IDs and test IDs. Keep detailed source references at the bottom.
+Each operation folder starts with a README overview containing purpose, configuration availability, important effects and approval status. The six topic pages are business-logic.md, user-guide.md, accounting.md, payment-plan.md, technical.md, and errors-qa.md. Each page uses ordinary Markdown headings, tables and links, with a sibling navigation row. A section may explicitly say not applicable or not established; do not manufacture a workflow. Link exact shared methods, existing error IDs and test IDs. Keep detailed source references at the bottom.
 
-The pilot uses standard MkDocs Material cards, admonitions and content tabs rather than custom scripts. The design is meant to work with search and narrow screens; actual browser usability still requires review.
+Use portable Markdown in the user-facing pilot so headings, lists and tables render in both GitHub and MkDocs. Mermaid fenced diagrams remain supported where the viewer renders them. Do not rely on Material-only content tabs, admonitions or grid-card syntax for navigation. Actual browser usability still requires review.
 
 ## Single source of truth
 
@@ -29,7 +29,7 @@ During the pilot, the original operation profile and source registers remain aut
 ## Migration and acceptance
 
 1. Review the portal, all-operation catalog and PAYMENT layout.
-2. Obtain user feedback on navigation, density, tab labels and technical depth.
+2. Obtain user feedback on navigation, density, topic labels and technical depth.
 3. Only after approval migrate the remaining 26 profiles and decompose large shared references.
 4. Reconcile all source facts, operation coverage, links, QA IDs and approval status; strict build and browser checks before handoff.
 

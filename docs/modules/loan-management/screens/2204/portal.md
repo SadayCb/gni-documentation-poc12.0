@@ -6,50 +6,18 @@ Kredit Üzrə Əməliyyatlar
 
 Manage configured loan operations: disbursement, repayment, loan term changes, limits, write-off and legal debt.
 
-!!! info "Documentation experience pilot"
-    The original static review is preserved. PAYMENT is the first operation in the new layout. No new banking runtime tests or approvals have been recorded.
+> **Documentation experience pilot:** The original static review is preserved. PAYMENT is the first operation in the new layout. No new banking runtime tests or approvals have been recorded.
 
 ## What do you need to do?
 
-<div class="grid cards" markdown>
-
-- **Perform an operation**
-
-    Find the appropriate operation, understand the fields and review steps before submission.
-
-    [User guide](user-guide.md) · [Operation catalog](operations/README.md)
-
-- **Understand business rules**
-
-    Review eligibility, allocation, accounting effects and repayment-plan changes by operation.
-
-    [PAYMENT pilot](operations/payment.md) · [All operation profiles](operations/README.md)
-
-- **Investigate implementation**
-
-    Locate APEX page behavior, controller routines, collection persistence and shared API contracts.
-
-    [Technical reference](technical-reference.md) · [Transaction lifecycle](technical-reference.md#stage-45-transaction-lifecycle)
-
-- **Investigate an error**
-
-    Find validation, UI, concurrency, accounting and transaction error paths.
-
-    [Error catalog](error-handling.md#stage-54-error-handling-catalog)
-
-- **Review accounting**
-
-    Understand voucher preparation, posting, account roles and reversal boundaries.
-
-    [Accounting architecture](technical-reference.md#stage-51-accounting-and-voucher-architecture) · [Reversal](technical-reference.md#stage-53-reversal-and-transaction-recovery)
-
-- **Test or approve documentation**
-
-    Find expected results, open decisions and verification status.
-
-    [QA matrix](qa-matrix.md) · [Business validation](business-validation.md)
-
-</div>
+| Task | Where to go |
+|---|---|
+| **Perform an operation** — Find the appropriate operation, understand the fields and review steps before submission. | [User guide](user-guide.md) · [Operation catalog](operations/README.md) |
+| **Understand business rules** — Review eligibility, allocation, accounting effects and repayment-plan changes by operation. | [PAYMENT pilot](operations/payment/README.md) · [All operation profiles](operations/README.md) |
+| **Investigate implementation** — Locate APEX page behavior, controller routines, collection persistence and shared API contracts. | [Technical reference](technical-reference.md) · [Transaction lifecycle](technical-reference.md#stage-45-transaction-lifecycle) |
+| **Investigate an error** — Find validation, UI, concurrency, accounting and transaction error paths. | [Error catalog](error-handling.md#stage-54-error-handling-catalog) |
+| **Review accounting** — Understand voucher preparation, posting, account roles and reversal boundaries. | [Accounting architecture](technical-reference.md#stage-51-accounting-and-voucher-architecture) · [Reversal](technical-reference.md#stage-53-reversal-and-transaction-recovery) |
+| **Test or approve documentation** — Find expected results, open decisions and verification status. | [QA matrix](qa-matrix.md) · [Business validation](business-validation.md) |
 
 ## Explore operations
 
@@ -62,7 +30,7 @@ Manage configured loan operations: disbursement, repayment, loan term changes, l
 | [Interest & penalty](operations/README.md#interest-penalty) | STOP_INT, CHANGE_INT |
 | [Write-off & legal](operations/README.md#write-off-legal) | WOFF, UN_WOFF, LEGAL_PROC |
 
-[Browse all 27 operations](operations/README.md) · [Open PAYMENT pilot](operations/payment.md)
+[Browse all 27 operations](operations/README.md) · [Open PAYMENT pilot](operations/payment/README.md)
 
 ## About the screen
 
