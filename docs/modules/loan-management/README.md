@@ -8,7 +8,7 @@ Documentation for loan origination, disbursement, repayment, restructuring and l
 
 | Screen | Description |
 |---|---|
-| [2204](screens/2204/README.md) | Loan Operations |
+| [2204 — Loan Operations](screens/2204/README.md) | Loan disbursement, repayment, closure, limit changes, restructuring and schedule management. |
 
 ## Packages
 

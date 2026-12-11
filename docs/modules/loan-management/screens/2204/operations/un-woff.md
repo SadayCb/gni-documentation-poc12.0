@@ -1,6 +1,6 @@
 # UN_WOFF — Restore written-off loan
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 

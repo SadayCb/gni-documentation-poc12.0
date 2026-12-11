@@ -1,6 +1,6 @@
 # CHANGE_END_DATE — Change contractual maturity
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 

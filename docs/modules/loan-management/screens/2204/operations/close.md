@@ -1,6 +1,6 @@
 # CLOSE — Loan closure
 
-[← Operations](README.md) · [2204 — Loan Operations](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 
@@ -127,4 +127,4 @@ Refer to [2204 Troubleshooting](../error-handling.md) for shared error handling.
 
 
 
-[← Operations](README.md)
+[← 2204 — Operations](../README.md#operations)

@@ -12,34 +12,33 @@ nav:
               - "2204 — Loan Operations":
                   - Overview: modules/loan-management/screens/2204/README.md
                   - Operations:
-                      - Operation Catalog: modules/loan-management/screens/2204/operations/README.md
-                      - TRANCHE: modules/loan-management/screens/2204/operations/tranche.md
-                      - DISBURSE_LOAN: modules/loan-management/screens/2204/operations/disburse-loan.md
-                      - CREATE_ACCOUNT: modules/loan-management/screens/2204/operations/create-account.md
-                      - PAYMENT: modules/loan-management/screens/2204/operations/payment.md
-                      - WOFF_PAYMENT: modules/loan-management/screens/2204/operations/woff-payment.md
-                      - LP_PAYMENT: modules/loan-management/screens/2204/operations/lp-payment.md
-                      - CLOSE: modules/loan-management/screens/2204/operations/close.md
                       - AUTO_PAYMENT: modules/loan-management/screens/2204/operations/auto-payment.md
-                      - INCREASE_LIMIT: modules/loan-management/screens/2204/operations/increase-limit.md
-                      - DECREASE_LIMIT: modules/loan-management/screens/2204/operations/decrease-limit.md
-                      - CLOSE_LIMIT: modules/loan-management/screens/2204/operations/close-limit.md
-                      - UPD_SCHEDULE: modules/loan-management/screens/2204/operations/upd-schedule.md
-                      - CHANGE_END_DATE: modules/loan-management/screens/2204/operations/change-end-date.md
-                      - REST: modules/loan-management/screens/2204/operations/rest.md
-                      - PROLONGATION: modules/loan-management/screens/2204/operations/prolongation.md
                       - CAPITALIZATION: modules/loan-management/screens/2204/operations/capitalization.md
+                      - CHANGE_END_DATE: modules/loan-management/screens/2204/operations/change-end-date.md
+                      - CHANGE_INT: modules/loan-management/screens/2204/operations/change-int.md
+                      - CHANGE_PEN_INT: modules/loan-management/screens/2204/operations/change-pen-int.md
+                      - CLOSE: modules/loan-management/screens/2204/operations/close.md
+                      - CLOSE_LIMIT: modules/loan-management/screens/2204/operations/close-limit.md
+                      - CREATE_ACCOUNT: modules/loan-management/screens/2204/operations/create-account.md
+                      - DECREASE_LIMIT: modules/loan-management/screens/2204/operations/decrease-limit.md
+                      - DEL_FROM_NPL: modules/loan-management/screens/2204/operations/del-from-npl.md
+                      - DISBURSE_LOAN: modules/loan-management/screens/2204/operations/disburse-loan.md
+                      - INCREASE_LIMIT: modules/loan-management/screens/2204/operations/increase-limit.md
+                      - INT_REDEMP: modules/loan-management/screens/2204/operations/int-redemp.md
+                      - LEGAL_PROC: modules/loan-management/screens/2204/operations/legal-proc.md
+                      - LP_PAYMENT: modules/loan-management/screens/2204/operations/lp-payment.md
+                      - PAYMENT: modules/loan-management/screens/2204/operations/payment.md
+                      - PEN_REDEMP: modules/loan-management/screens/2204/operations/pen-redemp.md
+                      - PROLONGATION: modules/loan-management/screens/2204/operations/prolongation.md
+                      - REST: modules/loan-management/screens/2204/operations/rest.md
                       - REST_WITH_FROZEN: modules/loan-management/screens/2204/operations/rest-with-frozen.md
                       - STOP_INT: modules/loan-management/screens/2204/operations/stop-int.md
                       - STOP_PEN_INT: modules/loan-management/screens/2204/operations/stop-pen-int.md
-                      - CHANGE_INT: modules/loan-management/screens/2204/operations/change-int.md
-                      - CHANGE_PEN_INT: modules/loan-management/screens/2204/operations/change-pen-int.md
-                      - INT_REDEMP: modules/loan-management/screens/2204/operations/int-redemp.md
-                      - PEN_REDEMP: modules/loan-management/screens/2204/operations/pen-redemp.md
-                      - WOFF: modules/loan-management/screens/2204/operations/woff.md
+                      - TRANCHE: modules/loan-management/screens/2204/operations/tranche.md
                       - UN_WOFF: modules/loan-management/screens/2204/operations/un-woff.md
-                      - LEGAL_PROC: modules/loan-management/screens/2204/operations/legal-proc.md
-                      - DEL_FROM_NPL: modules/loan-management/screens/2204/operations/del-from-npl.md
+                      - UPD_SCHEDULE: modules/loan-management/screens/2204/operations/upd-schedule.md
+                      - WOFF: modules/loan-management/screens/2204/operations/woff.md
+                      - WOFF_PAYMENT: modules/loan-management/screens/2204/operations/woff-payment.md
                   - User Guide: modules/loan-management/screens/2204/user-guide.md
                   - Technical Reference: modules/loan-management/screens/2204/technical-reference.md
                   - Troubleshooting: modules/loan-management/screens/2204/error-handling.md

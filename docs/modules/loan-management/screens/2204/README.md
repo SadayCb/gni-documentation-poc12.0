@@ -8,16 +8,39 @@ Screen 2204 manages operations on existing loan contracts: disbursement, repayme
 
 ## Operations
 
-| Category | Operations |
-|---|---|
-| [Disbursement & accounts](operations/README.md#category-disbursement) | TRANCHE, DISBURSE_LOAN, CREATE_ACCOUNT |
-| [Payment & closure](operations/README.md#category-payment) | PAYMENT, WOFF_PAYMENT, LP_PAYMENT, CLOSE, AUTO_PAYMENT |
-| [Limit management](operations/README.md#category-limit) | INCREASE_LIMIT, DECREASE_LIMIT, CLOSE_LIMIT |
-| [Schedule & restructuring](operations/README.md#category-schedule) | UPD_SCHEDULE, CHANGE_END_DATE, REST, PROLONGATION, CAPITALIZATION, REST_WITH_FROZEN |
-| [Interest & penalty](operations/README.md#category-interest) | STOP_INT, STOP_PEN_INT, CHANGE_INT, CHANGE_PEN_INT, INT_REDEMP, PEN_REDEMP |
-| [Write-off & legal](operations/README.md#category-write-off) | WOFF, UN_WOFF, LEGAL_PROC, DEL_FROM_NPL |
+Select an operation to open its documentation.
 
-[View all operations](operations/README.md)
+| Operation | Description |
+|---|---|
+| [AUTO_PAYMENT](operations/auto-payment.md) | Automatic repayment — external entry (not listed for manual selection) |
+| [CAPITALIZATION](operations/capitalization.md) | Interest capitalization — workflow not established |
+| [CHANGE_END_DATE](operations/change-end-date.md) | Change maturity |
+| [CHANGE_INT](operations/change-int.md) | Interest rate change |
+| [CHANGE_PEN_INT](operations/change-pen-int.md) | Penalty rate change |
+| [CLOSE](operations/close.md) | Loan closure |
+| [CLOSE_LIMIT](operations/close-limit.md) | Limit closure — configuration-only (not listed for manual selection) |
+| [CREATE_ACCOUNT](operations/create-account.md) | Loan account creation — external entry unverified (not listed for manual selection) |
+| [DECREASE_LIMIT](operations/decrease-limit.md) | Decrease recorded limit |
+| [DEL_FROM_NPL](operations/del-from-npl.md) | Closure-related external entry (not listed for manual selection) |
+| [DISBURSE_LOAN](operations/disburse-loan.md) | Initial disbursement — external entry unverified (not listed for manual selection) |
+| [INCREASE_LIMIT](operations/increase-limit.md) | Increase recorded limit |
+| [INT_REDEMP](operations/int-redemp.md) | Interest forgiveness — partial profile (disabled) |
+| [LEGAL_PROC](operations/legal-proc.md) | Recognize legal debt |
+| [LP_PAYMENT](operations/lp-payment.md) | Legal-process debt repayment |
+| [PAYMENT](operations/payment.md) | Ordinary loan repayment |
+| [PEN_REDEMP](operations/pen-redemp.md) | Penalty forgiveness — partial profile (disabled) |
+| [PROLONGATION](operations/prolongation.md) | Loan prolongation — workflow not established |
+| [REST](operations/rest.md) | Restructure loan terms |
+| [REST_WITH_FROZEN](operations/rest-with-frozen.md) | Restructuring with frozen balances — workflow not established (not listed for manual selection) |
+| [STOP_INT](operations/stop-int.md) | Interest stop |
+| [STOP_PEN_INT](operations/stop-pen-int.md) | Penalty stop |
+| [TRANCHE](operations/tranche.md) | Loan or tranche disbursement |
+| [UN_WOFF](operations/un-woff.md) | Restore normal status |
+| [UPD_SCHEDULE](operations/upd-schedule.md) | Change repayment schedule |
+| [WOFF](operations/woff.md) | Write-off |
+| [WOFF_PAYMENT](operations/woff-payment.md) | Written-off debt repayment |
+
+Operation availability depends on product configuration, loan eligibility and authorization. Disabled and not-listed operations are documented for reference; their manual execution is not established.
 
 ## Documentation
 

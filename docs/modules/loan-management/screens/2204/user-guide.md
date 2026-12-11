@@ -1,6 +1,6 @@
 # 2204 — User Guide
 
-[← 2204](README.md) · [Operations](operations/README.md)
+[← 2204](README.md) · [Operations](README.md#operations)
 
 Use this guide for common screen actions. Each operation has its own document describing its inputs, business rules and effects.
 

@@ -1,6 +1,6 @@
 # PAYMENT — Loan repayment
 
-[← Operations](README.md) · [2204 — Loan Operations](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 *Kredit üzrə ödəniş*
 
@@ -173,4 +173,4 @@ These are relevant objects and regions, not an exhaustive dependency list. Share
 For common concurrency, persistence and transaction errors, use [2204 Troubleshooting](../error-handling.md). Actual message text and rollback behavior are not established by this reference. Reconcile uncertain financial outcomes before retrying.
 
 
-[← Operations](README.md)
+[← 2204 — Operations](../README.md#operations)

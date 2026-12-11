@@ -1,6 +1,6 @@
 # STOP_PEN_INT — Stop penalty calculation
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 

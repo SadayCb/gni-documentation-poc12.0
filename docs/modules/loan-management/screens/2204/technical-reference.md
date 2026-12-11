@@ -1,6 +1,6 @@
 # 2204 — Technical Reference
 
-[← 2204](README.md) · [Operations](operations/README.md)
+[← 2204](README.md) · [Operations](README.md#operations)
 
 The screen stages operation data, validates the request and delegates financial processing to the applicable loan, tranche and transaction services. For operation-specific logic, open its individual reference.
 

@@ -1,6 +1,6 @@
 # DEL_FROM_NPL — Written-off loan closure route
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 

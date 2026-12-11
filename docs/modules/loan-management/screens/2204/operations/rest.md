@@ -1,6 +1,6 @@
 # REST — Loan restructuring
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 

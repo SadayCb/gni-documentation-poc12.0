@@ -1,6 +1,6 @@
 # REST_WITH_FROZEN — Restructuring with frozen balances
 
-[← Operations](README.md) · [2204](../README.md)
+[← 2204 — Operations](../README.md#operations)
 
 ## Description
 
