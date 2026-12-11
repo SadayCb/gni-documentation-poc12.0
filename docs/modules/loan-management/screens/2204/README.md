@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -37,7 +37,7 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A20 | LOAN_REPORT_API Body (1,043 physical lines) | 18 function definitions including the GET_LOAN_INFO overload; selected 2204-facing functions reviewed |
 | A21 | EDITABLE_RPT Body (inline, current submission) | Both procedure bodies reviewed; specification and deployment tests not supplied |
 | A22 | GLBL_LOV Body (3,155 physical lines) | Current server-side field, LOV, event dispatcher and response lifecycle reviewed for application 2204 |
-| A23 | LOAN_OPERATION_VOUCHER extract (current submission) | 129 unique template rows; 10 operation codes |
+| A23 | LOAN_OPERATION_VOUCHER extract (current submission) | 129 unique template rows; 10 operation codes; 73 operation/group pairs; directly reconciled in Stage 5.1 |
 | A24 | LOAN_ACC_TYPES_PR extract (inline, current submission) | 32 supplied account types; configuration scope, not deployed inventory |
 | A25 | Two LOV_DEFINITIONS rows (inline, current submission) | Operation and operation-document lookup definitions |
 | A26 | Maintainer's current follow-up query results and local configuration explanation | DISBURSE_LOAN voucher lookup and PEN_INT/NPL_PEN_INT account lookup both returned no rows; reported by maintainer, not independently executed |
@@ -61,7 +61,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Static review complete for supplied sources (4.1–4.6); shared call sites mapped; broker orchestration, detail collection/persistence internals and external implementation/runtime evidence remain open |
-| 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
+| 5 | Posting, plan changes, errors, QA and sanitized user guide | In progress: 5.1 accounting/voucher static reconciliation complete |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
 The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. A28 establishes 19 configured valid operation-list candidates; 2 invalid and 6 absent catalog operations are not standard list candidates in this snapshot. Actual runtime output and authorization remain unverified. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
@@ -78,7 +78,7 @@ The catalog is not an assertion that every configured operation is selectable, a
 | Write-off and legal | 4 | 0 |
 | Total | 27 | 0 |
 
-A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management), [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty) and [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
+A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management), [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring), [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty) and [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
 
 
 ## Stage 4 — Controller and collection review
@@ -103,3 +103,17 @@ Stage 4.4 directly reopens A11/A12 and checks their header collection integratio
 Stage 4.5 directly reopens A01 and A02, integrating the preceding header/detail review results. The APEX submission-to-broker handoff and controller entry contracts are separately established; the intervening broker dispatch, approval policy, lock implementation and final commit/rollback contract remain unverified. No assumption is made that CREATE/SAVE automatically approves or posts an operation. The next substage is shared-service integration (4.6).
 
 Stage 4.6 directly reopens A02, A20 and A22. Existing LOAN_API and LOAN_TRANCHE_API documentation links were checked against their published anchors, but their underlying source bodies were not reopened as current December 11 evidence. Stage 4 is complete only within the supplied-source static review scope. Stage 5 will reconcile accounting, plan changes, error handling and QA; approval and runtime certification remain pending.
+
+
+## Stage 5 — Accounting, plan and verification
+
+| Substage | Scope | Status |
+|---|---|---|
+| 5.1 | Accounting and voucher architecture | [Static reconciliation complete](technical-reference.md#stage-51-accounting-and-voucher-architecture) |
+| 5.2 | Payment plan changes | Pending |
+| 5.3 | Reversal and transaction recovery | Pending |
+| 5.4 | Error handling | Pending |
+| 5.5 | Functional and technical QA | Pending |
+| 5.6 | User guide and business validation | Pending |
+
+Stage 5.1 directly reopened A02, A15 and A23, parsed all 27 operation records and 129 voucher records, and reconciled aggregate configuration counts and debit/credit roles. The central journal-service documentation is inherited, not a fresh audit of the current shared package implementation. No accounting execution, actual GL balance reconciliation or analyst sign-off has occurred. The detailed raw accounting configuration is intentionally not reproduced in the public repository.

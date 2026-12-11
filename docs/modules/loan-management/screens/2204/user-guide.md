@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -115,3 +115,8 @@ A confirmation prompt or return to the report does not establish approval or pos
 ## Shared processing services
 
 The operation form uses common loan, tranche, report and transaction services. The applicable allocation, schedule, account changes and documents depend on the operation and caller. A calculated preview or completed form request is not confirmation of posting or approval. See the [shared integration map](technical-reference.md#stage-46-shared-api-integration) for technical ownership. No new runtime user steps were established by this substage.
+
+
+## Accounting review after operation submission
+
+Depending on the operation, configured accounting entries may be prepared before actual posting. Some operations change loan parameters or plans without a dedicated voucher query. A successful form save, preview or validation alone is not financial completion. Confirm the authorized transaction and accounting status through the approved workflow. See [accounting business review](business-workflows.md#stage-51-accounting-business-review). Detailed account mappings and ledger examples require internal analyst approval; no verified posting screenshot is available.

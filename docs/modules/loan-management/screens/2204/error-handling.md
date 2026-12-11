@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -289,3 +289,20 @@ These scenarios are proposed internal QA cases, not executed tests or a certifie
 | Auxiliary calculations | Validate approved date, FX, day-count and currency behavior with synthetic fixtures |
 
 A02/A20/A22 were reopened directly. The current underlying shared LOAN_API and LOAN_TRANCHE_API implementations were not re-audited; central documentation links were checked only. Broker, detail persistence, physical schema and runtime evidence remain outstanding. The Stage 4 static review is complete within that scope, not a certified end-to-end implementation.
+
+
+## Stage 5.1 — Accounting QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Configuration inventory | Reconcile 27 operations, 11 queries, 129 templates and 73 operation/group pairs |
+| Result and template mapping | Authorized synthetic query results, correct group resolution and conditional template selection |
+| Nominal and local amounts | Validate matching/differing amount sources, account currencies, FX rate, rounding and actual debit/credit balance |
+| Ordinary repayment / closure | Expected allocation, ledger movements, limits and commission effects |
+| Write-off / restoration / repayment | Approve reserve and counter-account roles, group coverage and asymmetric legal/penalty cases |
+| Legal debt | Verify ordinary and written-off legal paths, amount basis and subsequent repayment |
+| Disbursement and limit gaps | Resolve missing mapping and zero projection with actual authorized accounting paths |
+| Preparation versus posting | CREATE/POST handoff, applicable context, missing lines, repeat/retry behavior and actual outcome |
+| Controller state and accounting errors | Reconcile posting result, plan control, history, status and outer transaction recovery |
+
+For each supported operation capture synthetic input, expected accounting roles and balances, actual journal and ledger output, relevant plan/contract changes, and reviewer decision in the authorized internal test record. No test has been executed or approved. This substage documents configuration and source call sites, not financial certification.

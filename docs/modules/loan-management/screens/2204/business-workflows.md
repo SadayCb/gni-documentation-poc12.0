@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -546,3 +546,23 @@ Page 3 DELETE is a distinct submission: stage header and available detail deleti
 ## Stage 4.6 — Shared-service responsibility boundaries
 
 The main controller delegates ordinary allocation and schedule creation to the shared loan service, and tranche allocation/application to the shared tranche service. Feature conditions, document selection and schedule capabilities come from the report service. UI event dispatch belongs to the LOV framework. The transaction broker owns an external lifecycle boundary and the document service handles form and after-transaction documents. Journal preparation and posting are distinct calls to the loan service. Account creation, status changes, history and metadata finalization are shared-service operations rather than independent detail-controller financial implementations. See [shared integration map](technical-reference.md#stage-46-shared-api-integration). Existing shared API documentation supplies cross-references, not evidence of a new audit of those package bodies. Actual accounting, workflow approval and runtime execution are not certified.
+
+
+## Stage 5.1 — Accounting business review
+
+Voucher preparation resolves configured operation-specific query results into debit/credit roles. It is distinct from actual posting and from non-journal changes to the contract or repayment plan. The supplied catalog has 11 query-backed operations, 10 with templates and one query-backed operation without templates (DISBURSE_LOAN). Sixteen operations have no configured voucher query in A15. The absence of a template is not proof of absence of an accounting effect through other services.
+
+| Operation | Configured accounting intent (derived summary) | Analyst confirmation required |
+|---|---|---|
+| TRANCHE | Principal disbursement; applicable interest, commission and limit-related movements | Confirm component amounts, conditional applicability, currency and product rules |
+| PAYMENT | Funding/payment account to payable loan-account balances | Allocation priority, applicable account types and limit restoration effects |
+| CLOSE | Settlement of loan balances, with a distinct limit-direction template | Full settlement, limit and commission effects before closure |
+| INCREASE_LIMIT / DECREASE_LIMIT | Opposite limit/counter-account directions | Query's zero amount projection versus actual limit evaluation and ledger effect |
+| WOFF | Reserve/normal-account movement and written-off account recognition | Correct reserve/counter roles, status change and local-currency basis |
+| UN_WOFF | Normal-account/reserve and counter/written-off-account movements | Restoration scope, unmatched legal-principal group and any non-reversed metadata |
+| WOFF_PAYMENT | Written-off balance reduction, reserve movement and funding settlement | Three-role grouping, ordering, currency and distinction from status restoration |
+| LEGAL_PROC | Legal-principal recognition against configured counter-account | Legal-account amount, currency and approved counter-account resolution |
+| LP_PAYMENT | Settlement of legal debt; distinct normal and written-off paths | Local legal balance, funding currency and reserve/counter-account treatment |
+| DISBURSE_LOAN | Query present, no template in supplied extract or maintainer's follow-up | Confirm actual initial-disbursement route before asserting a journal outcome |
+
+All entries describe configured roles, not executed debits/credits or accounting-policy approval. The applicable amount, currency, account existence, product-specific rules, posting sequence and actual ledger balances require authorized validation. See [accounting architecture](technical-reference.md#stage-51-accounting-and-voucher-architecture). No exact GL mappings, account coordinates, raw query text or executable requirement configuration are reproduced.

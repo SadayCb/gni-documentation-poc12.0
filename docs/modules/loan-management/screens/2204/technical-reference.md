@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.1 (accounting and voucher architecture; static review).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1133,3 +1133,88 @@ flowchart TD
 ```
 
 Solid edges identify source-observed integration, not a universal execution sequence. Stage 4 is complete for the supplied-source static scope. The external broker workflow, detail collection and persistence packages, underlying view/trigger/temporary-table definitions, current shared package contracts and approved runtime/business evidence remain open. Stage 5 will deepen accounting and plan/error/QA review, keeping observed configuration, inferred business meaning and actual executed outcomes separate.
+
+
+## Stage 5.1 — Accounting and voucher architecture
+
+**Evidence:** A02 1265–1322 and 1338–1457 (directly reopened); A15 and A23 (original semicolon-delimited extracts parsed in full, respecting quoted multiline fields). A24/A26/A28 are inherited reconciled evidence. Central [create_journal_entries](../../loan-api/api-reference.md#create-journal-entries), [get_voucher_data_from_query](../../loan-api/api-reference.md#get-voucher-data-from-query) and [do_journal_entry](../../loan-api/api-reference.md#do-journal-entry) references were reopened; current shared package bodies were not re-audited. The review is static, not an executed voucher query or ledger reconciliation.
+
+### 5.1.1 Catalog and template coverage
+
+| Operation | Query result type | Template rows | Operation/group pairs | Rows with requirement | Rows with sequence | Rows with both local amounts |
+|---|---|---:|---:|---:|---:|---:|
+| TRANCHE | SINGLE_ROW | 4 | 1 | 2 | 0 | 3 |
+| PAYMENT | MULTI_ROW | 15 | 15 | 0 | 0 | 0 |
+| CLOSE | MULTI_ROW | 14 | 14 | 0 | 0 | 0 |
+| INCREASE_LIMIT | SINGLE_ROW | 1 | 1 | 1 | 0 | 0 |
+| DECREASE_LIMIT | SINGLE_ROW | 1 | 1 | 1 | 0 | 0 |
+| WOFF | MULTI_ROW | 26 | 13 | 0 | 0 | 26 |
+| UN_WOFF | MULTI_ROW | 24 | 12 | 0 | 0 | 12 |
+| WOFF_PAYMENT | MULTI_ROW | 39 | 13 | 0 | 39 | 13 |
+| LEGAL_PROC | SINGLE_ROW | 1 | 1 | 0 | 0 | 1 |
+| LP_PAYMENT | MULTI_ROW | 4 | 2 | 0 | 0 | 0 |
+| DISBURSE_LOAN | SINGLE_ROW | 0 | 0 | 0 | 0 | 0 |
+| Total | 5 single-row / 6 multi-row definitions | 129 | 73 | 4 | 39 | 55 |
+
+All 129 template identifiers are unique; there are 29 distinct group names across operations, but 73 distinct operation/group pairs. Pair multiplicities are 33 single-template groups, 25 two-template groups, 14 three-template groups and one four-template group (33+50+42+4=129). There are no template rows for operation codes outside the A15 query-backed catalog in this extract. A15 has 27 rows, 11 populated voucher queries (five SINGLE_ROW and six MULTI_ROW), and 16 without a query. A26 confirms that the missing DISBURSE_LOAN mapping also returned no rows in the maintainer's follow-up query. A28 identifies all ten template-backed operation codes as valid application-list candidates; neither visibility nor templates establish successful execution. WOFF, UN_WOFF and WOFF_PAYMENT together account for 89 of 129 templates (69.0%). These are counts of configuration rows, not actual journal entries or transactions.
+
+### 5.1.2 Debit/credit role and amount reconciliation
+
+A23 has populated debit/credit account coordinates, nominal amount and description mappings for all 129 templates. Both local-currency amount mappings are populated for 55 templates and neither is populated for 74; no one-sided local-amount mapping occurs in this extract. Forty templates use different nominal amount source names on the debit and credit sides (12 WOFF, 12 UN_WOFF, 13 WOFF_PAYMENT and 3 LP_PAYMENT); the other 89 use matching source names. This does not establish an actual amount imbalance: foreign-currency amounts, explicit local amounts and account-specific conversion require separate reconciliation. The supplied customer-type, period and product mapping columns on both sides are empty for all templates; downstream defaults and resolved values remain unverified.
+
+| Operation | Derived template role pattern |
+|---|---|
+| TRANCHE | Four roles in one group: disbursement, limit-related movement, interest-related movement and commission movement; two templates carry explicit conditions |
+| PAYMENT | 15 one-template groups, funding-to-loan direction |
+| CLOSE | 13 funding-to-loan directions and one opposite limit-related direction |
+| INCREASE_LIMIT / DECREASE_LIMIT | One conditional template each, opposite limit/counter-account directions |
+| WOFF | 13 groups, two roles per group: reserve/normal-account and written-off/counter-account |
+| UN_WOFF | 12 groups, two roles per group: normal/reserve and counter/written-off-account |
+| WOFF_PAYMENT | 13 groups, three roles per group: counter/written-off, normal/reserve and funding/normal settlement |
+| LEGAL_PROC | One legal-principal/counter-account role |
+| LP_PAYMENT | One ordinary legal group (one template) and one written-off legal group (three templates) |
+
+The four explicit requirements belong to TRANCHE (two) and the two limit operations (one each). All 39 explicit sequence values occur in WOFF_PAYMENT. Repeated sequence values across distinct groups do not establish a global posting order; the central documentation describes ordering templates within a returned group. For the remaining 90 templates no sequence value is supplied. Actual returned group order, requirement outcomes and account/currency values have not been executed. No raw mapping expression, account coordinate or requirement text is included here.
+
+### 5.1.3 Journal service pipeline and evidence distinction
+
+```mermaid
+flowchart TD
+  A["Operation metadata: query and result type"] --> B["Query result: one group record per row"]
+  B --> C["Match operation and group templates"]
+  C --> D["Map debit/credit fields and evaluate conditions"]
+  D --> E["Build journal-entry collection"]
+  E --> F["Shared journal staging and currency calculation"]
+  F --> G["Journal creation"]
+  G --> H{"Mode"}
+  H -->|CREATE| I["Prepared journal"]
+  H -->|POST| J["Conditional posting service"]
+```
+
+This pipeline is based on the existing central API references, not a new execution trace. The query parser returns one group record for each fetched row; it does not necessarily aggregate duplicate group codes. SINGLE_ROW expects one row; MULTI_ROW permits multiple grouped rows. The wrapper resolves templates by exact operation/group and maps returned column names to debit/credit fields. A condition can suppress a template even when a query and mapping exist. The inherited journal service describes separate staging, currency conversion, journal creation and conditional posting, with additional expense-linked processing. Its current implementation, defaults, accounting error contract and transaction scope require authorized verification. The source extract alone cannot establish generated journal cardinality, actual exchange rates, resulting account balances or regulatory correctness.
+
+### 5.1.4 Direct controller accounting boundaries
+
+| Main-controller path | Directly observed call boundary |
+|---|---|
+| JUSTDOIT VALIDATE (A02 1343–1359) | Initialize and validate all loaded headers; under applicable accounting context call CREATE_JOURNAL_ENTRIES in CREATE mode using first header's operation code; invoke collateral journal helper and form-close documents; return |
+| Ordinary insert/update (A02 1361–1405) | Apply business changes in first pass; invoke BOOK_NEW in second pass |
+| CLOSE / DEL_FROM_NPL (A02 1393–1399) | Invoke BOOK_NEW before DO_NEW closure changes |
+| BOOK_NEW (A02 1265–1296) | Count journal lines by transaction; call POST mode only with existing lines and applicable accounting context; run configured plan control for APEX/SS separately |
+| BOOK_ERASE (A02 1298–1322) | Conditional delegation of journal erasure according to broker state and existing journal entries; detailed reversal review deferred to 5.3 |
+| Final processing (A02 1408–1457) | History, applicable overdue correction, documents and state update; error reporting path |
+
+CREATE and POST are separate calls, not a single atomic accounting operation. The inherited wrapper description indicates that POST can construct the entry collection again; therefore do not assume prepared entries are simply posted unchanged. Repeated execution, operation identity when multiple headers exist, skipped accounting context, missing prepared lines, plan-control ordering and actual posting error propagation need internal runtime tests. No explicit COMMIT appears in the main controller; Stage 4 identified separate header collection commits. Neither normal completion nor CLOSED status is sufficient evidence of successful accounting. Do not infer that a missing journal proves the operation has no accounting effect.
+
+### 5.1.5 Review exceptions and analyst evidence
+
+| Observation | Required decision / evidence |
+|---|---|
+| DISBURSE_LOAN query but no supplied template | Confirm authorized initial disbursement accounting path |
+| Local account-type absence reported in A26 | Reconcile retained penalty-interest-related templates with deployed product/account availability |
+| WOFF/UN_WOFF group asymmetry | Verify legal-principal restoration policy and separate legal debt paths |
+| Limit queries project zero journal amount | Reconcile limit evaluation and actual ledger movement, not only header amount |
+| Conditional rows and local-currency mappings | Approve product-specific applicability and nominal/local amount interpretation |
+| Posting and lifecycle | Obtain a synthetic transaction trace from prepared journal through posted ledger, history and final state |
+
+Accounting/business owners should approve the expected debit and credit roles, nominal/local amounts, exchange-rate date/basis, plan and contract effects, and any required reversals for each supported operation. Keep actual GL matrix, internal account identifiers and detailed posting traces in the authorized internal review environment. No accounting queries or postings were executed in this documentation session. Stage 5.2 will consolidate the payment-plan change paths and invariants.
