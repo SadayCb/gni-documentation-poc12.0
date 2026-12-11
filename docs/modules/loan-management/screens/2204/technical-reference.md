@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -559,7 +559,7 @@ The family grouping is explanatory, not a replacement for ACC_TYPE_GROUP. The tw
 
 ### LOV definition reconciliation
 
-A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL_APP_PROD_FNC using FID and APP inputs. LOV_OPER_DOC_NO resolves document options through LOAN_REPORT_API.GET_LOAN_LOV_QUERY with DOC_NO and OPER_TYPE. A22 also establishes the special application-specific GET_LOAN_LOV_SQL search path with fallback to the configured definition. This closes the two lookup-definition gaps, but the role/product operation-selection function and deployed caller configuration are not available. The exact UI operation set cannot be inferred from the 27 metadata rows.
+A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL_APP_PROD_FNC using FID and APP inputs. LOV_OPER_DOC_NO resolves document options through LOAN_REPORT_API.GET_LOAN_LOV_QUERY with DOC_NO and OPER_TYPE. A22 also establishes the special application-specific GET_LOAN_LOV_SQL search path with fallback to the configured definition. This closes the two lookup-definition gaps. A27 now provides the operation-selection function; deployed APP_TRN_LIST rows and caller configuration remain unavailable. The exact UI operation set cannot be inferred from the 27 metadata rows.
 
 ### Remaining integration boundaries
 
@@ -574,3 +574,23 @@ Stage 3.2 profiles are available in [Business Workflows](business-workflows.md#s
 | CLOSE_LIMIT | A15 344; no dedicated A02 branch identified | [Configuration-only profile](business-workflows.md#close-limit) |
 
 Both increase/decrease voucher queries supply zero amount while their controller uses the header amount for cumulative metadata. DECREASE_LIMIT explicitly evaluates the available limit before applying that new change. These distinct layers must be reconciled with actual transaction evidence. See [Stage 3.3](business-workflows.md#stage-33-limit-management). No additional raw configuration is included.
+
+
+## Stage 3.4 — Operation-list lookup (A27)
+
+The supplied LOV_USR_ROL_APP_PROD_FNC is a pipelined function with inputs P_PROD and P_APP and output LOV_CKODAD_TT. A25 passes the configured FID and APP binds to it. The name P_PROD does not establish a loan-product filter: in the active query it is compared to APP_TRN_LIST.TRN_TYPE, using the row's transaction type when the input is NULL. The actual source uses configured application identity, validity and parameter-group expansion; duplicate projected type/description/order combinations are grouped and results ordered by configured sort order then transaction type. Output rows carry code, description and NULL third attribute. The supplied function contains no separate join to a loan-product table or role table.
+
+The user-sensitive condition is application-context-specific rather than a general role authorization contract. The actual parameter-group expansion behavior depends on the external IN_LIST implementation, so NULL/empty group behavior and exact result cardinality are not established. The application list is a presentation lookup, not proof of permission to execute or approve a transaction. A27 is reviewed as a source supplement; no raw authorization predicate or deployed user/group values are published in this public repository. The remaining useful evidence is a sanitized operation-list extract for application 2204, including operation codes, descriptions, sort order and validity. This will distinguish the 27 LOAN_OPERATION_DESC records from actually configured display choices.
+
+## Stage 3.4 — Schedule and restructuring integration index
+
+| Operation | Current source trace | Profile |
+|---|---|---|
+| UPD_SCHEDULE | A15 445–463; A02 739–816, 925–965, 1632–1678, 1750–1841, 2000–2119, 2409–2571 | [Schedule update](business-workflows.md#upd-schedule) |
+| CHANGE_END_DATE | A15 512–529; A02 806–816, 1750–1841, 2500–2540, 2618–2630 | [Maturity change](business-workflows.md#change-end-date) |
+| REST | A15 662–685; A02 739–965, 1750–1841, 2409–2579 | [Restructuring](business-workflows.md#rest) |
+| PROLONGATION | A15 345; A02 2572–2579 | [Partial profile](business-workflows.md#prolongation) |
+| CAPITALIZATION | A15 346; A02 2409–2474, 2572–2579 | [Partial profile](business-workflows.md#capitalization) |
+| REST_WITH_FROZEN | A15 347; no dedicated A02 operation branch identified | [Configuration-only profile](business-workflows.md#rest-with-frozen) |
+
+The ordinary-plan flow has distinct proposed-info (group 4), floating-rate (group 5), stop-period (group 6) and plan (group 1) responsibilities. The generation route depends on caller context; the APEX preview does not establish durable plan changes. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) and [shared create_schedule](../../loan-api/api-reference.md#create-schedule). Detailed collection contracts and complete posting/reversal review remain planned.

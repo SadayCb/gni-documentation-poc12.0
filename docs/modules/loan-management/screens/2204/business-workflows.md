@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -256,7 +256,7 @@ This summarizes controller routes, not all workflow states or a successful runti
 
 ### Shared selection and UI rules
 
-INCREASE_LIMIT and DECREASE_LIMIT have equivalent selection predicates in the supplied extract: open loan, eligible disbursement status, an existing nonclosed LIM account and an eligible credit-line, card-line or overdraft loan type. The actual operation-type LOV still applies configured role/application/product selection.
+INCREASE_LIMIT and DECREASE_LIMIT have equivalent selection predicates in the supplied extract: open loan, eligible disbursement status, an existing nonclosed LIM account and an eligible credit-line, card-line or overdraft loan type. The actual operation-type LOV is driven by APP_TRN_LIST and its configured filters (A27).
 
 Both rows define TRN_AMOUNT, NOT_ALLOCATED_TRN_AMOUNT and KRD2204_2 as Y. No PYMT_INFO, PYMT_ACC, OPEN_ALLOCATE, KRD2204_1 or NEW_INFO feature is explicitly defined. The amount field and account region therefore participate in the configured interaction, subject to their own field and framework conditions; this is not an assertion that every payment control is visible. On the ordinary allocation path the controller passes zero to the account-detail allocation helper because NOT_ALLOCATED_TRN_AMOUNT is active, preserving the requested operation amount rather than replacing it with the returned repayment total. A24 classifies LIM as an off-balance, non-payable, non-plan account in loan currency, with both increase and decrease among allocation operation codes. This is limit maintenance, not ordinary loan repayment.
 
@@ -294,4 +294,89 @@ flowchart TD
   H --> I["Conditional booking and history"]
 ```
 
-This describes the controller's normal insertion/update path; it does not prove a nonzero voucher or transaction success. CLOSE_LIMIT is excluded from this diagram because its dedicated path is not established. The next operation group is schedule and restructuring.
+This describes the controller's normal insertion/update path; it does not prove a nonzero voucher or transaction success. CLOSE_LIMIT is excluded from this diagram because its dedicated path is not established. The schedule and restructuring group is documented below.
+
+
+## Stage 3.4 — Schedule and restructuring
+
+**Evidence:** A15 345–347, 445–463, 512–529, 662–685; A02 739–965, 1142–1209, 1459–2274 (selected relevant plan branches), 2409–2579, 2593–2655, 2924–2958; A14 field configuration; A23 voucher register. A27 establishes operation-list lookup logic, not the deployed list. Shared API links refer to previously published documentation and are not a new audit of older package source. These profiles are static: three have explicit features and ordinary-plan paths; three are partial/configuration-only.
+
+| Operation | Features | Operation-specific lookup | Voucher query / templates | EOD | Delete control | Plan control |
+|---|---:|---|---|---|---|---|
+| UPD_SCHEDULE | 3 | Present | None / 0 | N | Y | Y |
+| CHANGE_END_DATE | 3 | Present | None / 0 | N | Y | Y |
+| REST | 10 | Present | None / 0 | N | Y | Y |
+| PROLONGATION | 0 | Absent | None / 0 | N | Y | Y |
+| CAPITALIZATION | 0 | Absent | None / 0 | N | Y | Y |
+| REST_WITH_FROZEN | 0 | Absent | None / 0 | N | Y | Y |
+
+All six lack a configured voucher query in A15 and corresponding templates in A23. This is not proof of no financial effects through another controller or service. PLAN_CONTROL=Y is a configured flag, not evidence of successful validation. Actual operation visibility is not established without the APP_TRN_LIST configuration.
+
+### Shared feature-driven plan mechanism
+
+NEW_INFO triggers a proposed loan context in SET_MULTI_ITEM and causes DO_NEW to fetch one persisted proposed-information row by transaction FID (SS_KRD2204_4_LOG). Missing or multiple rows are not explicitly handled in that SELECT. The proposed context is distinct from the current-loan display, enabled by LOAN_INFO.
+
+For proposed amount initialization, A02 sums absolute per-account net balances for plan-enabled account types. With CAN_UPD_SCHE active and an operation other than UPD_SCHEDULE, principal includes MAIN, MAIN_TRS and OVD_MAIN groups; interest includes INT, INT_TRS, OVD_INT and PEN groups. Otherwise only MAIN and INT groups participate. The actual account set remains constrained by HAS_PAYMENT_PLAN_YN. A24 has no plan-enabled penalty account. No capitalization or cash transfer follows merely from these preview calculations.
+
+Schedule, currency, product, current rates, grace periods and flags initialize proposed controls. With CAN_UPD_END_DATE, proposed begin date is the logical business date and proposed term is the existing term; the term event computes proposed end date using ADD_MONTHS. Without that feature, existing begin/end dates and payment day are copied. First payment dates are derived from the existing plan if maturity has not passed; otherwise the existing maturity is used. Date event minimum-day correction is trigger-dependent; schedule selection populates period and grace fields. Current floating-rate and stop rows can be copied into proposed detail collections.
+
+### Plan preview and persistence boundaries
+
+UPDATE_PAYMENT_PLAN is entered on specified non-null amount, schedule-update, recreate-schedule or manual-detail events, not on every individual proposed-field change. CREATE_SCHE can initiate the recreate-schedule field change through the native action. The KRD2204_1 feature gates the ordinary-plan preparation. The generation condition for UPD_SCHEDULE, CHANGE_END_DATE and REST tests the **existing** loan maturity against the logical date, not the proposed maturity. UPD_SCHEDULE and CHANGE_END_DATE copy existing plan rows into the temporary workspace and align relevant account detail; REST does not appear in that initial copy list. Do not assume identical retention of historical rows across these paths.
+
+For the APEX caller, the generation branch uses proposed form values for plan type, payment dates/day, maturity, amount, rate, interest convention, annuity, remaining interest, grace/periods, product and calculation flags. Proposed floating-rate rows are clipped to the logical-date lower bound and proposed ALL/INT stop rows provide stop intervals. The non-APEX branch instead initializes from current contract/plan data with optional persisted rate/stop rows; it must not be described as reading APEX proposed values. The controller calls [create_schedule](../../loan-api/api-reference.md#create-schedule), then replaces the relevant temporary future rows and maps generated principal/interest rows to status-specific account types. The APEX route stages the result in KRD2204_1; other supported callers use their separate persistence/direct paths. The full transaction and temporary-table scope remains to be reviewed.
+
+DO_NEW, when the ordinary-plan feature is active, snapshots the existing LOAN_PAYMENT_PLAN, deletes rows for the document and inserts persisted nondeleted SS_KRD2204_1_LOG rows for the transaction. It stages the maximum resulting plan date as plan-end metadata. This is actual plan mutation in the application phase, not the earlier preview. Shared additional-data finalization applies staged column changes. The controller does not show a dedicated REST cash journal in this branch. Exact approved accounting and rollback boundaries remain pending.
+
+<a id="upd-schedule"></a>
+### UPD_SCHEDULE — Change repayment schedule
+
+The configured loan lookup requires an open loan, disbursement status B/C, no tranche-level information and a loan type other than LZ. Three features: NEW_INFO=Y, CAN_UPD_SCHE=Y, KRD2204_1 conditional on no tranche information. No explicit maturity, rate, penalty or stop-update feature is supplied.
+
+The proposed principal/interest initialization is deliberately restricted to the regular MAIN/INT groups, even though CAN_UPD_SCHE is enabled. The proposed maturity is initialized from the existing loan. Schedule type, payment dates/day, principal/interest periods and grace fields follow the dynamic field register. DO_NEW stages schedule identifiers, payment day and dates, periods, grace periods and same-annuity flag from persisted proposed information. Ordinary-plan replacement follows the shared plan path above. A plan-end value is derived from the actual inserted rows, so the final plan end should be checked independently of unchanged contract maturity. There is no dedicated voucher mapping in the supplied configuration. Validate retained paid rows, plan totals, payment dates and period/grace consistency.
+
+<a id="change-end-date"></a>
+### CHANGE_END_DATE — Change contractual maturity
+
+The configured selection requires an open B/C contract without tranche information. Unlike UPD_SCHEDULE, its query does not explicitly exclude LZ. Three features: NEW_INFO=Y, CAN_UPD_END_DATE=Y and conditional KRD2204_1. CAN_UPD_SCHE is not configured; the regular principal/interest amount initialization applies. Proposed begin date and term initialize the maturity calculation; direct field editing remains controlled by metadata. DO_NEW stages the new maturity for the loan, facility and plan records. Ordinary-plan replacement separately stages the maximum generated plan date for the plan record; confirm the resulting relationship between contractual maturity and plan maturity. The existing-maturity generation condition also requires testing for already-matured loans. No independent cash movement or extension approval is established by this code.
+
+<a id="rest"></a>
+### REST — Restructuring
+
+The configured lookup targets open B/C loans without tranche information. The ten features are LOAN_INFO, NEW_INFO, KRD2204_1 (conditional), KRD2204_2, CAN_UPD_SCHE, CAN_UPD_INT, CAN_UPD_PEN, CAN_UPD_END_DATE, CAN_UPD_STOP_INT and CAN_UPD_STOP_PEN. All except KRD2204_1 are literal Y. This permits broader proposed settings than the other two configured operations, subject to the field-level evaluator and operation visibility.
+
+SET_MULTI_ITEM initializes current and proposed information, uses the broader principal/interest groups described above, and also initializes the transaction amount from the shared TOTAL loan amount. That header amount is not necessarily identical to the plan-enabled amounts. The ordinary-plan generation branch uses the proposed parameters and does not start by copying the current plan in the initial copy block; the effect on prior paid/history rows must be explicitly tested. DO_NEW stages schedule and maturity changes, interest/penalty ratio, grace-calculation and floating-rate flags; it snapshots and replaces floating-rate intervals from nondeleted NEW_INFO rows in SS_KRD2204_5_LOG. The all-interest-stop feature takes precedence over the penalty-only ELSEIF branch, snapshots and replaces document stop intervals from nondeleted NEW_INFO rows in SS_KRD2204_6_LOG. Ordinary-plan snapshot/replacement and shared metadata finalization follow. No dedicated new-contract, refinancing or principal-transfer logic is established by this controller branch. The generic REST_LOAN account-creation configuration is a different operation identifier; do not assume that it is invoked merely because REST is selected. The source establishes parameter/plan mutation, not the entire restructuring accounting process.
+
+<a id="prolongation"></a>
+### PROLONGATION — Partial controller profile
+
+A15 contains the operation label but no feature JSON, document lookup or voucher query. SET_MULTI_ITEM includes PROLONGATION in the group that initializes header amount using GET_LOAN_AMOUNT TOTAL (A02 2572–2579). No separate maturity-update feature is supplied and it is absent from the explicit ordinary-plan generation operation list. No dedicated application branch establishes a maturity extension. Do not equate this row with CHANGE_END_DATE. Actual upstream usage and active status remain unverified.
+
+<a id="capitalization"></a>
+### CAPITALIZATION — Partial controller profile
+
+A15 contains a named operation row with no feature JSON, document lookup or voucher query. A02 includes a conditional proposed-information calculation that adds interest to principal and sets proposed interest to zero (2468–2474). That code is nested inside NEW_INFO, which the supplied row does not enable. The separate TOTAL amount initialization includes CAPITALIZATION. The source does not establish that this proposed calculation is reachable in the checked configuration, nor that it posts a principal/interest transfer. No explicit capitalization plan-generation or application branch was identified. Confirm intended caller and current configuration before documenting executable steps.
+
+<a id="rest-with-frozen"></a>
+### REST_WITH_FROZEN — Configuration-only profile
+
+A15 supplies the label without features, operation-specific document lookup or voucher query. No dedicated controller branch was identified in the current A02. It is not among the explicitly recognized tranche-enabled operations. A24 contains frozen-interest/frozen-penalty account types, but that does not establish use of these accounts by REST_WITH_FROZEN. No manual guide, accounting effect or new-plan behavior is verified. An upstream restructuring implementation or current operation-list configuration is needed to establish its actual status.
+
+### Proposed-information lifecycle
+
+```mermaid
+flowchart TD
+  A["Configured schedule / maturity / restructuring operation"] --> B["Select eligible loan"]
+  B --> C["Initialize proposed information"]
+  C --> D["Feature-gated field changes"]
+  D --> E["Applicable recreate-schedule event"]
+  E --> F["Temporary plan generation"]
+  F --> G["Collection preview"]
+  G --> H["Persist header and proposed details"]
+  H --> I["Validate and apply operation"]
+  I --> J["Feature-gated column and interval changes"]
+  J --> K["Snapshot and replace ordinary plan"]
+  K --> L["Finalize metadata and history"]
+```
+
+This describes the three configured ordinary-plan profiles, with each step subject to its feature and caller conditions. It is not a successful runtime trace. PROLONGATION, CAPITALIZATION and REST_WITH_FROZEN remain partial/configuration-only. The next group is interest and penalty operations.

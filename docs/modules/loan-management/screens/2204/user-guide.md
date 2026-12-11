@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -56,8 +56,12 @@ The supplied selected-operation screenshot shows TRANCHE with document selection
 
 ## Repayment and closure — source-derived guide outline
 
-PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. Actual operation visibility is role/application/product-dependent and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).
+PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. Actual operation visibility depends on the configured application/operation list and applicable context and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).
 
 ## Limit operations — source-derived guide outline
 
 For a supported and authorized INCREASE_LIMIT or DECREASE_LIMIT operation, the configured document selection targets an open loan with an active limit account. Review the requested amount and account information; the limit change is distinct from a loan repayment. Actual operation visibility, valid amount constraints, booking outcome and approval steps remain subject to verified deployment behavior. CLOSE_LIMIT has no verified manual workflow in the supplied sources. See [limit management](business-workflows.md#stage-33-limit-management).
+
+## Schedule and restructuring — source-derived guide outline
+
+For a configured and authorized UPD_SCHEDULE, CHANGE_END_DATE or REST operation, select an eligible loan without tranche information. Review proposed schedule parameters; only fields enabled by the operation's features and field conditions can be expected to participate. Use the applicable recreate-schedule action and review the resulting preview before any authorized submission. UPD_SCHEDULE concerns schedule parameters; CHANGE_END_DATE concerns maturity; REST exposes broader proposed loan parameters. A preview is not a posted or approved restructuring. PROLONGATION, CAPITALIZATION and REST_WITH_FROZEN have no verified manual workflow in the current configuration. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring).

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.3 (limit management; configuration clarifications).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -95,7 +95,7 @@ These are test design, not production defects. Exact configuration and authorize
 |---|---|
 | Query-backed operation without supplied voucher templates | A26 confirms no template; verify actual upstream accounting path and generic preparation behavior |
 | Voucher group not represented by supplied account extract | A26 confirms both absent locally; verify unmatched voucher references are not emitted in local execution |
-| Operation list by role/application/product | Verify actual LOV result and authorization separately |
+| Operation list by role/application/product | Verify deployed APP_TRN_LIST result and authorization separately (A27 supplies function) |
 | Ordinary repayment | Reconcile grouped amounts, funding, loan credit and conditional limit restoration |
 | WOFF repayment | Reconcile three template roles, normal counterpart resolution, reserve mapping and FX |
 | LP repayment | Verify ordinary vs NPL routes, payment-account currency and amounts |
@@ -118,3 +118,20 @@ No runtime or accounting tests were performed. The public repository contains on
 | CLOSE_LIMIT | Confirm intended upstream caller and execution path before claiming support |
 
 A26 closes the two targeted absence checks; it does not establish the actual accounting outcome or eliminate the need for runtime testing.
+
+## Stage 3.4 — Schedule and restructuring QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Operation list | Compare configured valid application rows with actual LOV output; verify role/transaction authorization independently |
+| Missing or multiple proposed detail rows | Check exact-row requirement in DO_NEW and error propagation |
+| Schedule-only change | Regular principal/interest amount selection; retain eligible paid/history rows; schedule and grace consistency |
+| Maturity change | Term-derived date, direct edit conditions, actual contract/facility/plan dates and maximum generated plan date |
+| Existing maturity before logical date | Verify generation gate and avoid replacing a plan with unintended empty rows |
+| Restructuring amounts | Reconcile broader plan-enabled balances against total header amount and actual accounting |
+| Proposed floating/stop rows | Verify NEW_INFO selection, date intervals, all-interest vs penalty-only precedence and snapshots |
+| APEX vs non-APEX caller | Verify source of proposed parameters and temporary/persisted plan effects |
+| Partial/configuration-only operations | Confirm availability and actual caller; do not infer financial effects from label or dormant branches |
+| Plan application and reversal | Reconcile snapshot, replacement, history, metadata and rollback/recovery using authorized fixtures |
+
+These are static test targets; no Oracle/APEX runtime or ledger tests have been run.
