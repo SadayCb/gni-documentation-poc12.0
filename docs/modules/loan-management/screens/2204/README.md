@@ -21,7 +21,7 @@ Select an operation to open its documentation.
 | [CLOSE_LIMIT](operations/close-limit.md) | Limit closure — configuration-only (not listed for manual selection) |
 | [CREATE_ACCOUNT](operations/create-account.md) | Loan account creation — external entry unverified (not listed for manual selection) |
 | [DECREASE_LIMIT](operations/decrease-limit.md) | Decrease recorded limit |
-| [DEL_FROM_NPL](operations/del-from-npl.md) | Closure-related external entry (not listed for manual selection) |
+| [DEL_FROM_NPL](operations/del-from-npl.md) | Off-balance-sheet debt removal — closure-related controller path; accounting and initiating workflow not established |
 | [DISBURSE_LOAN](operations/disburse-loan.md) | Initial disbursement — external entry unverified (not listed for manual selection) |
 | [INCREASE_LIMIT](operations/increase-limit.md) | Increase recorded limit |
 | [INT_REDEMP](operations/int-redemp.md) | Interest forgiveness — partial profile (disabled) |
