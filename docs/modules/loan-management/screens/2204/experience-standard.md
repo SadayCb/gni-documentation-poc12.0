@@ -9,7 +9,7 @@
 | Destination | Purpose | Pilot status |
 |---|---|---|
 | Overview | Task-oriented entry points | Implemented |
-| Operations | Business grouping and an overview plus topic pages per operation | Catalog complete; PAYMENT pilot only |
+| Operations | Business grouping and an overview plus topic pages per operation | Catalog complete; PAYMENT, TRANCHE, CLOSE, WOFF_PAYMENT and LP_PAYMENT migrated |
 | User guide | Shared UI and user workflow | Existing guide linked |
 | Architecture / accounting | Shared components, common logic, data and lifecycle | Existing references linked; decomposition pending |
 | Troubleshooting | Canonical error IDs and diagnostic scope | Existing catalog linked |
@@ -32,7 +32,7 @@ Use portable Markdown in the user-facing pilot so headings, lists and tables ren
 | Technical Reference: shared controller, collection and framework | Technical Implementation: specific call sites and flow |
 | Troubleshooting: common errors and diagnostic handling | Operation Errors: specific triggers |
 
-Keep execution status and migration notes in canonical review records, not user-facing overviews. Preserve material uncertainty about eligibility, authorization and financial effects. The 26 remaining operation-specific notes are retained in operations/operation-guidance.md until migrated.
+Keep execution status and migration notes in canonical review records, not user-facing overviews. Preserve material uncertainty about eligibility, authorization and financial effects. The 22 remaining operation-specific notes are retained in operations/operation-guidance.md until migrated.
 
 ## Single source of truth
 
@@ -42,7 +42,7 @@ During the pilot, the original operation profile and source registers remain aut
 
 1. Review the portal, all-operation catalog and PAYMENT layout.
 2. Obtain user feedback on navigation, density, topic labels and technical depth.
-3. Only after approval migrate the remaining 26 profiles and decompose large shared references.
+3. After the approved PAYMENT layout, migrate the other profiles in batches and decompose large shared references. Preserve each prior profile and verify catalog coverage.
 4. Reconcile all source facts, operation coverage, links, QA IDs and approval status; strict build and browser checks before handoff.
 
 The original static review branch and main branch remain unchanged. The new layout does not imply operational or accounting certification.

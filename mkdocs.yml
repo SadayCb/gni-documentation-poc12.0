@@ -21,6 +21,38 @@ nav:
                           - Payment Plan Effects: modules/loan-management/screens/2204/operations/payment/payment-plan.md
                           - Technical Implementation: modules/loan-management/screens/2204/operations/payment/technical.md
                           - Operation Errors: modules/loan-management/screens/2204/operations/payment/errors-qa.md
+                      - "TRANCHE — Loan or tranche disbursement":
+                          - Overview: modules/loan-management/screens/2204/operations/tranche/README.md
+                          - Business Logic: modules/loan-management/screens/2204/operations/tranche/business-logic.md
+                          - Operation Guide: modules/loan-management/screens/2204/operations/tranche/user-guide.md
+                          - Accounting Rules: modules/loan-management/screens/2204/operations/tranche/accounting.md
+                          - Payment Plan Effects: modules/loan-management/screens/2204/operations/tranche/payment-plan.md
+                          - Technical Implementation: modules/loan-management/screens/2204/operations/tranche/technical.md
+                          - Operation Errors: modules/loan-management/screens/2204/operations/tranche/errors-qa.md
+                      - "CLOSE — Loan closure":
+                          - Overview: modules/loan-management/screens/2204/operations/close/README.md
+                          - Business Logic: modules/loan-management/screens/2204/operations/close/business-logic.md
+                          - Operation Guide: modules/loan-management/screens/2204/operations/close/user-guide.md
+                          - Accounting Rules: modules/loan-management/screens/2204/operations/close/accounting.md
+                          - Payment Plan Effects: modules/loan-management/screens/2204/operations/close/payment-plan.md
+                          - Technical Implementation: modules/loan-management/screens/2204/operations/close/technical.md
+                          - Operation Errors: modules/loan-management/screens/2204/operations/close/errors-qa.md
+                      - "WOFF_PAYMENT — Written-off debt repayment":
+                          - Overview: modules/loan-management/screens/2204/operations/woff-payment/README.md
+                          - Business Logic: modules/loan-management/screens/2204/operations/woff-payment/business-logic.md
+                          - Operation Guide: modules/loan-management/screens/2204/operations/woff-payment/user-guide.md
+                          - Accounting Rules: modules/loan-management/screens/2204/operations/woff-payment/accounting.md
+                          - Payment Plan Effects: modules/loan-management/screens/2204/operations/woff-payment/payment-plan.md
+                          - Technical Implementation: modules/loan-management/screens/2204/operations/woff-payment/technical.md
+                          - Operation Errors: modules/loan-management/screens/2204/operations/woff-payment/errors-qa.md
+                      - "LP_PAYMENT — Legal-process debt repayment":
+                          - Overview: modules/loan-management/screens/2204/operations/lp-payment/README.md
+                          - Business Logic: modules/loan-management/screens/2204/operations/lp-payment/business-logic.md
+                          - Operation Guide: modules/loan-management/screens/2204/operations/lp-payment/user-guide.md
+                          - Accounting Rules: modules/loan-management/screens/2204/operations/lp-payment/accounting.md
+                          - Payment Plan Effects: modules/loan-management/screens/2204/operations/lp-payment/payment-plan.md
+                          - Technical Implementation: modules/loan-management/screens/2204/operations/lp-payment/technical.md
+                          - Operation Errors: modules/loan-management/screens/2204/operations/lp-payment/errors-qa.md
                   - User Guide: modules/loan-management/screens/2204/user-guide.md
                   - Architecture and Accounting: modules/loan-management/screens/2204/technical-reference.md
                   - Troubleshooting: modules/loan-management/screens/2204/error-handling.md

@@ -4,13 +4,12 @@
 
 Review the applicable operation below. Use the common guide for navigation and submission. Availability depends on configuration, eligibility and authorization; do not use an unestablished external path as a manual operation.
 
-[PAYMENT — Operation Guide](payment/user-guide.md)
+[PAYMENT](payment/user-guide.md) · [TRANCHE](tranche/user-guide.md) · [CLOSE](close/user-guide.md) · [WOFF_PAYMENT](woff-payment/user-guide.md) · [LP_PAYMENT](lp-payment/user-guide.md)
 
 ## Disbursement and account creation
 
 | Operation | Purpose | What to review / limitation |
 |---|---|---|
-| [TRANCHE](../business-workflows.md#tranche) | Disburse additional principal or create a tranche, as applicable. | Review eligible document, requested amount, applicable tranche/commission fields and plan/account preview. |
 | [DISBURSE_LOAN](../business-workflows.md#disburse-loan) | Initial disbursement; upstream entry unverified. | Do not use this as a manual action from the supplied list. |
 | [CREATE_ACCOUNT](../business-workflows.md#create-account) | Configured loan account creation; external entry unverified. | Confirm the approved upstream process. |
 
@@ -18,9 +17,6 @@ Review the applicable operation below. Use the common guide for navigation and s
 
 | Operation | Purpose | What to review / limitation |
 |---|---|---|
-| [WOFF_PAYMENT](../business-workflows.md#woff-payment) | Repay written-off debt. | Review written-off account balances, applicable allocation and accounting outcome. |
-| [LP_PAYMENT](../business-workflows.md#lp-payment) | Repay legal-process debt. | Review legal balance, funding account and amount; currency handling requires confirmation. |
-| [CLOSE](../business-workflows.md#close) | Settle and close eligible loan. | Review calculated settlement amount, balances, applicable commission and closure requirements. |
 | [AUTO_PAYMENT](../business-workflows.md#auto-payment) | Automated repayment orchestration. | Not a verified manual operation; confirm background service with the owner. |
 
 ## Limit management
