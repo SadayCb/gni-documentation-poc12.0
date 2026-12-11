@@ -1,6 +1,6 @@
 # CLOSE — Loan closure
 
-[← Operations](README.md) · [2204 — Loan Operations](../portal.md)
+[← Operations](README.md) · [2204 — Loan Operations](../README.md)
 
 ## Description
 
@@ -26,13 +26,11 @@ Select an open contract in the configured eligible disbursement states. The conf
 | Schedule update | Flag N; update type zero |
 | Ordinary plan feature | Not configured |
 | Tranche-enabled loan | Applicable shared allocation/payment branch |
-| Plan control / deletion control | N / Y in A15 |
+| Plan control / deletion control | N / Y in operation configuration |
 
 ### Expected effects
 
 Unlike ordinary repayment, CLOSE books before DO_NEW. The closure branch stages status D and closing date/time, requests account closure and invokes collateral processing. Remaining commission alignment is conditional. Closure of written-off loans must not be assumed from this profile.
-
-[Source profile](../business-workflows.md#close)
 
 ## Operation Fields and Process
 
@@ -52,7 +50,7 @@ Use the [2204 User Guide](../user-guide.md#initial-navigation) for common screen
 
 Review the calculated settlement and confirm applicable commission and collateral conditions. The ordinary schedule-update flag is reset and type is zero; do not use ordinary repayment schedule choices as closure instructions. For tranche-enabled loans review applicable tranche settlement detail. Confirm actual ledger, account and contract status after approved processing.
 
-Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are source-derived; actual role permissions and operation-specific screen behavior require confirmation.
+Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are subject to role permissions and actual screen configuration.
 
 ## Payment Plan
 
@@ -68,7 +66,7 @@ The applicable shared allocation/payment path handles tranche-enabled closure. T
 
 The closure branch can snapshot and align remaining commission schedule information. A negative remaining commission triggers an error; a nonnegative amount is passed to the shared alignment routine. Plan-control flag N is distinct from the actual requirement to reconcile settlement.
 
-See [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-changes) for common calculation and persistence.
+See [Payment Plan Architecture](../technical-reference.md#payment-plan) for common calculation and persistence.
 
 ## Accounting
 
@@ -89,18 +87,19 @@ The query groups nondeleted account balances rather than requested repayment amo
 
 No dedicated NPL closure groups appear in this extract. Reconcile actual account rows and group coverage, especially for any proposed written-off closure. Booking precedes DO_NEW in the local closure path; this is not evidence of successful posting.
 
-See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-voucher-architecture) for shared preparation/posting and conversion mechanisms.
+See [Accounting Architecture](../technical-reference.md#accounting) for shared preparation/posting and conversion mechanisms.
 
 ## Dependencies
 
-### Operation-specific call sites
+### Controller procedures
 
-| Source | Responsibility |
+Package: `GAIA.KRD2204_0_API`
+
+| Procedure | Purpose |
 |---|---|
-| A02 1338–1425 | Closure books before DO_NEW; history follows application passes |
-| A02 1040–1067 | Account closure and conditional commission alignment/error |
-| A02 1141–1195 | Applicable tranche PAYMENT branch |
-| A02 1246–1263 | Erasure: applicable tranche deletion, account reopening, collateral helper and shared reversal |
+| `JUSTDOIT` | Books before applying closure, then records history. |
+| `DO_NEW` | Closes accounts and applies applicable commission alignment and tranche settlement. |
+| `DO_ERASE` | Requests applicable tranche deletion, account reopening and reversal. |
 
 | Shared method | Role |
 |---|---|
@@ -109,29 +108,23 @@ See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-
 | [DO_TRANCHE_OPERATION](../../../loan-tranche-api/api-reference.md#do-tranche-operation) | Applicable tranche settlement |
 | [CREATE_LOAN_HISTORY](../../../loan-api/api-reference.md#create-loan-history) | Operation history |
 
-Actual collateral release/reversal is CLOSE-specific in the local helper. Broker dispatch, guarantee implementation and ledger recovery remain external evidence gaps. See [shared reversal](../technical-reference.md#stage-53-reversal-and-transaction-recovery).
+Actual collateral release/reversal is CLOSE-specific in the local helper. The surrounding approval workflow and ledger recovery depend on the transaction framework. See [shared reversal](../technical-reference.md#reversal).
 
-[Dynamic fields](../technical-reference.md#stage-2-dynamic-field-configuration) · [Transaction lifecycle](../technical-reference.md#stage-45-transaction-lifecycle) · [Shared integration](../technical-reference.md#stage-46-shared-api-integration)
+[Dynamic fields](../technical-reference.md#field-configuration) · [Transaction lifecycle](../technical-reference.md#transaction-lifecycle) · [Shared integration](../technical-reference.md#shared-services)
 
 ## Error Handling
 
 ### Relevant error paths
 
-| Reference | Condition |
+| Condition | What to review |
 |---|---|
-| E10 | Negative remaining commission during closure |
-| E12 | Collateral helper failure |
-| E03 | Loan eligibility lookup returns no result |
-| E37 | Journal-erasure failure during authorized recovery |
+| Negative remaining commission during closure | Remaining commission amounts and schedule. |
+| Collateral helper failure | Guarantee and collateral processing outcome. |
+| Loan eligibility lookup returns no result | Loan status, eligibility and applicable account data. |
+| Journal-erasure failure during authorized recovery | Applicable inputs and authorized support diagnostics. |
 
-Refer to [2204 Troubleshooting](../error-handling.md#stage-54-error-handling-catalog) for exact source conditions and shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
+Refer to [2204 Troubleshooting](../error-handling.md) for shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
 
-[QA reference](../qa-matrix.md)
 
----
-
-## Source References
-
-Source: A15 612–659; A02 1040–1067, 1141–1195, 1246–1263, 1338–1425; A23/A28; [source profile](../business-workflows.md#close) · [source register](../README.md#evidence-register). Actual availability, approval and posting depend on the authorized configuration and workflow.
 
 [← Operations](README.md)

@@ -1,6 +1,6 @@
 # TRANCHE — Loan or tranche disbursement
 
-[← Operations](README.md) · [2204 — Loan Operations](../portal.md)
+[← Operations](README.md) · [2204 — Loan Operations](../README.md)
 
 ## Description
 
@@ -28,13 +28,11 @@ Select an open contract satisfying configured loan status, disbursement status a
 | Commission | Range-based interest commission may be calculated; commission schedule is conditional |
 | Ordinary loan | KRD2204_1 plan feature applies for loans without tranche information |
 | Tranche-enabled loan | TRANCHE feature enables the separate creation path |
-| Plan control / deletion control | Y / Y in A15; neither flag grants authorization |
+| Plan control / deletion control | Y / Y in operation configuration; neither flag grants authorization |
 
 ### Expected effects
 
 Disbursement status B, accumulated facility tranche principal and commission metadata, and applicable ordinary plan or tranche creation. Positive commission on initial disbursement with HAS_COM_SCHEDULE=Y can generate a commission plan. Actual balances and accounting require reconciliation.
-
-[Source profile](../business-workflows.md#tranche)
 
 ## Operation Fields and Process
 
@@ -54,7 +52,7 @@ Use the [2204 User Guide](../user-guide.md#initial-navigation) for common screen
 
 Review account details and the ordinary plan when enabled. For tranche-enabled loans review tranche-specific values instead. Do not interpret the zero allocation-helper input as zero principal. Check the resulting principal, applicable commission and plan against the approved disbursement terms.
 
-Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are source-derived; actual role permissions and operation-specific screen behavior require confirmation.
+Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are subject to role permissions and actual screen configuration.
 
 ## Payment Plan
 
@@ -72,7 +70,7 @@ The ordinary feature is not active under this configuration. The controller dele
 
 Initial disbursement with positive commission and HAS_COM_SCHEDULE=Y can snapshot and insert commission schedule rows using facility dates and day-count type.
 
-See [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-changes) for common calculation and persistence.
+See [Payment Plan Architecture](../technical-reference.md#payment-plan) for common calculation and persistence.
 
 ## Accounting
 
@@ -96,19 +94,20 @@ The query projects the header amount in loan currency and local currency using t
 
 Exact debit/credit accounts, conditions, nominal/local amounts and generated entries depend on the authorized configuration. The four templates do not establish four posted entries.
 
-See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-voucher-architecture) for shared preparation/posting and conversion mechanisms.
+See [Accounting Architecture](../technical-reference.md#accounting) for shared preparation/posting and conversion mechanisms.
 
 ## Dependencies
 
-### Operation-specific call sites
+### Controller procedures
 
-| Source | Responsibility |
+Package: `GAIA.KRD2204_0_API`
+
+| Procedure | Purpose |
 |---|---|
-| A02 642–726 | VALIDATE_ROW: eligibility, portfolio and positive amount |
-| A02 2350–2361, 2572–2592, 2775–2815 | Form defaults, account selection, commission and amount handling |
-| A02 1459–2274 | Ordinary plan preparation; maturity-dependent paths |
-| A02 925–965 | Applicable ordinary plan application |
-| A02 967–1022 | Conditional commission schedule, metadata staging and tranche creation |
+| `VALIDATE_ROW` | Checks loan eligibility, portfolio context and positive disbursement amount. |
+| `SET_MULTI_ITEM` | Initializes amount and account fields and handles commission calculation. |
+| `UPDATE_PAYMENT_PLAN` | Prepares ordinary plan according to existing maturity. |
+| `DO_NEW` | Applies ordinary plan, conditional commission schedule, tranche creation and contract metadata. |
 
 The ordinary plan replacement occurs before the TRANCHE branch; commission schedule creation precedes CREATE_TRANCHE within that branch. Account creation/finalization and conditional booking follow shared controller mechanisms.
 
@@ -119,29 +118,23 @@ The ordinary plan replacement occurs before the TRANCHE branch; commission sched
 | [CREATE_TRANCHE](../../../loan-tranche-api/api-reference.md#create-tranche) | Separate tranche creation |
 | [FINALIZE_ADDTIONAL_PROCESS](../../../loan-api/api-reference.md#finalize-addtional-process) | Apply staged metadata |
 
-Shared service implementations are inherited references; dispatch and actual financial effects are not verified.
+Shared services perform the applicable downstream processing. Actual approval and financial results must be confirmed.
 
-[Dynamic fields](../technical-reference.md#stage-2-dynamic-field-configuration) · [Transaction lifecycle](../technical-reference.md#stage-45-transaction-lifecycle) · [Shared integration](../technical-reference.md#stage-46-shared-api-integration)
+[Dynamic fields](../technical-reference.md#field-configuration) · [Transaction lifecycle](../technical-reference.md#transaction-lifecycle) · [Shared integration](../technical-reference.md#shared-services)
 
 ## Error Handling
 
 ### Relevant error paths
 
-| Reference | Condition |
+| Condition | What to review |
 |---|---|
-| E06 | Nonpositive disbursement amount |
-| E22 | Payment account and loan currency mismatch |
-| E25 | Ordinary allocation helper failure (where applicable) |
-| E21 | Ordinary plan processing failure (where applicable) |
+| Nonpositive disbursement amount | Approved positive principal amount. |
+| Payment account and loan currency mismatch | Funding-account and loan currencies. |
+| Ordinary allocation helper failure (where applicable) | Applicable inputs and authorized support diagnostics. |
+| Ordinary plan processing failure (where applicable) | Applicable inputs and authorized support diagnostics. |
 
-Refer to [2204 Troubleshooting](../error-handling.md#stage-54-error-handling-catalog) for exact source conditions and shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
+Refer to [2204 Troubleshooting](../error-handling.md) for shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
 
-[QA reference](../qa-matrix.md)
 
----
-
-## Source References
-
-Source: A15 553–604; A02 642–726, 925–1022, 1459–2274, 2350–2361, 2572–2592, 2775–2815; A14/A23/A28; [source profile](../business-workflows.md#tranche) · [source register](../README.md#evidence-register). Actual availability, approval and posting depend on the authorized configuration and workflow.
 
 [← Operations](README.md)

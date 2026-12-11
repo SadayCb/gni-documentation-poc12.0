@@ -1,6 +1,6 @@
 # WOFF_PAYMENT — Written-off debt repayment
 
-[← Operations](README.md) · [2204 — Loan Operations](../portal.md)
+[← Operations](README.md) · [2204 — Loan Operations](../README.md)
 
 ## Description
 
@@ -26,13 +26,11 @@ Configured lookup targets open written-off contracts in eligible disbursement st
 | Allocation | Account detail, payment and counter features; standard/manual allocation subject to conditions |
 | Ordinary plan | Conditional on no tranche information |
 | Tranche selector | Conditional; KRD2204_7 is not explicitly enabled even though controller can rebuild tranche details |
-| Plan control / deletion control | Y / Y in A15 |
+| Plan control / deletion control | Y / Y in operation configuration |
 
 ### Expected effects
 
-Repayment of written-off debt through applicable account/counter/reserve and funding movements. The operation does not itself establish a return to normal loan status. See [UN_WOFF](../business-workflows.md#un-woff) for restoration.
-
-[Source profile](../business-workflows.md#woff-payment)
+Repayment of written-off debt through applicable account/counter/reserve and funding movements. The operation does not itself establish a return to normal loan status. See [UN_WOFF](un-woff.md) for restoration.
 
 ## Operation Fields and Process
 
@@ -50,7 +48,7 @@ Use the [2204 User Guide](../user-guide.md#initial-navigation) for common screen
 
 Review the staged allocation and, where enabled, ordinary plan or tranche information. Reconcile payment, reserve and counter-account effects with accounting; do not expect the operation to restore the loan to normal status.
 
-Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are source-derived; actual role permissions and operation-specific screen behavior require confirmation.
+Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are subject to role permissions and actual screen configuration.
 
 ## Payment Plan
 
@@ -64,7 +62,7 @@ Applicable tranche allocation and PAYMENT application routes are separate. The c
 
 Plan control Y applies in the applicable APEX/SS route; it does not establish a successful control result.
 
-See [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-changes) for common calculation and persistence.
+See [Payment Plan Architecture](../technical-reference.md#payment-plan) for common calculation and persistence.
 
 ## Accounting
 
@@ -87,43 +85,38 @@ The query groups positive payable nondeleted detail amounts, derives local amoun
 
 Principal-like and interest/penalty-like groups use different configured reserve mappings. The reserve side uses local-currency inputs. Sequence orders templates within each returned group; no global ordering is established. Account resolution, local amounts and actual ledger effects require reconciliation.
 
-See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-voucher-architecture) for shared preparation/posting and conversion mechanisms.
+See [Accounting Architecture](../technical-reference.md#accounting) for shared preparation/posting and conversion mechanisms.
 
 ## Dependencies
 
-### Operation-specific integration
+### Controller procedures
 
-| Source | Responsibility |
+Package: `GAIA.KRD2204_0_API`
+
+| Procedure | Purpose |
 |---|---|
-| A15 182–284 | Written-off selection, features and voucher query |
-| A02 2731–2923 | Applicable ordinary/tranche allocation and staged detail |
-| A02 1459–2274 | Ordinary repayment plan path where enabled |
-| A02 925–965, 1141–1195 | Applicable persisted ordinary plan or tranche PAYMENT application |
-| A23 | Thirteen groups with three sequenced roles each |
+| `VALIDATE_ROW` | Checks applicable loan eligibility and portfolio context. |
+| `SET_MULTI_ITEM` | Prepares ordinary or tranche allocation. |
+| `UPDATE_PAYMENT_PLAN` | Prepares applicable ordinary repayment plan. |
+| `DO_NEW` | Applies ordinary plan or delegates tranche repayment. |
 
-The shared ordinary allocation and [tranche operation](../../../loan-tranche-api/api-reference.md#do-tranche-operation) services are used as applicable. See [ordinary allocation](../../../loan-api/api-reference.md#generate-allocated-payment-list). No operation-specific status restoration is established. The PAYMENT/LP_PAYMENT update-type validation in A02 691–694 does not explicitly name WOFF_PAYMENT; do not assume identical validation coverage.
+The shared ordinary allocation and [tranche operation](../../../loan-tranche-api/api-reference.md#do-tranche-operation) services are used as applicable. See [ordinary allocation](../../../loan-api/api-reference.md#generate-allocated-payment-list). No operation-specific status restoration is established. The PAYMENT/LP_PAYMENT update-type validation in VALIDATE_ROW does not explicitly name WOFF_PAYMENT; do not assume identical validation coverage.
 
-[Dynamic fields](../technical-reference.md#stage-2-dynamic-field-configuration) · [Transaction lifecycle](../technical-reference.md#stage-45-transaction-lifecycle) · [Shared integration](../technical-reference.md#stage-46-shared-api-integration)
+[Dynamic fields](../technical-reference.md#field-configuration) · [Transaction lifecycle](../technical-reference.md#transaction-lifecycle) · [Shared integration](../technical-reference.md#shared-services)
 
 ## Error Handling
 
 ### Relevant error paths
 
-| Reference | Condition |
+| Condition | What to review |
 |---|---|
-| E08 | Operation incompatible with written-off status |
-| E22 | Payment account currency mismatch |
-| E25 | Ordinary allocation failure where applicable |
-| E21 | Ordinary plan-processing failure where applicable |
+| Operation incompatible with written-off status | Loan status, eligibility and applicable account data. |
+| Payment account currency mismatch | Funding-account and loan currencies. |
+| Ordinary allocation failure where applicable | Applicable inputs and authorized support diagnostics. |
+| Ordinary plan-processing failure where applicable | Applicable inputs and authorized support diagnostics. |
 
-Refer to [2204 Troubleshooting](../error-handling.md#stage-54-error-handling-catalog) for exact source conditions and shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
+Refer to [2204 Troubleshooting](../error-handling.md) for shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
 
-[QA reference](../qa-matrix.md)
 
----
-
-## Source References
-
-Source: A15 182–284; A02 ordinary/tranche allocation and application paths; A23/A28; Stage 5.2 matrix; [source profile](../business-workflows.md#woff-payment) · [source register](../README.md#evidence-register). Actual availability, approval and posting depend on the authorized configuration and workflow.
 
 [← Operations](README.md)

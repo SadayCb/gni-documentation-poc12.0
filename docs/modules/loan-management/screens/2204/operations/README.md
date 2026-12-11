@@ -1,66 +1,66 @@
-# Operation catalog
+# Operations
 
-[← 2204 overview](../portal.md)
+[← 2204](../README.md)
 
 Find an operation by its code or business purpose. Availability depends on application configuration, loan eligibility and user authorization.
 
-[Common User Guide](../user-guide.md) · [Operation-specific guidance](operation-guidance.md)
+[User Guide](../user-guide.md)
 
 ## Disbursement & accounts
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
 | [TRANCHE](tranche.md) | Loan or tranche disbursement | Configured |
-| [DISBURSE_LOAN](../business-workflows.md#disburse-loan) | Initial disbursement — external entry unverified | Not listed |
-| [CREATE_ACCOUNT](../business-workflows.md#create-account) | Loan account creation — external entry unverified | Not listed |
+| [DISBURSE_LOAN](disburse-loan.md) | Initial disbursement — external entry unverified | Not listed |
+| [CREATE_ACCOUNT](create-account.md) | Loan account creation — external entry unverified | Not listed |
 
 ## Payment & closure
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
 | [PAYMENT](payment.md) | Ordinary loan repayment | Configured |
 | [WOFF_PAYMENT](woff-payment.md) | Written-off debt repayment | Configured |
 | [LP_PAYMENT](lp-payment.md) | Legal-process debt repayment | Configured |
 | [CLOSE](close.md) | Loan closure | Configured |
-| [AUTO_PAYMENT](../business-workflows.md#auto-payment) | Automatic repayment — external entry | Not listed |
+| [AUTO_PAYMENT](auto-payment.md) | Automatic repayment — external entry | Not listed |
 
 ## Limit management
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
-| [INCREASE_LIMIT](../business-workflows.md#increase-limit) | Increase recorded limit | Configured |
-| [DECREASE_LIMIT](../business-workflows.md#decrease-limit) | Decrease recorded limit | Configured |
-| [CLOSE_LIMIT](../business-workflows.md#close-limit) | Limit closure — configuration-only | Not listed |
+| [INCREASE_LIMIT](increase-limit.md) | Increase recorded limit | Configured |
+| [DECREASE_LIMIT](decrease-limit.md) | Decrease recorded limit | Configured |
+| [CLOSE_LIMIT](close-limit.md) | Limit closure — configuration-only | Not listed |
 
 ## Schedule & restructuring
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
-| [UPD_SCHEDULE](../business-workflows.md#upd-schedule) | Change repayment schedule | Configured |
-| [CHANGE_END_DATE](../business-workflows.md#change-end-date) | Change maturity | Configured |
-| [REST](../business-workflows.md#rest) | Restructure loan terms | Configured |
-| [PROLONGATION](../business-workflows.md#prolongation) | Partial profile | Configured |
-| [CAPITALIZATION](../business-workflows.md#capitalization) | Partial profile | Configured |
-| [REST_WITH_FROZEN](../business-workflows.md#rest-with-frozen) | Configuration-only profile | Not listed |
+| [UPD_SCHEDULE](upd-schedule.md) | Change repayment schedule | Configured |
+| [CHANGE_END_DATE](change-end-date.md) | Change maturity | Configured |
+| [REST](rest.md) | Restructure loan terms | Configured |
+| [PROLONGATION](prolongation.md) | Workflow not established | Configured |
+| [CAPITALIZATION](capitalization.md) | Workflow not established | Configured |
+| [REST_WITH_FROZEN](rest-with-frozen.md) | Workflow not established | Not listed |
 
 ## Interest & penalty
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
-| [STOP_INT](../business-workflows.md#stop-int) | Interest stop | Configured |
-| [STOP_PEN_INT](../business-workflows.md#stop-pen-int) | Penalty stop | Configured |
-| [CHANGE_INT](../business-workflows.md#change-int) | Interest rate change | Configured |
-| [CHANGE_PEN_INT](../business-workflows.md#change-pen-int) | Penalty rate change | Configured |
-| [INT_REDEMP](../business-workflows.md#int-redemp) | Interest forgiveness — partial profile | Disabled |
-| [PEN_REDEMP](../business-workflows.md#pen-redemp) | Penalty forgiveness — partial profile | Disabled |
+| [STOP_INT](stop-int.md) | Interest stop | Configured |
+| [STOP_PEN_INT](stop-pen-int.md) | Penalty stop | Configured |
+| [CHANGE_INT](change-int.md) | Interest rate change | Configured |
+| [CHANGE_PEN_INT](change-pen-int.md) | Penalty rate change | Configured |
+| [INT_REDEMP](int-redemp.md) | Interest forgiveness — partial profile | Disabled |
+| [PEN_REDEMP](pen-redemp.md) | Penalty forgiveness — partial profile | Disabled |
 
 ## Write-off & legal
 
-| Operation | Description | Availability in supplied configuration |
+| Operation | Description | Availability |
 |---|---|---|
-| [WOFF](../business-workflows.md#woff) | Write-off | Configured |
-| [UN_WOFF](../business-workflows.md#un-woff) | Restore normal status | Configured |
-| [LEGAL_PROC](../business-workflows.md#legal-proc) | Recognize legal debt | Configured |
-| [DEL_FROM_NPL](../business-workflows.md#del-from-npl) | Closure-related external entry | Not listed |
+| [WOFF](woff.md) | Write-off | Configured |
+| [UN_WOFF](un-woff.md) | Restore normal status | Configured |
+| [LEGAL_PROC](legal-proc.md) | Recognize legal debt | Configured |
+| [DEL_FROM_NPL](del-from-npl.md) | Closure-related external entry | Not listed |
 
-Configured means the operation is a candidate in the supplied application list, not confirmation of authorization. Disabled and not-listed operations are retained for reference; do not assume a manual execution path.
+Configured operations are candidates in the operation list, subject to product rules and authorization. Disabled and not-listed codes are documented for reference only; their manual execution is not established.

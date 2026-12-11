@@ -8,7 +8,7 @@ Documentation for loan origination, disbursement, repayment, restructuring and l
 
 | Screen | Description |
 |---|---|
-| [2204](screens/2204/portal.md) | Loan Operations |
+| [2204](screens/2204/README.md) | Loan Operations |
 
 ## Packages
 

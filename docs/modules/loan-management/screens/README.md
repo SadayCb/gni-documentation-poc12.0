@@ -4,4 +4,4 @@
 
 | Screen | Description |
 |---|---|
-| [2204](2204/portal.md) | Loan Operations |
+| [2204](2204/README.md) | Loan Operations |

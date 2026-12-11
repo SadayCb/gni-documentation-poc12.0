@@ -1,6 +1,6 @@
 # LP_PAYMENT — Legal-process debt repayment
 
-[← Operations](README.md) · [2204 — Loan Operations](../portal.md)
+[← Operations](README.md) · [2204 — Loan Operations](../README.md)
 
 ## Description
 
@@ -26,13 +26,11 @@ Select an eligible open loan with nonzero outstanding legal-process account bala
 | Account details | Account, payment and counter features enabled |
 | Manual allocation / ordinary plan | OPEN_ALLOCATE and KRD2204_1 not explicitly enabled |
 | Tranche selector | Not explicitly enabled; applicable shared application path exists |
-| Plan control / deletion control | N / N in A15 |
+| Plan control / deletion control | N / N in operation configuration |
 
 ### Expected effects
 
 Settlement of eligible legal debt through ordinary or NPL legal voucher groups. The NPL route has separate reserve and counter-account effects. Deletion-control N is not proof of permission or prohibition; the shared history-sequence check is distinct from authorization.
-
-[Source profile](../business-workflows.md#lp-payment)
 
 ## Operation Fields and Process
 
@@ -49,7 +47,7 @@ Use the [2204 User Guide](../user-guide.md#initial-navigation) for common screen
 
 Review the applicable legal-account amounts and funding account. Do not assume ordinary manual-allocation or plan-preview controls are available: the corresponding features are absent in the supplied row. Confirm actual currency treatment and settlement with the accounting owner.
 
-Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are source-derived; actual role permissions and operation-specific screen behavior require confirmation.
+Use the common [save and approval process](../user-guide.md#save-and-approval). The instructions are subject to role permissions and actual screen configuration.
 
 ## Payment Plan
 
@@ -61,9 +59,9 @@ The ordinary plan feature is absent in the supplied LP_PAYMENT row. Although rep
 
 Applicable tranche PAYMENT service calls exist in the controller; the configuration does not explicitly enable a tranche selector. Verify the actual shared-service path before claiming tranche plan effects.
 
-PLAN_CONTROL=N in A15. The absence of this control flag is not evidence that legal balance reconciliation is unnecessary.
+PLAN_CONTROL=N in operation configuration. The absence of this control flag is not evidence that legal balance reconciliation is unnecessary.
 
-See [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-changes) for common calculation and persistence.
+See [Payment Plan Architecture](../technical-reference.md#payment-plan) for common calculation and persistence.
 
 ## Accounting
 
@@ -82,43 +80,37 @@ See [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-
 
 The query derives a currency-adjusted payment-side value. P_PYMT_AMOUNT_LC is context-dependent and cannot be assumed to be a uniformly local amount in every currency combination. Reconcile the nominal and local amounts, matrix/account roles and actual currency treatment before approving posting.
 
-See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-voucher-architecture) for shared preparation/posting and conversion mechanisms.
+See [Accounting Architecture](../technical-reference.md#accounting) for shared preparation/posting and conversion mechanisms.
 
 ## Dependencies
 
-### Operation-specific integration
+### Controller procedures
 
-| Source | Responsibility |
+Package: `GAIA.KRD2204_0_API`
+
+| Procedure | Purpose |
 |---|---|
-| A15 703–832 | Legal-balance lookup, five features and two voucher routes |
-| A02 642–726 | Eligibility/portfolio checks and PAYMENT/LP_PAYMENT update-type validation |
-| A02 2731–2923 | Applicable allocation path |
-| A02 1141–1195 | Applicable tranche PAYMENT service |
-| A23/A24 | Four voucher templates, legal account types and amount interpretation |
+| `VALIDATE_ROW` | Checks eligibility, portfolio and update-type range. |
+| `SET_MULTI_ITEM` | Prepares applicable repayment allocation. |
+| `DO_NEW` | Delegates applicable tranche PAYMENT route. |
 
 The ordinary plan code has latent LP_PAYMENT branches, but the supplied row lacks KRD2204_1. See [ordinary allocation](../../../loan-api/api-reference.md#generate-allocated-payment-list) and [tranche operation](../../../loan-tranche-api/api-reference.md#do-tranche-operation). Actual eligibility, account visibility and currency handling require approved fixtures.
 
-[Dynamic fields](../technical-reference.md#stage-2-dynamic-field-configuration) · [Transaction lifecycle](../technical-reference.md#stage-45-transaction-lifecycle) · [Shared integration](../technical-reference.md#stage-46-shared-api-integration)
+[Dynamic fields](../technical-reference.md#field-configuration) · [Transaction lifecycle](../technical-reference.md#transaction-lifecycle) · [Shared integration](../technical-reference.md#shared-services)
 
 ## Error Handling
 
 ### Relevant error paths
 
-| Reference | Condition |
+| Condition | What to review |
 |---|---|
-| E03 | Legal-loan eligibility lookup returns no result |
-| E07 | Invalid or null PAYMENT/LP_PAYMENT update type |
-| E22 | Payment account currency mismatch (where check applies) |
-| E25 | Applicable ordinary allocation helper failure |
+| Legal-loan eligibility lookup returns no result | Loan status, eligibility and applicable account data. |
+| Invalid or null PAYMENT/LP_PAYMENT update type | Approved schedule update option. |
+| Payment account currency mismatch (where check applies) | Funding-account and loan currencies. |
+| Applicable ordinary allocation helper failure | Applicable inputs and authorized support diagnostics. |
 
-Refer to [2204 Troubleshooting](../error-handling.md#stage-54-error-handling-catalog) for exact source conditions and shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
+Refer to [2204 Troubleshooting](../error-handling.md) for shared error handling. Actual messages and rollback behavior require verification; reconcile uncertain financial outcomes before retrying.
 
-[QA reference](../qa-matrix.md)
 
----
-
-## Source References
-
-Source: A15 703–832; A02 642–726, 1141–1195, 2731–2923; A23/A24/A28; Stage 5.2 matrix; [source profile](../business-workflows.md#lp-payment) · [source register](../README.md#evidence-register). Actual availability, approval and posting depend on the authorized configuration and workflow.
 
 [← Operations](README.md)

@@ -1,6 +1,6 @@
 # PAYMENT — Loan repayment
 
-[← Operations](README.md) · [2204 — Loan Operations](../portal.md)
+[← Operations](README.md) · [2204 — Loan Operations](../README.md)
 
 *Kredit üzrə ödəniş*
 
@@ -104,7 +104,7 @@ Types 3/4 can recalculate interest when positive principal allocation exists. Ex
 
 The tranche service handles allocation in ALLOCATE mode and application in PAYMENT mode. Do not apply ordinary-plan formulas unconditionally to this route.
 
-For shared calculation, persistence and control details, see [Payment Plan Architecture](../technical-reference.md#stage-52-payment-plan-changes).
+For shared calculation, persistence and control details, see [Payment Plan Architecture](../technical-reference.md#payment-plan).
 
 ## Accounting
 
@@ -115,7 +115,7 @@ The PAYMENT voucher query aggregates nondeleted staged repayment amounts by loan
 | Query result type | MULTI_ROW |
 | Voucher templates | 15 |
 | Voucher groups | 15 |
-| Explicit local-amount mappings | None in the supplied PAYMENT extract |
+| Explicit local-amount mappings | None in the operation configuration |
 
 | Movement | Debit role | Credit role |
 |---|---|---|
@@ -124,7 +124,7 @@ The PAYMENT voucher query aggregates nondeleted staged repayment amounts by loan
 
 The limit branch is distinct from ordinary customer funding. The template count is not a count of actual journal lines, and not every configured group must be returned by the allocation engine.
 
-Actual currency conversion, rounding, account coordinates and posted balances require reconciliation. See [Accounting Architecture](../technical-reference.md#stage-51-accounting-and-voucher-architecture) for journal preparation and posting.
+Actual currency conversion, rounding, account coordinates and posted balances require reconciliation. See [Accounting Architecture](../technical-reference.md#accounting) for journal preparation and posting.
 
 ## Dependencies
 
@@ -163,21 +163,14 @@ These are relevant objects and regions, not an exhaustive dependency list. Share
 
 | Condition | What to review |
 |---|---|
-| No eligible loan or unexpected lookup cardinality (E03/E04) | Loan eligibility and operation-specific selection rules |
-| Portfolio lookup failure (E05) | Expected loan portfolio context |
-| Unsupported or null update type (E07) | Approved configured schedule-update choice; controller accepts types 0–4 |
-| Payment account currency mismatch (E22) | Funding-account and loan currencies; amount/detail may be cleared |
-| Ordinary allocation failure (E25) | Applicable allocation inputs and account detail |
-| Applicable plan processing failure (E21) | Plan conditions and authorized support diagnostics |
+| No eligible loan or unexpected lookup cardinality | Loan eligibility and operation-specific selection rules |
+| Portfolio lookup failure | Expected loan portfolio context |
+| Unsupported or null update type | Approved configured schedule-update choice; controller accepts types 0–4 |
+| Payment account currency mismatch | Funding-account and loan currencies; amount/detail may be cleared |
+| Ordinary allocation failure | Applicable allocation inputs and account detail |
+| Applicable plan processing failure | Plan conditions and authorized support diagnostics |
 
-For common concurrency, persistence and transaction errors, use [2204 Troubleshooting](../error-handling.md#stage-54-error-handling-catalog). Actual message text and rollback behavior are not established by this reference. Reconcile uncertain financial outcomes before retrying.
+For common concurrency, persistence and transaction errors, use [2204 Troubleshooting](../error-handling.md). Actual message text and rollback behavior are not established by this reference. Reconcile uncertain financial outcomes before retrying.
 
----
 
-## Source References
-
-A15 367–445 (operation configuration); A02 642–726, 925–965, 1141–1195, 1459–2274, 2276–2285, 2731–2923 (controller); A14 (fields); A23 (voucher templates); A28 (operation list).
-
-[Source profile](../business-workflows.md#payment) · [Source register](../README.md#evidence-register)
-
-[↑ Back to top](#payment--loan-repayment) · [← Operations](README.md)
+[← Operations](README.md)
