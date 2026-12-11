@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -594,3 +594,17 @@ The user-sensitive condition is application-context-specific rather than a gener
 | REST_WITH_FROZEN | A15 347; no dedicated A02 operation branch identified | [Configuration-only profile](business-workflows.md#rest-with-frozen) |
 
 The ordinary-plan flow has distinct proposed-info (group 4), floating-rate (group 5), stop-period (group 6) and plan (group 1) responsibilities. The generation route depends on caller context; the APEX preview does not establish durable plan changes. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) and [shared create_schedule](../../loan-api/api-reference.md#create-schedule). Detailed collection contracts and complete posting/reversal review remain planned.
+
+
+## Stage 3.5 — Interest and penalty integration index
+
+| Operation | Current source trace | Profile |
+|---|---|---|
+| STOP_INT | A15 463–481; A02 866–887, 925–965, 1628–1678, 1750–1829 | [Stop interest](business-workflows.md#stop-int) |
+| STOP_PEN_INT | A15 482–496; A02 889–918, 1195–1209, 2702–2722 | [Stop penalty](business-workflows.md#stop-pen-int) |
+| CHANGE_INT | A15 685–703; A02 825–864, 1142–1193, 1628–1678, 1750–1829 | [Interest rate change](business-workflows.md#change-int) |
+| CHANGE_PEN_INT | A15 497–511; A02 825–864, 1195–1209 | [Penalty rate change](business-workflows.md#change-pen-int) |
+| INT_REDEMP | A15 528–552; A02 695–711, 1459–1510, 2776–2815, 2924–2935 | [Interest forgiveness](business-workflows.md#int-redemp) |
+| PEN_REDEMP | A15 287–309; A02 695–711, 2776–2815 | [Penalty forgiveness](business-workflows.md#pen-redemp) |
+
+The rate block writes both ratios and replaces floating-rate detail (group 5); the stop block replaces all or only PEN stop detail (group 6). A14 separately restricts interest-rate editing and non-PEN stop detail. INT_REDEMP's conditional plan feature does not establish dedicated plan generation. A15/A23 contain no voucher query/template for the six operations; other accounting routes remain unverified. No raw source or configuration is published.

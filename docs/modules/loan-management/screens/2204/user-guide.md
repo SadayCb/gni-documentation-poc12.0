@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -65,3 +65,8 @@ For a supported and authorized INCREASE_LIMIT or DECREASE_LIMIT operation, the c
 ## Schedule and restructuring — source-derived guide outline
 
 For a configured and authorized UPD_SCHEDULE, CHANGE_END_DATE or REST operation, select an eligible loan without tranche information. Review proposed schedule parameters; only fields enabled by the operation's features and field conditions can be expected to participate. Use the applicable recreate-schedule action and review the resulting preview before any authorized submission. UPD_SCHEDULE concerns schedule parameters; CHANGE_END_DATE concerns maturity; REST exposes broader proposed loan parameters. A preview is not a posted or approved restructuring. PROLONGATION, CAPITALIZATION and REST_WITH_FROZEN have no verified manual workflow in the current configuration. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring).
+
+
+## Interest and penalty — source-derived guide outline
+
+Where available and authorized, STOP_INT and STOP_PEN_INT concern proposed stop intervals, while CHANGE_INT and CHANGE_PEN_INT concern rate information. Review applicable proposed values, interval scope and plan information. INT_REDEMP and PEN_REDEMP expose amount and allocation features, but no successful waiver or accounting path has been established; a verified submission guide is not provided. See [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). No new screenshot or successful execution was supplied.

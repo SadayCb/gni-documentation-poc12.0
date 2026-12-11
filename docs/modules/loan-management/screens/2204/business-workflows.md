@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -380,3 +380,57 @@ flowchart TD
 ```
 
 This describes the three configured ordinary-plan profiles, with each step subject to its feature and caller conditions. It is not a successful runtime trace. PROLONGATION, CAPITALIZATION and REST_WITH_FROZEN remain partial/configuration-only. The next group is interest and penalty operations.
+
+
+## Stage 3.5 — Interest and penalty
+
+**Evidence:** A15 287–309, 463–511, 528–552, 685–703; A02 695–711, 763–965, 1142–1209, 1459–1510, 1628–1678, 1750–1829, 2538–2555, 2702–2722, 2776–2815, 2924–2935; A14 and A23. Static review only.
+
+| Operation | Features | Document lookup | Voucher query / templates | EOD | Delete control | Plan control |
+|---|---:|---|---|---|---|---|
+| STOP_INT | 5 | Present | None / 0 | N | Y | Y |
+| STOP_PEN_INT | 2 | Present | None / 0 | N | Y | Y |
+| CHANGE_INT | 5 | Present | None / 0 | N | Y | Y |
+| CHANGE_PEN_INT | 2 | Present | None / 0 | N | Y | Y |
+| INT_REDEMP | 6 | Present | None / 0 | N | Y | Y |
+| PEN_REDEMP | 5 | Present | None / 0 | N | Y | Y |
+
+All six select open B/C contracts. The stop and rate-change lookups exclude LZ; STOP_INT also requires no tranche information. The redemption lookups require an open account with nonzero net balance in their respective account groups. No corresponding voucher query or template is supplied; no authorization or accounting outcome is inferred.
+
+### Shared rate, stop and plan mechanisms
+
+NEW_INFO requires a persisted proposed-information row during DO_NEW. The combined CAN_UPD_INT,CAN_UPD_PEN check stages both ratios, grace calculation and floating-rate flags, and snapshots/replaces LOAN_FLOW_RATIO_INFO from nondeleted proposed rows. Both rates participate even when only penalty editing is enabled; preservation of unrelated values requires testing. The all-interest-stop feature snapshots and replaces document stop intervals; the penalty-only ELSEIF snapshots the same table but replaces only PEN rows. Both use nondeleted proposed detail. Penalty-only report initialization defaults a missing group to PEN and refreshes incompatible groups. Rate change does not itself remove stop intervals.
+
+The ordinary-plan feature gates temporary processing and application-phase snapshot/replacement. STOP_INT and CHANGE_INT explicitly copy existing rows and enter generation if existing maturity has not passed. The APEX branch uses proposed values and ALL/INT stop intervals; non-APEX uses separate current/persisted parameters. INT_REDEMP enables the ordinary-plan feature conditionally but is absent from the explicit copy and generation lists; verify staged rows before application.
+
+<a id="stop-int"></a>
+### STOP_INT — Stop interest calculation
+
+Features: NEW_INFO, conditional KRD2204_1, KRD2204_2, CAN_UPD_STOP_INT and CAN_UPD_STOP_PEN. The all-interest-stop branch takes precedence and replaces document stop rows. The APEX plan branch adds the virtual-interest balance to proposed remaining interest when the proposed calculation-in-stop flag is N. This is a calculation input, not a journal. The operation is not proof that accrued debt is forgiven.
+
+<a id="stop-pen-int"></a>
+### STOP_PEN_INT — Stop penalty-interest calculation
+
+NEW_INFO and CAN_UPD_STOP_PEN enable the penalty-only replacement branch, preserving non-PEN stop groups. No ordinary-plan feature is configured. The lookup does not explicitly exclude tranche loans; the tranche application branch permits this code without invoking the tranche payment routine. Verify interval boundaries and local penalty configuration.
+
+<a id="change-int"></a>
+### CHANGE_INT — Restore/change interest rates
+
+NEW_INFO, conditional KRD2204_1, CAN_UPD_INT, CAN_UPD_PEN and conditional KRD2204_7 enable proposed rate details, an ordinary-plan route and a tranche route. The common rate block stages both rates and replaces floating-rate rows. For tranche loans the controller assembles persisted account and tranche detail and calls the tranche operation service with schedule parameters. Its downstream effects are unverified. Write-off validation excludes CHANGE_INT. There is no configured stop-update feature; restoration does not prove deletion of a stop or backdated accrual.
+
+<a id="change-pen-int"></a>
+### CHANGE_PEN_INT — Restore/change penalty rate
+
+NEW_INFO and CAN_UPD_PEN are enabled, not CAN_UPD_INT or ordinary-plan/stop-update features. The common rate block stages both rate fields and replaces floating-rate rows; preserve unrelated interest values. The tranche branch permits this code without a tranche payment call. Write-off validation excludes it. No stop removal, re-accrual or cash transfer is established.
+
+<a id="int-redemp"></a>
+### INT_REDEMP — Interest forgiveness (partial accounting profile)
+
+The lookup requires nonzero balance in an open INT, INT_TRS, OVD_INT or INT_VIRT group account. Features: PYMT_INFO, TRN_AMOUNT, conditional KRD2204_1, KRD2204_2, KRD2204_2_PYMT and OPEN_ALLOCATE. PYMT_ACC is not enabled. Generic amount-change allocation and manual allocation recomputation are available subject to event conditions; neither establishes forgiveness posting. Write-off validation permits it, but the tranche application branch does not list it as supported. The ordinary-plan feature has an unresolved preservation boundary because this code is not in the explicit copy/generation lists. No dedicated waiver accounting path is established.
+
+<a id="pen-redemp"></a>
+### PEN_REDEMP — Penalty forgiveness (partial accounting profile)
+
+The lookup requires nonzero balance in an open PEN-group account, not a particular account-type identifier. Features: PYMT_INFO, TRN_AMOUNT, KRD2204_2, KRD2204_2_PYMT and OPEN_ALLOCATE. No ordinary-plan or payment-account feature is configured. Generic allocation does not establish debt reduction. Write-off validation permits it, but the tranche application branch does not list it as supported. A24/A26's absent penalty-interest types do not prove all PEN-group balances are absent. Actual debt reduction and counteraccount mapping are unverified.
+
+The four parameter/stop profiles establish conditional controller behavior; two forgiveness profiles establish selection and allocation configuration only. Posting, reversal, exact visibility and runtime behavior remain pending. The next group is write-off and legal operations.

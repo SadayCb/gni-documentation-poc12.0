@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -135,3 +135,20 @@ A26 closes the two targeted absence checks; it does not establish the actual acc
 | Plan application and reversal | Reconcile snapshot, replacement, history, metadata and rollback/recovery using authorized fixtures |
 
 These are static test targets; no Oracle/APEX runtime or ledger tests have been run.
+
+
+## Stage 3.5 — Interest and penalty QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| STOP_INT | Interval scope and preservation; virtual-interest input when calculation-in-stop is N; generated plan |
+| STOP_PEN_INT | Preserve non-PEN intervals; proposed PEN group and boundaries |
+| CHANGE_INT ordinary and tranche | Rate and floating-rate detail; plan/service route; distinguish rate change from stop removal |
+| CHANGE_PEN_INT | Preserve ordinary rate, floating-rate details and unrelated stops |
+| Written-off loans | Compare selection rules with stop, rate-change and forgiveness validation |
+| INT_REDEMP | Qualifying groups, allocation, ordinary-plan preservation and actual accounting route |
+| PEN_REDEMP | Local PEN-group balances, allocation and accounting route |
+| Forgiveness on tranche loans | Reconcile lookup with controller support, failure and rollback |
+| Posting and reversal | Resolve absent voucher mappings, accounting service, snapshots and plan control |
+
+Static test targets only; no runtime or accounting test performed.

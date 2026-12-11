@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.4 (schedule and restructuring; operation-list lookup).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -57,7 +57,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
-| 3 | Operation configuration catalog and source-backed operation workflows | 17/27 operation source profiles documented (including configuration-only and partial profiles); supplied voucher/account/LOV metadata reconciled; missing configuration and external callers pending |
+| 3 | Operation configuration catalog and source-backed operation workflows | 23/27 operation source profiles documented (including configuration-only and partial profiles); supplied voucher/account/LOV metadata reconciled; missing configuration and external callers pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
@@ -72,8 +72,8 @@ The catalog is not an assertion that every configured operation is selectable, a
 | Payment and closure | 5 | 0 |
 | Limit management | 3 | 0 |
 | Schedule and restructuring | 6 | 0 |
-| Interest and penalty | 0 | 6 |
+| Interest and penalty | 6 | 0 |
 | Write-off and legal | 0 | 4 |
-| Total | 17 | 10 |
+| Total | 23 | 4 |
 
-A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management) and [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
+A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management) [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) and [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
