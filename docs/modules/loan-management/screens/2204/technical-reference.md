@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -922,3 +922,59 @@ Refresh defaults to Y. It reloads metadata, uses a textual FID predicate check t
 ### 4.3.5 APEX integration and evidence limits
 
 Page 3 AFTER_SUBMIT sequence 20 upserts header and groups 3/4 for SAVE/CREATE. Sequence 30 marks header and detail deletion. Sequence 40 WriteDB for SAVE/DELETE/CREATE applies the header, reads PK into the master identifier, applies groups 1–7 with that identifier and then invokes TRN_BROKER.STARTTX. The local CREATE_D1 exception condition appears in WriteDB, but CREATE_D1 is not in the supplied process request list. BEFORE_HEADER collection creation runs for CREATE_MAIN, INIT, VIEW, RVIEW and RINIT; the INIT request also performs the broker lock check. Exact lock/trigger behavior is external. The header collection implementation is not evidence that detail collection bodies have identical mappings, markers, checksums or commit behavior. Obtain their current bodies/specifications or explicitly retain that boundary in the review package. No database statements were executed. Stage 4.4 examines the supplied A11/A12 header persistence contract.
+
+
+## Stage 4.4 — Header persistence
+
+**Evidence:** A11 (378 physical lines) and A12 (153 physical lines), both original December 11 files directly reopened; A13 40–119 and 462–570; A01 page 3 WriteDB and initialization. No log-view DDL, underlying table DDL, triggers, constraints, sequence definition, detail persistence packages or database execution trace was supplied. This substage reviews the header contract only.
+
+### 4.4.1 Interface and routine inventory
+
+A12 defines KRD2204_0_API_REC with 21 attributes and KRD2204_0_API_TAB as its PL/SQL collection type. Seven public declarations, counting the two GET overloads separately, have corresponding A11 definitions. The shared field order matches the 21 business attributes of the A13 collection mapping. A12's record types are explicit NUMBER/VARCHAR2 declarations; routine parameters are anchored to SSV_KRD2204_0_LOG column types, so exact deployed lengths and constraints cannot be established from the record definition alone. The body additionally declares its private version value and cursor GC_KRD2204_0 (A11 4–30), selecting the 21 attributes by FID.
+
+| Routine | A12 specification | A11 body | Contract |
+|---|---:|---:|---|
+| GETVER | 27 | 31–34 | Return version marker |
+| INS_KRD2204_0 | 29–50 | 36–108 | Write all 21 header attributes |
+| UPD_KRD2204_0 | 52–74 | 110–196 | Update 20 non-FID attributes, optional original checksum |
+| DEL_KRD2204_0 | 76–77 | 197–202 | Delete by FID |
+| BUILD_KRD2204_0_MD5 | 79–102 | 204–252 | Return digest of serialized header fields |
+| GET_KRD2204_0 | 104–126 | 254–303 | Read 20 output attributes for input FID |
+| GET_KRD2204_0 (digest overload) | 128–151 | 305–376 | Same read plus computed checksum output |
+
+All seven are public PL/SQL declarations, not evidence of end-user execution permission. There is no dedicated approval, financial posting or product-specific business rule in this package.
+
+### 4.4.2 CRUD contract
+
+| Action | Source-observed behavior | Boundary |
+|---|---|---|
+| Insert | Explicit insert of all 21 parameters into SSV_KRD2204_0_LOG; then resolve transaction-related FID context | Key generation and default handling depend on the view/base schema |
+| Update | Optional checksum comparison followed by full assignment of the 20 non-FID attributes for the selected FID | Not a sparse field patch; omitted optional values default to NULL |
+| Delete | Issue DELETE against the same view for the selected FID | Logical versus physical deletion and allowed states depend on view/trigger/framework behavior |
+| Read | Cursor loop assigns OUT values; digest overload computes the digest from the read row | Missing-row and duplicate-row outcomes require schema/cardinality verification |
+
+The read cursor has no explicit state predicate. Any view-level filtering remains unknown. GET does not use SELECT INTO and has no explicit not-found exception or row-count result; the OUT parameters are not assigned by the loop when no row matches. With multiple matches the assignments repeat and the final iterated row determines the outputs, without a defined order. FID uniqueness must be established by DDL, not assumed from its name. Update/delete do not explicitly assert affected-row count. Database-side constraints, triggers, and authorization must be reviewed separately. The insert supplies FID as an input rather than obtaining it from a sequence in this body. No raw values, source SQL or credentials are published.
+
+### 4.4.3 Optimistic concurrency and checksum lifecycle
+
+A13 CREATE_COLL optionally generates the original digest with A11 BUILD_KRD2204_0_MD5 and retains it in C024. Page 3 initializes the header collection with checksum enabled. A13 UPD preserves the original C024, while APPLY_CHANGES supplies it to the update routine. A11 reads the current header via its cursor and rebuilds the digest when original checksum is supplied. A matching checksum permits the update; a mismatch raises the application error at A11 194. This is an optional optimistic-concurrency comparison, not proof of atomic locking or authorization. The comparison read and write are distinct statements; no explicit row lock appears in A11. The outer lock and view contracts must be reviewed before certifying lost-update prevention. The delete path has no corresponding digest argument. Keep detailed concurrency test cases and diagnostic implementation review in authorized internal QA rather than treating the public document as a security assessment.
+
+The digest function serializes all 21 attributes in fixed order with a configurable separator (default vertical bar), including a trailing separator, and uses the legacy Oracle MD5 toolkit with RAW conversion and a VARCHAR2 return. It relies on implicit string conversion for numeric inputs and does not define a canonical numeric format or explicit escaping. Session numeric settings, null/empty values, delimiter-containing text, input-size limits and consistent serialization across callers are QA targets. It is a change-detection checksum, not encryption, a password hash, a digital signature or a substitute for access control. The GET overload recomputes the checksum from the values fetched by its cursor. The collection's native member checksum and this custom original checksum are different mechanisms.
+
+### 4.4.4 Identity and transaction ownership
+
+Both insert (A11 104–107) and successful update (189–192) query the maximum FID in the log view for the supplied TX_FID, using -1 when no qualifying row exists, and store the result in APEX_KRD2204_0_COLL_P.G_NEW_FID. This is a transaction-scoped lookup, not a sequence generator or a DML RETURNING clause; it is not guaranteed by this code alone to identify the row just written when multiple rows exist. Delete does not refresh that package value. The A13 refresh branch may use G_NEW_FID to populate PK; A01 subsequently passes the master PK to the detail applies. A full key-generation and master/detail linkage proof requires the view/trigger and broker context. SEQ_ID, FID and TX_FID remain distinct identities.
+
+A11 contains no explicit COMMIT, ROLLBACK, SAVEPOINT, autonomous transaction declaration, or local exception handler. DML and conversion errors propagate to the caller; the checksum mismatch is an explicit application error. This does not imply that all called database objects are side-effect-free. A13 explicitly commits during header collection apply and refresh, as documented in Stage 4.3. Persistence success, collection save, approval and posting are separate events. No database DML was executed for this review.
+
+### 4.4.5 Integration trace and remaining evidence
+
+| Collection event | Persistence call | Input/output relationship |
+|---|---|---|
+| CREATE_COLL | BUILD_KRD2204_0_MD5 (when enabled) | Original header checksum stored in C024 |
+| APPLY_CHANGES N | INS_KRD2204_0 | 21 staged header fields, G_NEW_FID context |
+| APPLY_CHANGES U | UPD_KRD2204_0 | 21 staged header fields + original checksum, G_NEW_FID context |
+| APPLY_CHANGES D | DEL_KRD2204_0 | FID |
+| Refresh | CREATE_COLL reload | Current view projection and renewed checksum |
+
+The supplied A13 header implementation does not directly use either GET overload; their independent caller inventory remains open. The seven detail collection/controller paths do not establish the seven detail persistence implementations. Stage 4.5 will consolidate the observed APEX-to-broker lifecycle and distinguish validation, saving, approval, posting, erasure and commit boundaries. Actual runtime concurrency and financial outcomes remain unverified.

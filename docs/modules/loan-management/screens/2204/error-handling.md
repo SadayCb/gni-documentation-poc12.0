@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -239,3 +239,19 @@ These are static review observations and test targets, not confirmed defects. A0
 | UPDFK and editable report | No member mutation in UPDFK; first-row JSON handling and non-I/U deletion dispatch |
 
 The normal CREATE_COLL, DROP_COLL and APPLY_CHANGES routines explicitly commit; SET_SEQ_ID commits autonomously. The main controller's lack of explicit commit does not establish atomic end-to-end processing. Detail collection implementations, view DDL/triggers, and runtime verification remain outstanding. These observations are not confirmed production defects.
+
+
+## Stage 4.4 — Header persistence QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Body/specification contract | Seven declarations including overloads; 21-field record/collection mapping and deployed column constraints |
+| CRUD through the view | Authorized insert, full update, delete semantics and read; check view triggers and state rules |
+| Missing or multiple rows | FID uniqueness, read outputs, affected-row count and defined error handling |
+| Original checksum | Matching/mismatching digest, consistent serialization and approved reload workflow |
+| Concurrent transactions | Verify lock ownership, update/delete consistency and transaction isolation with synthetic records |
+| Master/detail identity | FID allocation, transaction-scoped returned context, PK propagation and multiple-header contract |
+| Error propagation | View/constraint errors, checksum mismatch, caller recovery and no unintended partial save |
+| End-to-end persistence | Distinguish header save, detail save, broker validation, approval and posting |
+
+No runtime tests or database mutations were performed. A11/A12 were directly reviewed; physical schema, view DDL, triggers, key generation, detail persistence contracts and actual lock/rollback behavior remain open. Detailed concurrent-edit and diagnostic tests belong to authorized internal review.

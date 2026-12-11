@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.3 (header collection management; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -95,3 +95,8 @@ The operation form separates current loan information, proposed changes, plan, a
 ## Staged changes and save
 
 Form changes are staged in APEX collections; saving invokes a separate persistence process. New and previously stored rows have different deletion handling. A successful collection save does not itself establish transaction approval, posting or financial completion. The exact behavior of cancellation, retry after a partial save and concurrent edits requires runtime confirmation. See [header collection and save boundary](business-workflows.md#stage-43-header-collection-and-save-boundary).
+
+
+## Concurrent changes and saved operation information
+
+The header persistence layer compares an original checksum during the normal checksum-enabled collection update path. A concurrent-change error means the saved information should be reviewed and reloaded through the approved workflow before retrying; the exact UI recovery steps remain unverified. A successful header save is distinct from financial completion. See [header persistence boundary](business-workflows.md#stage-44-header-persistence-boundary).
