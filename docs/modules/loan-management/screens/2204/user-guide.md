@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -110,3 +110,8 @@ The header persistence layer compares an original checksum during the normal che
 4. On successful normal page processing, the application returns to the operation list. Confirm the transaction's actual workflow state through the approved business process before treating it as completed.
 
 A confirmation prompt or return to the report does not establish approval or posting. The supplied export does not establish the actual approval screen, rejection path or exact cancellation/lock-release behavior. Delete is a separate controlled action and is not interchangeable with cancellation. The manual allocation screen stages account details and has a Close-labelled SAVE control; no independent financial posting is established. See [operation lifecycle](business-workflows.md#stage-45-operation-lifecycle-and-approval-boundary). These steps are based on source, not a demonstrated successful end-to-end execution.
+
+
+## Shared processing services
+
+The operation form uses common loan, tranche, report and transaction services. The applicable allocation, schedule, account changes and documents depend on the operation and caller. A calculated preview or completed form request is not confirmation of posting or approval. See the [shared integration map](technical-reference.md#stage-46-shared-api-integration) for technical ownership. No new runtime user steps were established by this substage.

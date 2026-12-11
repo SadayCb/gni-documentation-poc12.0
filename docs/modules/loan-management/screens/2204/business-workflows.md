@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -541,3 +541,8 @@ Solid edges describe the supplied page flow, subject to request conditions and s
 The controller's VALIDATE request prepares eligible journal data and documents, then returns before the main application passes. The non-VALIDATE path applies operation changes, books when applicable, creates history and closes or deletes the transaction in the broker. For closure operations booking precedes account closure; deletion applies erasure/reversal hooks in operation-dependent order. These entry-point contracts are established independently of the APEX broker handoff. The actual approval event that invokes application, authorization policy, rejection workflow and durable commit are not demonstrated by the supplied sources.
 
 Page 3 DELETE is a distinct submission: stage header and available detail deletions, apply changes, hand off to the broker, then return to page 2 if normal processing succeeds. Cancellation is not equivalent to reversing an executed operation. The export declares both a navigation-only Cancel button and request-conditioned cancellation/lock-release processes; the actual client/framework path connecting them requires verification. See [transaction lifecycle reference](technical-reference.md#stage-45-transaction-lifecycle).
+
+
+## Stage 4.6 — Shared-service responsibility boundaries
+
+The main controller delegates ordinary allocation and schedule creation to the shared loan service, and tranche allocation/application to the shared tranche service. Feature conditions, document selection and schedule capabilities come from the report service. UI event dispatch belongs to the LOV framework. The transaction broker owns an external lifecycle boundary and the document service handles form and after-transaction documents. Journal preparation and posting are distinct calls to the loan service. Account creation, status changes, history and metadata finalization are shared-service operations rather than independent detail-controller financial implementations. See [shared integration map](technical-reference.md#stage-46-shared-api-integration). Existing shared API documentation supplies cross-references, not evidence of a new audit of those package bodies. Actual accounting, workflow approval and runtime execution are not certified.

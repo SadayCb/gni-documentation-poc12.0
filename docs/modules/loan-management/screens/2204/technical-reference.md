@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1047,3 +1047,89 @@ A01 21727–21755 declares page 2 lock release for CANCEL, followed by unconditi
 ### 4.5.7 Evidence boundary for internal review
 
 To complete the workflow contract, the remaining evidence is an authorized broker dispatch/approval trace or relevant workflow source, the approved role/state transition matrix, detail collection/persistence contracts, view/trigger and lock behavior, and a representative synthetic transaction trace covering successful and failed validation, save, approval, application, deletion and cancellation. Exact workflow policies and accounting effects should be confirmed with internal owners before sign-off. No runtime tests or database mutations were performed. Stage 4.6 will map shared APIs and their responsibility boundaries; it will not presume that unavailable implementations have been reviewed.
+
+
+## Stage 4.6 — Shared API integration
+
+**Evidence:** A02 (2,976 lines), A20 (1,043 lines), A22 (3,155 lines) directly reopened; A01/A04–A13 integration from prior substages. The register is scoped to active qualified references in the main controller, with commented code excluded; it is not a transitive dependency graph. Type and package-state references are distinguished from callable routines. Existing central API documentation anchors were checked; the current shared LOAN_API/LOAN_TRANCHE_API bodies were not supplied as new December 11 evidence. A20/A22 are directly reviewed only for relevant paths. Do not equate a confirmed call site with verified downstream execution.
+
+### 4.6.1 Loan service — 27 distinct callable method references
+
+| Shared method(s) | A02 representative lines | Responsibility at the 2204 call site / central reference |
+|---|---|---|
+| GET_LOAN_AMOUNT | 2576 | Initialize applicable header amount; [loan amount](../../loan-api/api-reference.md#get-loan-amount) |
+| GET_AMOUNT_BY_RANGE | 2781 | Conditional tranche interest-commission input; [range calculation](../../loan-api/api-reference.md#get-amount-by-range) |
+| GENERATE_ALLOCATED_PAYMENT_LIST | 2790–2801 | Ordinary allocation; returns account-detail list and schedule indication; [allocation](../../loan-api/api-reference.md#generate-allocated-payment-list) |
+| CREATE_SCHEDULE | 2007–2030 | Generate schedule from caller-dependent dates, amounts, rates, periods and interval records; [schedule](../../loan-api/api-reference.md#create-schedule) |
+| GET_GRACE_INFO / GET_PYM_STARTDATE / GET_ANNUITY_AMOUNT | 1948–1953, 1908–1924, 1886 | Grace configuration, next payment dates and annuity values; [grace](../../loan-api/api-reference.md#get-grace-info), [payment date](../../loan-api/api-reference.md#get-pym-startdate), [annuity](../../loan-api/api-reference.md#get-annuity-amount) |
+| GET_PLAN_ERROR / DO_PLAN_CONTROL | 2346, 1293 | Separate plan diagnostic and configured post-booking plan control; [diagnostic](../../loan-api/api-reference.md#get-plan-error), [plan control](../../loan-api/api-reference.md#do-plan-control) |
+| GET_STOP_RATIO_INFO / GET_FLOW_RATIO_INFO | 432–433, 1864, 1882 | Read stop and floating-rate information; [stops](../../loan-api/api-reference.md#get-stop-ratio-info), [floating rates](../../loan-api/api-reference.md#get-flow-ratio-info) |
+| GET_ACC_TYPE_BY_STATUS | 445, 1517, 1598 | Resolve plan account types according to loan status; [status mapping](../../loan-api/api-reference.md#get-acc-type-by-status) |
+| GET_COMMISSION_SCHEDULE / DO_COM_SCHEDULE_ALLIGNMENT | 996, 1056 | Applicable commission schedule calculation and closure alignment; [schedule](../../loan-api/api-reference.md#get-commission-schedule), [alignment](../../loan-api/api-reference.md#do-com-schedule-allignment) |
+| CREATE_ACCOUNT / CHANGE_ACCOUNT_STATUS | 1217–1230, 1040, 1257 | Account creation or opening/closing requests; [creation](../../loan-api/api-reference.md#create-account), [status](../../loan-api/api-reference.md#change-account-status) |
+| EVALUATE_LIMIT_AMOUNT | 1369–1370 | Decrease-limit pre-evaluation; [limit](../../loan-api/api-reference.md#evaluate-limit-amount) |
+| GET_GL_VALUE | 2598, 2610 | Resolve configured GL value during UI initialization; [GL value](../../loan-api/api-reference.md#get-gl-value) |
+| CREATE_JOURNAL_ENTRIES | 1351–1353, 1282–1284 | Separate CREATE and POST requests under applicable accounting context; [journal service](../../loan-api/api-reference.md#create-journal-entries) |
+| CLEAR_ADDTIONAL_DATA / ADD_COLUMN_UPDATE / TABLE_LOG_OPERATION | 754, 770, 844, 920, 1089 | Clear shared staged changes, queue column updates and snapshot affected tables; [clear](../../loan-api/api-reference.md#clear-addtional-data), [column update](../../loan-api/api-reference.md#add-column-update-1), [table log](../../loan-api/api-reference.md#table-log-operation) |
+| ADD_ADDITIONAL_INFO / GET_ADDITIONAL_INFO | 238, 242, 1236 | Additional-operation context and created-account metadata; [add](../../loan-api/api-reference.md#add-additional-info-1), [get](../../loan-api/api-reference.md#get-additional-info) |
+| FINALIZE_ADDTIONAL_PROCESS / REVERSE_UPDATE | 1242, 1261 | Apply shared staged changes / delegate reversal; [finalize](../../loan-api/api-reference.md#finalize-addtional-process), [reverse](../../loan-api/api-reference.md#reverse-update) |
+| CREATE_LOAN_HISTORY | 1410–1415 | Record operation history after main processing passes; [history](../../loan-api/api-reference.md#create-loan-history) |
+
+The 27 distinct routine names exclude G_LOAN_ACCOUNTS_TAB, G_LOAN_ACCOUNTS_REC_TYPE and ADD_INFO_TAB type references. Exact overload resolution requires the actual deployed shared specification. At the UI allocation call, the nonallocated-amount feature can substitute zero for the entered amount. The ordinary plan diagnostic call is inside an inactive conditional control, as recorded in Stage 2; its presence in active PL/SQL text does not establish reachability. CREATE_JOURNAL_ENTRIES receives separate preparation and posting modes, not a single atomic journal action. The current controller call sites do not demonstrate final posting or reversal success.
+
+### 4.6.2 Tranche service — four callable method references
+
+| Method | A02 lines | Call contract / central reference |
+|---|---|---|
+| CREATE_TRANCHE | 1016–1022 | Applicable tranche creation: document, type, term, amount, interest amount, transaction and date; [create tranche](../../loan-tranche-api/api-reference.md#create-tranche) |
+| DO_TRANCHE_OPERATION | 2761–2770 | ALLOCATE mode from form event with account and tranche data; [tranche operation](../../loan-tranche-api/api-reference.md#do-tranche-operation) |
+| DO_TRANCHE_OPERATION | 1183–1193 | PAYMENT mode from persisted operation detail with schedule parameters; same central reference |
+| DO_DELETE_OPERATION | 1253 | Delegate tranche-related deletion by transaction identity; [delete](../../loan-tranche-api/api-reference.md#do-delete-operation) |
+| OVD_AMOUNT_CORRECTION | 1425–1427 | Applicable APEX/SS insert/update post-processing; [overdue correction](../../loan-tranche-api/api-reference.md#ovd-amount-correction) |
+
+The four names are five observed call sites. G_LOAN_TRANCHE_TAB and G_LOAN_TRANCHE_REC_TYPE are separate type references. ALLOCATE and PAYMENT modes must be distinguished even when the operation code is identical; the first is used to prepare UI allocation, the second during controller application. Their internal transaction effects require shared source and runtime evidence. The controller explicitly preserves/restores broker context around limit evaluation and overdue correction, including exception paths; effective context isolation remains an integration test. Not every operation on a tranche-enabled loan uses DO_TRANCHE_OPERATION; see individual Stage 3 profiles.
+
+### 4.6.3 Directly reviewed report and LOV service contracts
+
+| Service | Main-controller reference | Directly reopened implementation |
+|---|---|---|
+| LOAN_REPORT_API.GET_LOAN_LOV_QUERY | A02 657 | A20 152 onward: pipelined operation-specific document lookup, including view-state treatment and error-row behavior; see Stage 2 |
+| LOAN_REPORT_API.IS_FEATURE_ACTIVE | A02 759 and subsequent feature gates | A20 40 onward: reads configured feature condition, recognizes literal values or evaluates dynamic condition; returns FALSE on lookup/evaluation error |
+| LOAN_REPORT_API.GET_SCHEDULE_INFO | A02 1484, 1889 | A20 259 onward: schedule type, editability, grace and dynamic-period capabilities |
+| GLBL_LOV.INIT_JSON / CHANGE_UI_FIELDS / FINAL_JSON | A02 2293–2294, 2961–2972 | A22 104, 390, 2437: controller response wrappers and field-condition processing; private dispatcher owns response lifecycle |
+| GLBL_LOV.TRIGGER_ITEM / GET_REGION_ID | A02 2594, 2657–2701, 2736 | Framework trigger/region context consumed by conditional field event paths |
+| GLBL_LOV.PERF_DYN_ACT / SET_MULTI_ITEMS | A01/A22 | A22 1484 onward: configured controller callback and render; A22 1982 onward, specifically 2027: 2204 document lookup integration with A20 |
+
+The combined-feature evaluator's exact ordering and error semantics are already documented in Stage 2. The report API supplies business conditions and document eligibility, not independent transaction approval. The LOV framework supplies dynamic UI behavior, not proof of server authorization. The operation list configuration remains the A28 snapshot. No raw framework predicates, environment identities or executable configuration are reproduced.
+
+### 4.6.4 Framework and auxiliary service boundary
+
+| Service | Observed responsibility in A02 | Evidence status |
+|---|---|---|
+| TRN_BROKER | Register, initialize workflow context, summary details, processing steps, state and error reporting; 597–625, 733, 1273, 1305, 1332–1334, 1450 | Call sites confirmed; broker implementation and approval dispatch not supplied |
+| GLBL_REPORT.PRINT_FORM_DOCUMENTS | 1326: form-close and after-transaction documents through local DOCUMENT wrapper | Call confirmed; document definitions, actual generation and error contract not reviewed |
+| APP_CONTEXT_API | 1280, 1350: accounting context controls journal calls | Call confirmed; context origin and authorized configuration not reviewed |
+| PA_API# | 1314: delegated journal erasure in applicable state | Call confirmed; actual erasure, reversal and commit contract not reviewed |
+| GLBL / GLBL_CCY / GLBL_FAIZ / GLBL_HESAP | Logical date/time, currency rate, day-count basis, account-currency resolution | Call sites confirmed; implementation and financial correctness unverified |
+| GLBL_FWK / GLBL_NAME / GLBL_TRANSACTION | Framework identity and display values, transaction/workflow types | References confirmed; authorization and type definitions external |
+
+The module also contains central LOAN_CATEGORY_API documentation, but no active direct LOAN_CATEGORY_API call was identified in A02. Its potential upstream/downstream relationship is not established by shared business terminology alone. The WOFF category-table effects are described at their actual controller call sites in Stage 3.6. Do not add an unsupported dependency edge.
+
+### 4.6.5 Integration boundary map and conclusion
+
+```mermaid
+flowchart TD
+  UI["APEX field events"] --> LOV["GLBL_LOV dispatcher"]
+  LOV --> C["KRD2204_0_API"]
+  C --> R["LOAN_REPORT_API: feature / eligibility"]
+  C --> L["LOAN_API: ordinary plan / allocation / account / journal / history"]
+  C --> T["LOAN_TRANCHE_API: allocate / apply / delete / overdue"]
+  C --> B["TRN_BROKER: context and state"]
+  C --> D["GLBL_REPORT: documents"]
+  C --> X["Auxiliary accounting and calculation services"]
+  L -.-> Y["External implementation and runtime verification"]
+  T -.-> Y
+  B -.-> Y
+```
+
+Solid edges identify source-observed integration, not a universal execution sequence. Stage 4 is complete for the supplied-source static scope. The external broker workflow, detail collection and persistence packages, underlying view/trigger/temporary-table definitions, current shared package contracts and approved runtime/business evidence remain open. Stage 5 will deepen accounting and plan/error/QA review, keeping observed configuration, inferred business meaning and actual executed outcomes separate.

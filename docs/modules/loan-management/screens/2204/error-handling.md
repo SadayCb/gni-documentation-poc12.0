@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.6 (shared integration map; Stage 4 static review complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -273,3 +273,19 @@ No runtime tests or database mutations were performed. A11/A12 were directly rev
 | Error recovery | Validation failure, save failure, posting failure and retry/reload through approved procedure |
 
 These scenarios are proposed internal QA cases, not executed tests or a certified approval workflow. Broker source and approved process evidence remain outstanding. The current public documentation contains derived summaries only, not raw workflow/security configurations or customer data.
+
+
+## Stage 4.6 — Shared-service integration QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Shared API interface | Confirm deployed signatures/overloads and typed account/tranche records against caller inputs |
+| Ordinary versus tranche allocation | Reconcile returned account details, plan indicators and ALLOCATE/PAYMENT boundaries |
+| Feature/eligibility and report | Confirm configured condition evaluation and actual document eligibility separately from authorization |
+| Shared staged metadata | Verify initialization, snapshots, finalization, history and reversal across operations |
+| Plan and account service | Confirm status mapping, schedule/commission inputs and account creation/closure outcomes |
+| Accounting integration | Verify preparation/post/erase context, actual journal effects and error recovery |
+| Broker and documents | Confirm dispatch, workflow state, context restoration, document output and transaction ownership |
+| Auxiliary calculations | Validate approved date, FX, day-count and currency behavior with synthetic fixtures |
+
+A02/A20/A22 were reopened directly. The current underlying shared LOAN_API and LOAN_TRANCHE_API implementations were not re-audited; central documentation links were checked only. Broker, detail persistence, physical schema and runtime evidence remain outstanding. The Stage 4 static review is complete within that scope, not a certified end-to-end implementation.
