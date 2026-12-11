@@ -6,6 +6,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 
 [User Guide](../user-guide.md)
 
+<a id="category-disbursement"></a>
 ## Disbursement & accounts
 
 | Operation | Description | Availability |
@@ -14,6 +15,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 | [DISBURSE_LOAN](disburse-loan.md) | Initial disbursement — external entry unverified | Not listed |
 | [CREATE_ACCOUNT](create-account.md) | Loan account creation — external entry unverified | Not listed |
 
+<a id="category-payment"></a>
 ## Payment & closure
 
 | Operation | Description | Availability |
@@ -24,6 +26,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 | [CLOSE](close.md) | Loan closure | Configured |
 | [AUTO_PAYMENT](auto-payment.md) | Automatic repayment — external entry | Not listed |
 
+<a id="category-limit"></a>
 ## Limit management
 
 | Operation | Description | Availability |
@@ -32,6 +35,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 | [DECREASE_LIMIT](decrease-limit.md) | Decrease recorded limit | Configured |
 | [CLOSE_LIMIT](close-limit.md) | Limit closure — configuration-only | Not listed |
 
+<a id="category-schedule"></a>
 ## Schedule & restructuring
 
 | Operation | Description | Availability |
@@ -43,6 +47,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 | [CAPITALIZATION](capitalization.md) | Workflow not established | Configured |
 | [REST_WITH_FROZEN](rest-with-frozen.md) | Workflow not established | Not listed |
 
+<a id="category-interest"></a>
 ## Interest & penalty
 
 | Operation | Description | Availability |
@@ -54,6 +59,7 @@ Find an operation by its code or business purpose. Availability depends on appli
 | [INT_REDEMP](int-redemp.md) | Interest forgiveness — partial profile | Disabled |
 | [PEN_REDEMP](pen-redemp.md) | Penalty forgiveness — partial profile | Disabled |
 
+<a id="category-write-off"></a>
 ## Write-off & legal
 
 | Operation | Description | Availability |

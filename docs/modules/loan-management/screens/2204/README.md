@@ -10,12 +10,12 @@ Screen 2204 manages operations on existing loan contracts: disbursement, repayme
 
 | Category | Operations |
 |---|---|
-| [Disbursement & accounts](operations/README.md#disbursement--accounts) | TRANCHE, DISBURSE_LOAN, CREATE_ACCOUNT |
-| [Payment & closure](operations/README.md#payment--closure) | PAYMENT, WOFF_PAYMENT, LP_PAYMENT, CLOSE, AUTO_PAYMENT |
-| [Limit management](operations/README.md#limit-management) | INCREASE_LIMIT, DECREASE_LIMIT, CLOSE_LIMIT |
-| [Schedule & restructuring](operations/README.md#schedule--restructuring) | UPD_SCHEDULE, CHANGE_END_DATE, REST, PROLONGATION, CAPITALIZATION, REST_WITH_FROZEN |
-| [Interest & penalty](operations/README.md#interest--penalty) | STOP_INT, STOP_PEN_INT, CHANGE_INT, CHANGE_PEN_INT, INT_REDEMP, PEN_REDEMP |
-| [Write-off & legal](operations/README.md#write-off--legal) | WOFF, UN_WOFF, LEGAL_PROC, DEL_FROM_NPL |
+| [Disbursement & accounts](operations/README.md#category-disbursement) | TRANCHE, DISBURSE_LOAN, CREATE_ACCOUNT |
+| [Payment & closure](operations/README.md#category-payment) | PAYMENT, WOFF_PAYMENT, LP_PAYMENT, CLOSE, AUTO_PAYMENT |
+| [Limit management](operations/README.md#category-limit) | INCREASE_LIMIT, DECREASE_LIMIT, CLOSE_LIMIT |
+| [Schedule & restructuring](operations/README.md#category-schedule) | UPD_SCHEDULE, CHANGE_END_DATE, REST, PROLONGATION, CAPITALIZATION, REST_WITH_FROZEN |
+| [Interest & penalty](operations/README.md#category-interest) | STOP_INT, STOP_PEN_INT, CHANGE_INT, CHANGE_PEN_INT, INT_REDEMP, PEN_REDEMP |
+| [Write-off & legal](operations/README.md#category-write-off) | WOFF, UN_WOFF, LEGAL_PROC, DEL_FROM_NPL |
 
 [View all operations](operations/README.md)
 
