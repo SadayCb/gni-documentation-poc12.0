@@ -19,7 +19,7 @@ Select an operation to open its documentation.
 | [CHANGE_PEN_INT](operations/change-pen-int.md) | Penalty rate change |
 | [CLOSE](operations/close.md) | Loan closure |
 | [CLOSE_LIMIT](operations/close-limit.md) | Limit closure — configuration-only (not listed for manual selection) |
-| [CREATE_ACCOUNT](operations/create-account.md) | Loan account creation — external entry unverified (not listed for manual selection) |
+| [CREATE_ACCOUNT](operations/create-account.md) | Create permitted loan subaccounts through the OAPI-oriented workflow |
 | [DECREASE_LIMIT](operations/decrease-limit.md) | Decrease recorded limit |
 | [DEL_FROM_NPL](operations/del-from-npl.md) | Off-balance-sheet debt removal — closure-related controller path; accounting and initiating workflow not established |
 | [DISBURSE_LOAN](operations/disburse-loan.md) | Loan disbursement — configured voucher query; initiating workflow and voucher mapping need confirmation |
