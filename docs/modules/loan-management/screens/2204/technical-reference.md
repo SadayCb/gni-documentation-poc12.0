@@ -537,7 +537,7 @@ A23 has 129 rows with unique FIDs, spanning ten operation codes. Four rows have 
 | LEGAL_PROC | 1 | 1 |
 | WOFF | 26 | 13 |
 | UN_WOFF | 24 | 12 |
-| Total | 129 | 63 |
+| Total | 129 | 73 |
 
 These are grouped counts, not a raw export. A template is a conditional mapping from a query result group to journal fields, not an executed journal. The shared service resolves exact groups, evaluates requirements and applies downstream journal logic. No actual GL mapping, raw requirement SQL, row IDs or customer data are published. Detailed WOFF/UN_WOFF, legal and limit profiles remain in their planned groups.
 
