@@ -12,7 +12,7 @@ Select an operation to open its documentation.
 
 | Operation | Description |
 |---|---|
-| [AUTO_PAYMENT](operations/auto-payment.md) | Automatic repayment — external entry (not listed for manual selection) |
+| [AUTO_PAYMENT](operations/auto-payment.md) | Automatic loan repayment during EOD processing |
 | [CAPITALIZATION](operations/capitalization.md) | Interest capitalization — workflow not established |
 | [CHANGE_END_DATE](operations/change-end-date.md) | Change maturity |
 | [CHANGE_INT](operations/change-int.md) | Interest rate change |
