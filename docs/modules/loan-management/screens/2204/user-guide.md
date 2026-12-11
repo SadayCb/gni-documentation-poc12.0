@@ -56,7 +56,7 @@ The supplied selected-operation screenshot shows TRANCHE with document selection
 
 ## Repayment and closure — source-derived guide outline
 
-PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. Actual operation visibility depends on the configured application/operation list and applicable context and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).
+PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. A28 marks PAYMENT, WOFF_PAYMENT, LP_PAYMENT and CLOSE valid; AUTO_PAYMENT is absent from the reported application list. Actual selection depends on caller context, and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).
 
 ## Limit operations — source-derived guide outline
 
@@ -64,9 +64,14 @@ For a supported and authorized INCREASE_LIMIT or DECREASE_LIMIT operation, the c
 
 ## Schedule and restructuring — source-derived guide outline
 
-For a configured and authorized UPD_SCHEDULE, CHANGE_END_DATE or REST operation, select an eligible loan without tranche information. Review proposed schedule parameters; only fields enabled by the operation's features and field conditions can be expected to participate. Use the applicable recreate-schedule action and review the resulting preview before any authorized submission. UPD_SCHEDULE concerns schedule parameters; CHANGE_END_DATE concerns maturity; REST exposes broader proposed loan parameters. A preview is not a posted or approved restructuring. PROLONGATION, CAPITALIZATION and REST_WITH_FROZEN have no verified manual workflow in the current configuration. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring).
+For a configured and authorized UPD_SCHEDULE, CHANGE_END_DATE or REST operation, select an eligible loan without tranche information. Review proposed schedule parameters; only fields enabled by the operation's features and field conditions can be expected to participate. Use the applicable recreate-schedule action and review the resulting preview before any authorized submission. UPD_SCHEDULE concerns schedule parameters; CHANGE_END_DATE concerns maturity; REST exposes broader proposed loan parameters. A preview is not a posted or approved restructuring. PROLONGATION and CAPITALIZATION are configured valid in A28, but no verified manual workflow is established for either; REST_WITH_FROZEN is absent from the reported application list. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring).
 
 
 ## Interest and penalty — source-derived guide outline
 
-Where available and authorized, STOP_INT and STOP_PEN_INT concern proposed stop intervals, while CHANGE_INT and CHANGE_PEN_INT concern rate information. Review applicable proposed values, interval scope and plan information. INT_REDEMP and PEN_REDEMP expose amount and allocation features, but no successful waiver or accounting path has been established; a verified submission guide is not provided. See [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). No new screenshot or successful execution was supplied.
+Where available and authorized, STOP_INT and STOP_PEN_INT concern proposed stop intervals, while CHANGE_INT and CHANGE_PEN_INT concern rate information. Review applicable proposed values, interval scope and plan information. INT_REDEMP and PEN_REDEMP are invalid in the reported A28 operation list and therefore excluded by the standard validity filter. Their amount and allocation features are documented for source analysis only; no successful waiver or accounting path has been established. See [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). No new screenshot or successful execution was supplied.
+
+
+## Operation availability — configuration snapshot
+
+A28 reports 19 valid application-list candidates, two invalid and six catalog codes not listed. This is not a runtime availability or authorization test. The invalid forgiveness operations must not be presented as standard selectable actions in this configuration. Red display labels alone do not indicate inactive status. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).

@@ -13,6 +13,7 @@
 | Export date | 11 December 2026 |
 | Main user-facing pages | 2 — report; 3 — operation form; 4 — manual allocation adjustment |
 | Configured operation types | 27 distinct rows, caller 2204 |
+| Application operation-list configuration | 21 distinct codes: 19 valid, 2 invalid; 6 catalog codes absent (A28) |
 | Field metadata | 102 rows for application 2204 |
 | Runtime / accounting validation | Not performed |
 
@@ -40,7 +41,8 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A24 | LOAN_ACC_TYPES_PR extract (inline, current submission) | 32 supplied account types; configuration scope, not deployed inventory |
 | A25 | Two LOV_DEFINITIONS rows (inline, current submission) | Operation and operation-document lookup definitions |
 | A26 | Maintainer's current follow-up query results and local configuration explanation | DISBURSE_LOAN voucher lookup and PEN_INT/NPL_PEN_INT account lookup both returned no rows; reported by maintainer, not independently executed |
-| A27 | LOV_USR_ROL_APP_PROD_FNC (inline, current submission) | Operation-list function reviewed; deployed APP_TRN_LIST rows not supplied |
+| A27 | LOV_USR_ROL_APP_PROD_FNC (inline, current submission) | Operation-list function reviewed; application configuration reconciled in A28 |
+| A28 | Maintainer-supplied APP_TRN_LIST query result for application 2204 | 21 unique codes, 19 valid and 2 invalid; reported configuration snapshot, not independently executed or a runtime LOV trace |
 
 The raw source, configuration extracts and screenshots are not committed. Screenshots contain environment and customer/account information and must be sanitized before authorized publication. No credentials, session identifiers, internal host addresses, customer identifiers or real balances are reproduced.
 
@@ -57,12 +59,12 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
-| 3 | Operation configuration catalog and source-backed operation workflows | 23/27 operation source profiles documented (including configuration-only and partial profiles); supplied voucher/account/LOV metadata reconciled; missing configuration and external callers pending |
+| 3 | Operation configuration catalog and source-backed operation workflows | 23/27 operation source profiles documented (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
-The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. Deployed configuration may differ.
+The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. A28 establishes 19 configured valid operation-list candidates; 2 invalid and 6 absent catalog operations are not standard list candidates in this snapshot. Actual runtime output and authorization remain unverified. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
 
 ## Operation documentation progress
 
@@ -76,4 +78,4 @@ The catalog is not an assertion that every configured operation is selectable, a
 | Write-off and legal | 0 | 4 |
 | Total | 23 | 4 |
 
-A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management) [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) and [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
+A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation), [Stage 3.2](business-workflows.md#stage-32-payment-and-closure), [Stage 3.3](business-workflows.md#stage-33-limit-management), [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring) and [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.

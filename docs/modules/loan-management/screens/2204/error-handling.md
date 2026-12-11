@@ -95,7 +95,7 @@ These are test design, not production defects. Exact configuration and authorize
 |---|---|
 | Query-backed operation without supplied voucher templates | A26 confirms no template; verify actual upstream accounting path and generic preparation behavior |
 | Voucher group not represented by supplied account extract | A26 confirms both absent locally; verify unmatched voucher references are not emitted in local execution |
-| Operation list by role/application/product | Verify deployed APP_TRN_LIST result and authorization separately (A27 supplies function) |
+| Operation list by role/application/product | A28 supplies configured rows; compare with actual LOV output and verify authorization separately |
 | Ordinary repayment | Reconcile grouped amounts, funding, loan credit and conditional limit restoration |
 | WOFF repayment | Reconcile three template roles, normal counterpart resolution, reserve mapping and FX |
 | LP repayment | Verify ordinary vs NPL routes, payment-account currency and amounts |
@@ -123,7 +123,7 @@ A26 closes the two targeted absence checks; it does not establish the actual acc
 
 | Scenario | Verification target |
 |---|---|
-| Operation list | Compare configured valid application rows with actual LOV output; verify role/transaction authorization independently |
+| Operation list | Compare A28's 19 valid candidates with actual LOV output; verify role/transaction authorization independently |
 | Missing or multiple proposed detail rows | Check exact-row requirement in DO_NEW and error propagation |
 | Schedule-only change | Regular principal/interest amount selection; retain eligible paid/history rows; schedule and grace consistency |
 | Maturity change | Term-derived date, direct edit conditions, actual contract/facility/plan dates and maximum generated plan date |
@@ -152,3 +152,16 @@ These are static test targets; no Oracle/APEX runtime or ledger tests have been 
 | Posting and reversal | Resolve absent voucher mappings, accounting service, snapshots and plan control |
 
 Static test targets only; no runtime or accounting test performed.
+
+
+## A28 — operation-list QA supplement (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Catalog versus application list | Reconcile 27 catalog codes with 21 application rows, including 19 valid, 2 invalid and 6 absent |
+| Invalid forgiveness codes | Verify exclusion from the standard LOV; test any authorized external route separately |
+| Valid but incomplete workflows | Do not infer execution support from valid PROLONGATION or CAPITALIZATION rows |
+| Display order and styling | Verify LP_PAYMENT with NULL sort order and handling of configured HTML labels; color is not a validity flag |
+| Actual LOV versus configured candidates | Verify bind filtering, group expansion and independent transaction authorization |
+
+No runtime LOV execution, accounting test or independent database query was performed.

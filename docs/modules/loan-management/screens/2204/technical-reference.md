@@ -559,7 +559,7 @@ The family grouping is explanatory, not a replacement for ACC_TYPE_GROUP. The tw
 
 ### LOV definition reconciliation
 
-A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL_APP_PROD_FNC using FID and APP inputs. LOV_OPER_DOC_NO resolves document options through LOAN_REPORT_API.GET_LOAN_LOV_QUERY with DOC_NO and OPER_TYPE. A22 also establishes the special application-specific GET_LOAN_LOV_SQL search path with fallback to the configured definition. This closes the two lookup-definition gaps. A27 now provides the operation-selection function; deployed APP_TRN_LIST rows and caller configuration remain unavailable. The exact UI operation set cannot be inferred from the 27 metadata rows.
+A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL_APP_PROD_FNC using FID and APP inputs. LOV_OPER_DOC_NO resolves document options through LOAN_REPORT_API.GET_LOAN_LOV_QUERY with DOC_NO and OPER_TYPE. A22 also establishes the special application-specific GET_LOAN_LOV_SQL search path with fallback to the configured definition. This closes the two lookup-definition gaps. A27 provides the operation-selection function; A28 supplies the reported application-list configuration. Actual runtime LOV output, caller context and authorization remain unverified.
 
 ### Remaining integration boundaries
 
@@ -580,7 +580,7 @@ Both increase/decrease voucher queries supply zero amount while their controller
 
 The supplied LOV_USR_ROL_APP_PROD_FNC is a pipelined function with inputs P_PROD and P_APP and output LOV_CKODAD_TT. A25 passes the configured FID and APP binds to it. The name P_PROD does not establish a loan-product filter: in the active query it is compared to APP_TRN_LIST.TRN_TYPE, using the row's transaction type when the input is NULL. The actual source uses configured application identity, validity and parameter-group expansion; duplicate projected type/description/order combinations are grouped and results ordered by configured sort order then transaction type. Output rows carry code, description and NULL third attribute. The supplied function contains no separate join to a loan-product table or role table.
 
-The user-sensitive condition is application-context-specific rather than a general role authorization contract. The actual parameter-group expansion behavior depends on the external IN_LIST implementation, so NULL/empty group behavior and exact result cardinality are not established. The application list is a presentation lookup, not proof of permission to execute or approve a transaction. A27 is reviewed as a source supplement; no raw authorization predicate or deployed user/group values are published in this public repository. The remaining useful evidence is a sanitized operation-list extract for application 2204, including operation codes, descriptions, sort order and validity. This will distinguish the 27 LOAN_OPERATION_DESC records from actually configured display choices.
+The user-sensitive condition is application-context-specific rather than a general role authorization contract. The actual parameter-group expansion behavior depends on the external IN_LIST implementation, so NULL/empty group behavior and exact result cardinality are not established. The application list is a presentation lookup, not proof of permission to execute or approve a transaction. A27 is reviewed as a source supplement; no raw authorization predicate or deployed user/group values are published in this public repository. A28 supplies the requested application-list extract; the resulting catalog reconciliation is documented below. No raw export, HTML labels or user/group values are published.
 
 ## Stage 3.4 — Schedule and restructuring integration index
 
@@ -608,3 +608,24 @@ The ordinary-plan flow has distinct proposed-info (group 4), floating-rate (grou
 | PEN_REDEMP | A15 287–309; A02 695–711, 2776–2815 | [Penalty forgiveness](business-workflows.md#pen-redemp) |
 
 The rate block writes both ratios and replaces floating-rate detail (group 5); the stop block replaces all or only PEN stop detail (group 6). A14 separately restricts interest-rate editing and non-PEN stop detail. INT_REDEMP's conditional plan feature does not establish dedicated plan generation. A15/A23 contain no voucher query/template for the six operations; other accounting routes remain unverified. No raw source or configuration is published.
+
+
+## Application operation-list reconciliation (A28)
+
+The maintainer supplied the result of a read-only application-scoped APP_TRN_LIST query with operation code, display description, validity and sort order. All 21 codes are distinct and occur in the 27-code A15 catalog. Nineteen are valid, two invalid and six catalog codes absent. There are no additional application-list codes outside A15 in the supplied result. The source is a reported snapshot, not an independently executed query.
+
+| Documentation group | Valid candidates | Invalid | Absent |
+|---|---:|---:|---:|
+| Disbursement and accounts | 1 | 0 | 2 |
+| Payment and closure | 4 | 0 | 1 |
+| Limit management | 2 | 0 | 1 |
+| Schedule and restructuring | 5 | 0 | 1 |
+| Interest and penalty | 4 | 2 | 0 |
+| Write-off and legal | 3 | 0 | 1 |
+| Total | 19 | 2 | 6 |
+
+The invalid codes are INT_REDEMP and PEN_REDEMP; A27's NVL(VALID,'Y')='Y' condition excludes them. The six absent codes are DISBURSE_LOAN, CREATE_ACCOUNT, AUTO_PAYMENT, CLOSE_LIMIT, REST_WITH_FROZEN and DEL_FROM_NPL. Absence is not evidence that no other API or background path exists.
+
+The supplied result has a NULL sort order for LP_PAYMENT; Oracle ascending ordering places NULL last by default. Other rows have non-null sort orders. Some configured labels include red HTML presentation markup, including three valid schedule/restructuring candidates (PROLONGATION, REST and CAPITALIZATION) and the two invalid forgiveness codes. Color is not a validity or execution rule in A27; rendering and operational readiness are separate questions.
+
+The 19 valid codes are candidates, not a guarantee of exactly 19 runtime LOV results. Actual P_PROD filtering, parameter-group expansion via IN_LIST, caller context, and runtime authorization still require verification. Loan eligibility in the subsequent document lookup is a separate condition. No user/group identities, raw label markup, or row-level configuration export is published.

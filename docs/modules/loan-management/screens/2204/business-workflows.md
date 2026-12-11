@@ -6,7 +6,7 @@
 
 ## Configuration-driven operations
 
-The supplied LOAN_OPERATION_DESC extract for TRN_CALLER 2204 contains 27 unique operation codes. The functional grouping below is a documentation classification, not a stored grouping or a verified execution order. The existence of a metadata row is not evidence of UI availability.
+The supplied LOAN_OPERATION_DESC extract for TRN_CALLER 2204 contains 27 unique operation codes. The functional grouping below is a documentation classification, not a stored grouping or a verified execution order. The existence of a metadata row is not evidence of UI availability. A28 reconciles the catalog to the reported application operation-list configuration: 19 valid, 2 invalid, 6 absent. See [application operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
 
 | Group | Operation codes | Count |
 |---|---|---:|
@@ -299,7 +299,7 @@ This describes the controller's normal insertion/update path; it does not prove 
 
 ## Stage 3.4 — Schedule and restructuring
 
-**Evidence:** A15 345–347, 445–463, 512–529, 662–685; A02 739–965, 1142–1209, 1459–2274 (selected relevant plan branches), 2409–2579, 2593–2655, 2924–2958; A14 field configuration; A23 voucher register. A27 establishes operation-list lookup logic, not the deployed list. Shared API links refer to previously published documentation and are not a new audit of older package source. These profiles are static: three have explicit features and ordinary-plan paths; three are partial/configuration-only.
+**Evidence:** A15 345–347, 445–463, 512–529, 662–685; A02 739–965, 1142–1209, 1459–2274 (selected relevant plan branches), 2409–2579, 2593–2655, 2924–2958; A14 field configuration; A23 voucher register. A27 establishes operation-list lookup logic; A28 provides the reported application-list snapshot. Shared API links refer to previously published documentation and are not a new audit of older package source. These profiles are static: three have explicit features and ordinary-plan paths; three are partial/configuration-only.
 
 | Operation | Features | Operation-specific lookup | Voucher query / templates | EOD | Delete control | Plan control |
 |---|---:|---|---|---|---|---|
@@ -310,7 +310,7 @@ This describes the controller's normal insertion/update path; it does not prove 
 | CAPITALIZATION | 0 | Absent | None / 0 | N | Y | Y |
 | REST_WITH_FROZEN | 0 | Absent | None / 0 | N | Y | Y |
 
-All six lack a configured voucher query in A15 and corresponding templates in A23. This is not proof of no financial effects through another controller or service. PLAN_CONTROL=Y is a configured flag, not evidence of successful validation. Actual operation visibility is not established without the APP_TRN_LIST configuration.
+All six lack a configured voucher query in A15 and corresponding templates in A23. This is not proof of no financial effects through another controller or service. PLAN_CONTROL=Y is a configured flag, not evidence of successful validation. A28 marks five operations in this group valid, with REST_WITH_FROZEN absent. Actual LOV output and execution remain unverified.
 
 ### Shared feature-driven plan mechanism
 
@@ -350,17 +350,17 @@ SET_MULTI_ITEM initializes current and proposed information, uses the broader pr
 <a id="prolongation"></a>
 ### PROLONGATION — Partial controller profile
 
-A15 contains the operation label but no feature JSON, document lookup or voucher query. SET_MULTI_ITEM includes PROLONGATION in the group that initializes header amount using GET_LOAN_AMOUNT TOTAL (A02 2572–2579). No separate maturity-update feature is supplied and it is absent from the explicit ordinary-plan generation operation list. No dedicated application branch establishes a maturity extension. Do not equate this row with CHANGE_END_DATE. Actual upstream usage and active status remain unverified.
+A15 contains the operation label but no feature JSON, document lookup or voucher query. SET_MULTI_ITEM includes PROLONGATION in the group that initializes header amount using GET_LOAN_AMOUNT TOTAL (A02 2572–2579). No separate maturity-update feature is supplied and it is absent from the explicit ordinary-plan generation operation list. No dedicated application branch establishes a maturity extension. Do not equate this row with CHANGE_END_DATE. A28 marks this operation valid in the application list, but actual upstream usage and executable behavior remain unverified.
 
 <a id="capitalization"></a>
 ### CAPITALIZATION — Partial controller profile
 
-A15 contains a named operation row with no feature JSON, document lookup or voucher query. A02 includes a conditional proposed-information calculation that adds interest to principal and sets proposed interest to zero (2468–2474). That code is nested inside NEW_INFO, which the supplied row does not enable. The separate TOTAL amount initialization includes CAPITALIZATION. The source does not establish that this proposed calculation is reachable in the checked configuration, nor that it posts a principal/interest transfer. No explicit capitalization plan-generation or application branch was identified. Confirm intended caller and current configuration before documenting executable steps.
+A15 contains a named operation row with no feature JSON, document lookup or voucher query. A02 includes a conditional proposed-information calculation that adds interest to principal and sets proposed interest to zero (2468–2474). That code is nested inside NEW_INFO, which the supplied row does not enable. The separate TOTAL amount initialization includes CAPITALIZATION. The source does not establish that this proposed calculation is reachable in the checked configuration, nor that it posts a principal/interest transfer. No explicit capitalization plan-generation or application branch was identified. A28 marks this operation valid in the application list; confirm intended caller and executable behavior before documenting steps.
 
 <a id="rest-with-frozen"></a>
 ### REST_WITH_FROZEN — Configuration-only profile
 
-A15 supplies the label without features, operation-specific document lookup or voucher query. No dedicated controller branch was identified in the current A02. It is not among the explicitly recognized tranche-enabled operations. A24 contains frozen-interest/frozen-penalty account types, but that does not establish use of these accounts by REST_WITH_FROZEN. No manual guide, accounting effect or new-plan behavior is verified. An upstream restructuring implementation or current operation-list configuration is needed to establish its actual status.
+A15 supplies the label without features, operation-specific document lookup or voucher query. No dedicated controller branch was identified in the current A02. It is not among the explicitly recognized tranche-enabled operations. A24 contains frozen-interest/frozen-penalty account types, but that does not establish use of these accounts by REST_WITH_FROZEN. No manual guide, accounting effect or new-plan behavior is verified. A28 confirms absence from the reported application list; an upstream restructuring implementation is needed to establish actual usage.
 
 ### Proposed-information lifecycle
 
@@ -395,7 +395,7 @@ This describes the three configured ordinary-plan profiles, with each step subje
 | INT_REDEMP | 6 | Present | None / 0 | N | Y | Y |
 | PEN_REDEMP | 5 | Present | None / 0 | N | Y | Y |
 
-All six select open B/C contracts. The stop and rate-change lookups exclude LZ; STOP_INT also requires no tranche information. The redemption lookups require an open account with nonzero net balance in their respective account groups. No corresponding voucher query or template is supplied; no authorization or accounting outcome is inferred.
+All six select open B/C contracts. The stop and rate-change lookups exclude LZ; STOP_INT also requires no tranche information. The redemption lookups require an open account with nonzero net balance in their respective account groups. No corresponding voucher query or template is supplied; no authorization or accounting outcome is inferred. A28 marks the four stop/rate operations valid and both redemption operations invalid in the application list.
 
 ### Shared rate, stop and plan mechanisms
 
@@ -433,4 +433,4 @@ The lookup requires nonzero balance in an open INT, INT_TRS, OVD_INT or INT_VIRT
 
 The lookup requires nonzero balance in an open PEN-group account, not a particular account-type identifier. Features: PYMT_INFO, TRN_AMOUNT, KRD2204_2, KRD2204_2_PYMT and OPEN_ALLOCATE. No ordinary-plan or payment-account feature is configured. Generic allocation does not establish debt reduction. Write-off validation permits it, but the tranche application branch does not list it as supported. A24/A26's absent penalty-interest types do not prove all PEN-group balances are absent. Actual debt reduction and counteraccount mapping are unverified.
 
-The four parameter/stop profiles establish conditional controller behavior; two forgiveness profiles establish selection and allocation configuration only. Posting, reversal, exact visibility and runtime behavior remain pending. The next group is write-off and legal operations.
+The four parameter/stop profiles establish conditional controller behavior; two forgiveness profiles establish selection and allocation configuration only. Both forgiveness codes are invalid in A28 and excluded by the standard validity filter. Posting, reversal, actual LOV output and runtime behavior remain pending. The next group is write-off and legal operations.
