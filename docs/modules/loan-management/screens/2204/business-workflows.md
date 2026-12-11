@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -508,3 +508,36 @@ Page 3 initializes one header and seven detail collections for the transaction. 
 ## Stage 4.4 — Header persistence boundary
 
 The header collection passes the operation record to the persistence package. Insert, update, delete and read target the header log view, not the permanent loan or accounting tables. An optional original checksum is compared before an update. A mismatch raises an application error; an approved retry/reload workflow must be confirmed rather than assuming an automatic merge. The persistence package itself has no explicit transaction completion statement. The collection layer's explicit commits and the broker's transaction processing remain distinct boundaries. Saving a header does not prove that the operation was approved, applied or booked. See [header persistence reference](technical-reference.md#stage-44-header-persistence).
+
+
+## Stage 4.5 — Operation lifecycle and approval boundary
+
+### New operation and amendment
+
+```mermaid
+flowchart TD
+  A["Page 2: operation list"] --> B{"New or existing?"}
+  B -->|New| C["Page 3: CREATE_MAIN"]
+  B -->|Existing| D["Page 3: INIT"]
+  C --> E["Transaction context and collections"]
+  D --> E
+  E --> F["Applicable lock and record checks"]
+  F --> G["Enter or review operation data"]
+  G --> H["Dynamic fields, allocation and plan preview"]
+  H --> I["Client checks and confirmation"]
+  I --> J["CREATE or SAVE request"]
+  J --> K["Stage header and current/proposed data"]
+  K --> L["WriteDB: header then detail apply"]
+  L --> M["Transaction broker handoff"]
+  M -.-> N["Broker workflow / approval: not verified"]
+  N -.-> O["Controller validation and application entry points"]
+  M --> P["Normal APEX return to operation list"]
+```
+
+Solid edges describe the supplied page flow, subject to request conditions and successful completion. Dotted edges identify an external workflow boundary, not a confirmed invocation sequence. User confirmation in the form is not financial approval. Page 2 displays operations for the logical business date; it is not a complete historical register in the supplied query.
+
+### Controller application and deletion
+
+The controller's VALIDATE request prepares eligible journal data and documents, then returns before the main application passes. The non-VALIDATE path applies operation changes, books when applicable, creates history and closes or deletes the transaction in the broker. For closure operations booking precedes account closure; deletion applies erasure/reversal hooks in operation-dependent order. These entry-point contracts are established independently of the APEX broker handoff. The actual approval event that invokes application, authorization policy, rejection workflow and durable commit are not demonstrated by the supplied sources.
+
+Page 3 DELETE is a distinct submission: stage header and available detail deletions, apply changes, hand off to the broker, then return to page 2 if normal processing succeeds. Cancellation is not equivalent to reversing an executed operation. The export declares both a navigation-only Cancel button and request-conditioned cancellation/lock-release processes; the actual client/framework path connecting them requires verification. See [transaction lifecycle reference](technical-reference.md#stage-45-transaction-lifecycle).

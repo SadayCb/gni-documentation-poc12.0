@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -978,3 +978,72 @@ A11 contains no explicit COMMIT, ROLLBACK, SAVEPOINT, autonomous transaction dec
 | Refresh | CREATE_COLL reload | Current view projection and renewed checksum |
 
 The supplied A13 header implementation does not directly use either GET overload; their independent caller inventory remains open. The seven detail collection/controller paths do not establish the seven detail persistence implementations. Stage 4.5 will consolidate the observed APEX-to-broker lifecycle and distinguish validation, saving, approval, posting, erasure and commit boundaries. Actual runtime concurrency and financial outcomes remain unverified.
+
+
+## Stage 4.5 — Transaction lifecycle
+
+**Evidence:** A01 (full application export, directly reopened), A02 (main body, directly reopened), A03 and A04–A13 (previously reconciled interface/controller/persistence review), A14/A15/A28 (previous configuration review). A01 and A02 establish the page and controller boundaries, not the internal TRN_BROKER dispatch chain. No broker source, approved workflow-state matrix or execution trace was supplied.
+
+### 4.5.1 Report and transaction entry
+
+Page 2's report (A01 21260–21300) reads header and MAIN account detail for the current logical business date, with an outer join by header FID/detail FK. Multiple matching details can affect report cardinality; the view and keys remain unverified. The detail link (21351) passes PK, TX_FID and the report's INIT request to page 3. The add control (21691–21701) redirects to page 3 with CREATE_MAIN. The report exposes transaction and workflow state information; it is not evidence of a complete approval mechanism. The logical date is obtained through the application framework rather than the client calendar.
+
+### 4.5.2 Page 3 request and process matrix
+
+| Request / event | Export-observed behavior | Evidence (A01) |
+|---|---|---|
+| CREATE_MAIN | Initialize application/form context, clear PK and sequence, obtain a transaction identifier, create eight collections | 25130–25211 |
+| INIT | Initialize context, set existing-row sequence, obtain transaction identifier if missing, create collections, request amendment/erasure lock, perform record check | 25130–25263 |
+| VIEW / RVIEW / RINIT | Same configured initialization and collection processes; record check; no INIT-only lock process in this declaration | 25130–25263 |
+| CREATE / SAVE | Header and groups 3/4 UPSERT, WriteDB, normal redirect to page 2 | 24919–25008, 25071–25119, 23372–23382 |
+| DELETE | Stage deletion of header and seven detail groups, WriteDB, delete-button cache reset, normal page 2 redirect | 25014–25130, 23372–23382 |
+| CANCEL | A request-conditioned detail deletion-marking process exists, but the visible Cancel button redirects to page 2 without an explicit CANCEL request | 23303–23314, 25014–25065 |
+| CREATE_D2 | After-processing branch to page 4 with transaction and allocation context | 23364–23371 |
+
+The exact framework semantics of RVIEW/RINIT and the origin of CREATE_D2 are not established solely by the declared branches. CREATE_D1 appears in a local WriteDB guard but is not in its declared request list. The export's button conditions distinguish create, amend, delete and read-only contexts through broker predicates (23287–23361). These conditions describe intended presentation; independent server authorization must be established. Page 3 EDIT_KONTROL checks the selected record and sets view mode for the delete-only context. The implementation of the associated framework checks and their runtime enforcement are not supplied. No internal authorization predicates or sensitive identifiers are reproduced here.
+
+### 4.5.3 Page processing and form submission
+
+| Phase | Sequence | Observed process |
+|---|---:|---|
+| BEFORE_HEADER | 1 | Create New Tx: initialize application context, FORM_REQUEST and TX_FID |
+| BEFORE_HEADER | 10 | Create Collection: header plus groups 1–7 |
+| BEFORE_HEADER | 20 | Lock Record: INIT only |
+| BEFORE_HEADER | 110 | EDIT_KONTROL: VIEW/RVIEW/INIT/RINIT |
+| AFTER_HEADER | 10 | Native form fetch from header collection view using PK/FID |
+| AFTER_HEADER | 20 | Read group 3 current information |
+| AFTER_HEADER | 30 | Read group 4 proposed information |
+| AFTER_SUBMIT | 20 | Update: CREATE/SAVE stage header plus groups 3/4 |
+| AFTER_SUBMIT | 30 | Delete: DELETE/CANCEL stage deletion |
+| AFTER_SUBMIT | 40 | WriteDB: CREATE/SAVE/DELETE persist all groups and call broker |
+| AFTER_SUBMIT | 100 | Clear page cache on configured delete button |
+| AFTER_PROCESSING | 1 / 11 | Branch for CREATE_D2 / normal CREATE,SAVE,DELETE |
+
+A01 21784–21809: CREATE/SAVE invoke the page confirmation helper, which attempts to finish active editable-report rows, checks the client validation list and requests confirmation before calling AJAXSubmit. Completion and order of asynchronous client edits, error handling and the shared AJAXSubmit implementation require runtime review; the dialog is not an approval decision. CREATE_SCHE is a dynamic-action button, not a final submission. The Stage 2 field/LOV trace establishes the server-side dynamic processing boundary. No external client library was audited in this substage.
+
+### 4.5.4 Save-to-broker handoff
+
+A01 25071–25119 establishes this sequence for WriteDB: enqueue relevant header identifiers, apply header collection, obtain PK into P3_FID/master context, apply detail groups 1 through 7 with that master context, then invoke TRN_BROKER.STARTTX. The header's explicit commit (A13, Stage 4.3) is before later detail applies. Actual overall save atomicity and error recovery are not established. The implementation of the detail collection/persistence routines is still missing. Normal successful processing branches to the report; that redirect is not proof of accounting completion. The broker call in the page is distinct from KRD2204_0_API.STARTTX, which registers a header view (A02 595–602); the intervening dispatch is not inferred from similarly named methods.
+
+### 4.5.5 Independent controller execution contract
+
+| Boundary | Source-confirmed behavior (A02) |
+|---|---|
+| STARTTX | Register header log view with broker (595–602) |
+| INIT | Load header/group 2 persisted data; initialize loan and summary context (604–640) |
+| JUSTDOIT: VALIDATE | Validate headers, conditionally prepare journal data, invoke form-close documents, return (1338–1359) |
+| JUSTDOIT: other request | Run two application/booking/erasure passes according to transaction argument and operation type (1360–1420) |
+| History and post-processing | Create loan history, applicable overdue correction and after-transaction documents (1421–1457) |
+| ENDPROCESS | Set broker state DELETED for deletion or CLOSED otherwise (1329–1336) |
+
+See [Stage 4.1](#stage-41-main-controller) for the full two-pass sequence, errors and caller distinctions, and [Stage 4.2](#stage-42-detail-controllers) for independent detail-controller hooks. VALIDATE is not side-effect-free. CLOSED is a reported broker state, not proof that a durable database commit has occurred; nor does it always mean a loan contract is closed. The source does not establish when the broker invokes these entry points, which approvals are required, whether every operation uses the same process, or the final transaction owner. APEX button confirmation and financial approval are separate concepts.
+
+### 4.5.6 Manual allocation and cancellation
+
+A01 25265–25702: page 4 reads group 2 collection rows in configured payment-order sequence, presents manual allocation data, and uses a SAVE control labelled Close. The SET_ALL action changes a page item; its downstream processing depends on framework behavior. The declared SAVE/CLOSE branch targets page 30 with CREATE_D2 (despite a different descriptive branch name). Page 30 invokes a report-refresh helper and contains shared parent report refresh logic (26120–26184). This is an auxiliary UI path, not an independently verified persistence or posting path. The exact runtime route and calculation effects must be tested.
+
+A01 21727–21755 declares page 2 lock release for CANCEL, followed by unconditional clearing of transaction/form context. The page 3 visible Cancel button's URL does not explicitly carry that request; the actual release path requires framework/runtime evidence. Page 3's DELETE/CANCEL staging condition does not make a navigation-only cancellation a database erasure. Do not infer release, rollback or completed deletion from the button label alone.
+
+### 4.5.7 Evidence boundary for internal review
+
+To complete the workflow contract, the remaining evidence is an authorized broker dispatch/approval trace or relevant workflow source, the approved role/state transition matrix, detail collection/persistence contracts, view/trigger and lock behavior, and a representative synthetic transaction trace covering successful and failed validation, save, approval, application, deletion and cancellation. Exact workflow policies and accounting effects should be confirmed with internal owners before sign-off. No runtime tests or database mutations were performed. Stage 4.6 will map shared APIs and their responsibility boundaries; it will not presume that unavailable implementations have been reviewed.

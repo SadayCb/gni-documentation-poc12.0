@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -100,3 +100,13 @@ Form changes are staged in APEX collections; saving invokes a separate persisten
 ## Concurrent changes and saved operation information
 
 The header persistence layer compares an original checksum during the normal checksum-enabled collection update path. A concurrent-change error means the saved information should be reviewed and reloaded through the approved workflow before retrying; the exact UI recovery steps remain unverified. A successful header save is distinct from financial completion. See [header persistence boundary](business-workflows.md#stage-44-header-persistence-boundary).
+
+
+## Creating, amending and reviewing an operation — source-derived flow
+
+1. From the operation list, use the add control for a new operation or open an existing row where authorized.
+2. Select the operation type and eligible loan, complete applicable fields and review the generated allocation or repayment-plan preview.
+3. Use Create or Apply as applicable; the form presents a confirmation prompt after client-side checks.
+4. On successful normal page processing, the application returns to the operation list. Confirm the transaction's actual workflow state through the approved business process before treating it as completed.
+
+A confirmation prompt or return to the report does not establish approval or posting. The supplied export does not establish the actual approval screen, rejection path or exact cancellation/lock-release behavior. Delete is a separate controlled action and is not interchangeable with cancellation. The manual allocation screen stages account details and has a Close-labelled SAVE control; no independent financial posting is established. See [operation lifecycle](business-workflows.md#stage-45-operation-lifecycle-and-approval-boundary). These steps are based on source, not a demonstrated successful end-to-end execution.

@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -60,7 +60,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
-| 4 | Controller, collection and transaction lifecycle; shared API links | In progress: 4.1–4.4 static review complete for main/detail controllers, header collection and header persistence; detail collection/persistence internals, end-to-end workflow and shared integration remain open |
+| 4 | Controller, collection and transaction lifecycle; shared API links | In progress: 4.1–4.5 static review complete for supplied controllers, header collection/persistence and observed APEX/controller lifecycle; broker orchestration, detail collection/persistence internals and shared integration remain open |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
@@ -89,7 +89,7 @@ A profile is a static source-derived operation description, not a runtime certif
 | 4.2 | Detail controllers (A04–A10) | [Static review complete](technical-reference.md#stage-42-detail-controllers) |
 | 4.3 | Header collection management (A13; A01/A11 integration) | [Static review complete for header](technical-reference.md#stage-43-header-collection-management); detail collection bodies not supplied |
 | 4.4 | Header persistence (A11/A12) | [Static review complete for header](technical-reference.md#stage-44-header-persistence); detail persistence and log-view DDL not supplied |
-| 4.5 | End-to-end transaction lifecycle | Pending |
+| 4.5 | Observed end-to-end transaction lifecycle (A01/A02/A04–A13) | [Static boundary map complete](technical-reference.md#stage-45-transaction-lifecycle); approval/broker internals unverified |
 | 4.6 | Shared-service integration | Pending |
 
 These substages are a proposed review structure, not a verified runtime implementation. Stage 4.1 directly reopens the current December 11 controller body and specification. Runtime test evidence, framework implementations and formal business/accounting approval remain outstanding.
@@ -99,3 +99,5 @@ Stage 4.2 directly reopens A04–A10 and cross-checks their data responsibilitie
 Stage 4.3 directly reopens A13, A01 and relevant A11 routines. A16 is retained as a previously recorded inline view reference, not a newly retrieved full definition. The seven detail collection packages are distinct from A04–A10 detail controllers; their bodies and specifications are not supplied. The next review is header persistence (4.4).
 
 Stage 4.4 directly reopens A11/A12 and checks their header collection integration against A13/A01. The header persistence interface and body reconcile at source level. The underlying log-view definition, triggers, constraints, key generation and detail persistence implementations remain unavailable; actual concurrency and transaction outcomes are not certified. The next substage is the end-to-end transaction lifecycle (4.5).
+
+Stage 4.5 directly reopens A01 and A02, integrating the preceding header/detail review results. The APEX submission-to-broker handoff and controller entry contracts are separately established; the intervening broker dispatch, approval policy, lock implementation and final commit/rollback contract remain unverified. No assumption is made that CREATE/SAVE automatically approves or posts an operation. The next substage is shared-service integration (4.6).

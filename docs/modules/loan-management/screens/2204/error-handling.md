@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 4.4 (header persistence; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 4.5 (transaction lifecycle; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -255,3 +255,21 @@ The normal CREATE_COLL, DROP_COLL and APPLY_CHANGES routines explicitly commit; 
 | End-to-end persistence | Distinguish header save, detail save, broker validation, approval and posting |
 
 No runtime tests or database mutations were performed. A11/A12 were directly reviewed; physical schema, view DDL, triggers, key generation, detail persistence contracts and actual lock/rollback behavior remain open. Detailed concurrent-edit and diagnostic tests belong to authorized internal review.
+
+
+## Stage 4.5 — Transaction lifecycle QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| New and existing entry | Logical-date report, CREATE_MAIN/INIT, transaction and row identities |
+| Read/view modes | Approved request semantics and independent authorization |
+| Form confirmation | Required fields, editable-row completion, client errors and successful submit |
+| Plan/allocate preview | Distinguish staged calculation, manual allocation return and persisted data |
+| Multi-group save | Header/detail linkage, successful save, failure handling and transaction boundaries |
+| Broker handoff | Actual registered controllers, dispatch order and request contract |
+| Approval/rejection | Approved workflow matrix, roles and transition trace; distinguish user confirmation |
+| Application and accounting | Controller validation, application order, posting, history and durable completion |
+| Delete and cancel | Authorized erasure, normal navigation, lock release and pending versus applied transaction behavior |
+| Error recovery | Validation failure, save failure, posting failure and retry/reload through approved procedure |
+
+These scenarios are proposed internal QA cases, not executed tests or a certified approval workflow. Broker source and approved process evidence remain outstanding. The current public documentation contains derived summaries only, not raw workflow/security configurations or customer data.
