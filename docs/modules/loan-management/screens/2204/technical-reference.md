@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -507,3 +507,13 @@ flowchart TD
 ```
 
 The two SET_MULTI_ITEMS labels denote different entry points: the APEX on-demand event process and the GLBL_LOV search procedure. The field event flow is confirmed by A01 and A22; the special document-search path is confirmed by A22 and A20. Actual URA_APPLICATION mapping, LOV_DEFINITIONS, shared metadata, external EVAL_IF/context evaluation, client code and runtime fixtures remain missing. This review does not expand the publication scope to raw framework code or internal configuration. Stage 3 operation-by-operation analysis remains pending.
+
+## Stage 3.1 — Operation integration index
+
+| Operation | Current source trace | Shared reference |
+|---|---|---|
+| DISBURSE_LOAN | A15 348–366; common A02 transaction lifecycle | [Disbursement profile](business-workflows.md#disburse-loan) |
+| TRANCHE | A15 553–604; A02 642–726, 925–1022, 1459–2274, 2350–2361, 2775–2815 | [Tranche profile](business-workflows.md#tranche) |
+| CREATE_ACCOUNT | A15 888; A02 642–726, 1195–1243 | [Account creation profile](business-workflows.md#create-account) |
+
+The voucher projection is distinct from the actual debit/credit configuration. The exact LOAN_OPERATION_VOUCHER and account creation parameter rows have not been supplied. The general controller and collection lifecycle remains a later review stage.

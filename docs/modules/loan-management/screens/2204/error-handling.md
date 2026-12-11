@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -72,3 +72,19 @@ A20/A21 source review is static. Sensitive diagnostic and authorization details 
 | Rule and callback failures | Verify diagnostics, empty/partial responses, client behavior and transaction validation |
 
 A22 resolves server-side framework source gaps; runtime behavior, external evaluator and client-side controls remain unverified.
+
+## Stage 3.1 — proposed operation QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Initial disbursement vs subsequent tranche | Confirm entry caller and operation selection, header/detail and authorized product eligibility |
+| TRANCHE amount and loan eligibility | Verify amount, permitted loan state, limit controls and failure response end to end |
+| TRANCHE payment currency | Verify payment-account compatibility and header/facility fallback |
+| Standard vs tranche-enabled plan | Reconcile preview, persisted plan and tranche master/history effects |
+| Initial disbursement commission | Verify schedule prerequisites, total and residual, commission metadata and maturity handling |
+| BY_RANGE interest commission | Reconcile computed input with actual voucher mapping |
+| CREATE_ACCOUNT selected types | Verify account configuration, output metadata and no-candidate/duplicate cases |
+| Voucher mapping | Reconcile template direction, conditions, amounts and FX with authorized accounting fixtures |
+| Validation vs final application | Verify no premature final posting, history, rollback/recovery and caller-specific plan control |
+
+These are test design, not production defects. Exact configuration and authorized runtime execution remain necessary.

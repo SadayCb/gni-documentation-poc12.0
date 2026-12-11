@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -49,3 +49,7 @@ The loan-schedule region reads the current operation's staged KRD2204_1 collecti
 ## Document lookup and dependent field changes
 
 The operation-document search is configured specifically for application 2204. It can use the selected operation's loan lookup rules, with the configured default lookup as fallback. Search results are limited to 100 rows per response. Field events can recalculate required/read-only/disabled masks and refresh related controls; exact visual behavior depends on client interpretation and operation configuration. These are source-observed mechanics, not confirmation of authorization or successful transaction execution.
+
+## TRANCHE — observed entry context
+
+The supplied selected-operation screenshot shows TRANCHE with document selection, operation amount, account information, current/payment account, balances and loan schedule. Start from the report's add action, choose the operation and an eligible document, review the amount and payment account, and review the applicable tranche, commission and plan information. The observed screen contains a Create action, but no successful submission or approval was demonstrated. See [TRANCHE business profile](business-workflows.md#tranche) for conditional behavior. Detailed submission and recovery instructions await verified workflow evidence. No manual guide is asserted for DISBURSE_LOAN or CREATE_ACCOUNT because their upstream entry and UI availability are not verified.

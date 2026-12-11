@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -55,12 +55,110 @@ Trace every configured operation through metadata, dynamic field behavior, docum
 
 ## Dynamic interaction prerequisites
 
-The operation/document selection and allocation events are now traced in [Technical Reference — Dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration). A configured operation's existence alone does not establish that a user can select it or that each feature is active. The detailed 27-operation review is the next stage.
+The operation/document selection and allocation events are now traced in [Technical Reference — Dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration). A configured operation's existence alone does not establish that a user can select it or that each feature is active. The detailed operation review has begun below.
 
 ## Feature and lookup evaluation — confirmed source behavior
 
-The current LOAN_REPORT_API Body (A20) establishes the operation feature evaluator and loan lookup helper behavior. Multi-feature conditions are not general OR expressions: literal Y returns immediately; other values update the local result and continue. Missing configuration or evaluation errors can return FALSE. The two operation LOV helpers distinguish new-entry from existing-document view context and have different return contracts. See [supplemental review](technical-reference.md#supplemental-review-feature-evaluator-and-editable-reports). Operation-level eligibility and the 27-operation review remain pending.
+The current LOAN_REPORT_API Body (A20) establishes the operation feature evaluator and loan lookup helper behavior. Multi-feature conditions are not general OR expressions: literal Y returns immediately; other values update the local result and continue. Missing configuration or evaluation errors can return FALSE. The two operation LOV helpers distinguish new-entry from existing-document view context and have different return contracts. See [supplemental review](technical-reference.md#supplemental-review-feature-evaluator-and-editable-reports). Operation-level eligibility is now being documented by group.
 
 ## Confirmed server-side operation selection
 
-The current GLBL_LOV Body (A22) confirms that the application 2204 LOV_OPER_DOC_NO search resolves operation-specific SQL through LOAN_REPORT_API.GET_LOAN_LOV_SQL, falling back to the configured LOV definition. A selected document then participates in the field-event dispatcher, configured controller callback and dynamic mask evaluation. These are separate search and event paths. See [GLBL_LOV server-side framework](technical-reference.md#supplemental-review-glbl_lov-server-side-framework) for the verified source trace and remaining deployment requirements. The 27 individual operation reviews remain pending.
+The current GLBL_LOV Body (A22) confirms that the application 2204 LOV_OPER_DOC_NO search resolves operation-specific SQL through LOAN_REPORT_API.GET_LOAN_LOV_SQL, falling back to the configured LOV definition. A selected document then participates in the field-event dispatcher, configured controller callback and dynamic mask evaluation. These are separate search and event paths. See [GLBL_LOV server-side framework](technical-reference.md#supplemental-review-glbl_lov-server-side-framework) for the verified source trace and remaining deployment requirements. The first three operation profiles are documented below.
+
+
+## Stage 3.1 — Disbursement and account creation
+
+**Scope:** current A15 operation extract (DISBURSE_LOAN 348–366, TRANCHE 553–604, CREATE_ACCOUNT 888), A02 main-controller Body and the already-reviewed A14/A20/A22 UI mechanism. Shared API links refer to existing POC 11.0-derived documentation in this repository; no older source file is substituted. Voucher queries are summarized as input projections, not executable SQL. Exact debit/credit voucher templates, deployed account-creation rules and upstream callers are not provided. The three profiles are statically documented at this level; accounting and runtime certification are pending.
+
+### Configuration comparison
+
+| Attribute | DISBURSE_LOAN | TRANCHE | CREATE_ACCOUNT |
+|---|---|---|---|
+| Business label | Kreditin verilməsi | Kreditin təkrar verilməsi | OAPI account creation |
+| VOUCHER_QUERY | Present | Present | Empty |
+| QUERY_RESULT_TYPE | SINGLE_ROW | SINGLE_ROW | Empty |
+| APEX_CONDITIONS | Empty | Seven features | Empty |
+| LOAN_LOV_QUERY | Empty | Present | Empty |
+| IS_EOD_OPER_YN | N | N | Y |
+| DELETE_CONTROL | Y | Y | N |
+| PLAN_CONTROL | Y | Y | Y |
+
+The flags are configuration values, not a direct authorization or caller contract. In particular CREATE_ACCOUNT's label refers to OAPI, but its EOD flag alone does not prove an actual scheduled execution. A blank operation-specific lookup can fall back to a configured LOV search; neither an operation row nor a default lookup establishes usable UI execution.
+
+<a id="disburse-loan"></a>
+### DISBURSE_LOAN — Initial loan disbursement
+
+**Purpose and entry boundary.** The supplied row describes initial disbursement. It has voucher metadata but no operation-specific field features or loan lookup query. This differs from TRANCHE, for which the current screenshots and field rules provide an actual observed selection state. No DISBURSE_LOAN-specific branch is found in the active 2204 DO_NEW tranche creation or ordinary-plan creation logic. The origin of the header, initial loan/facility creation and authorized invocation must be established from the upstream disbursement source, not inferred from the operation name.
+
+**Voucher input.** The configured query reads the operation header, linked loan contract and facility by document and transaction. It supplies loan branch/customer/main-account coordinates, operation amount and rate-converted local amount, facility payment-account coordinates, a localized description, loan type and limit/counter-account information. The configured query has SINGLE_ROW result type. It does not itself post or determine debit/credit direction; those roles are selected by the configured voucher mapping. See [create_journal_entries](../../loan-api/api-reference.md#create-journal-entries). In contrast to TRANCHE, the payment coordinates come from the facility rather than a header-level override.
+
+**2204 execution scope.** Where this operation reaches the ordinary controller pipeline, JUSTDOIT initializes and validates the transaction, calls DO_NEW for applicable insertion/update processing, then BOOK_NEW and history finalization. DO_NEW stages common additional metadata and delegates configured account creation, but the supplied operation metadata has no ordinary schedule feature. The tranche-specific disbursement mutation described below does not apply to DISBURSE_LOAN. The controller's supported-operation dispatch for tranche-enabled loans must be reconciled with the upstream caller; do not present this route as an approved way to originate every loan.
+
+**Evidence needed:** the actual initial-disbursement entry point (including the relevant 2201 or other caller if applicable), associated header construction, voucher templates and product/account configuration. No successful initial-disbursement transaction is demonstrated in the supplied screenshots.
+
+<a id="tranche"></a>
+### TRANCHE — Loan or tranche disbursement
+
+**Purpose and document eligibility.** The operation represents disbursement against a loan contract. The selected-operation screenshot establishes that TRANCHE is displayed on page 3 in at least one observed context. The configured loan selection considers open contracts, loan status and permitted combinations of loan type and disbursement status; it is not a general lookup of every loan. The operation-specific query is used by the current 2204 document-search path. Exact selection and validation must be verified against the deployed definitions and authorized fixtures, including initial and subsequent disbursement.
+
+**Feature register (all seven configured features).**
+
+| Feature | Configured behavior |
+|---|---|
+| PYMT_INFO | Y — payment/operation detail context |
+| PYMT_ACC | Y — payment-account controls |
+| TRN_AMOUNT | Y — transaction amount |
+| NOT_ALLOCATED_TRN_AMOUNT | Y — transaction amount is not an allocated repayment |
+| KRD2204_1 | Enabled for loans without tranche-level information |
+| KRD2204_2 | Y — account balance/detail region |
+| TRANCHE | Enabled for tranche-information loans |
+
+Other feature keys are not defined in this supplied row. The feature evaluator described in the Technical Reference determines runtime values. The current and proposed loan-information regions are not assumed to be enabled merely because loan context is loaded.
+
+**Form defaults and amount.** Document selection sets standard allocation and initializes operation description. For the applicable loan types the offered amount is assigned as the initial operation amount. Facility payment coordinates populate the form; the currency compatibility check participates in account selection. The amount-change handler computes range-based interest commission when the loan uses BY_RANGE. The account-detail helper receives zero as the allocation amount because NOT_ALLOCATED_TRN_AMOUNT is active. This is not a zero disbursement: the operation header retains the requested amount independently of the repayment-allocation calculation. Commission schedule, tranche type and term remain subject to the metadata gates described in the field register. See A02 2350–2361, 2572–2592, 2775–2815 and A14.
+
+**Validation.** A02 VALIDATE_ROW (642–726) checks the loan lookup result, requires valid portfolio context and rejects nonpositive TRANCHE amounts. Write-off status has separate operation restrictions. This routine is not a complete limit or authorization guarantee; limit eligibility and downstream validation must be tested through the supported entry point.
+
+**Standard-loan plan.** With KRD2204_1 active, UPDATE_PAYMENT_PLAN prepares the ordinary plan in the temporary workspace, beginning with account detail and existing plan information. For past maturity, it adjusts or creates current logical-date principal and interest rows. For maturity on or after the logical date, the generation path resolves payment dates and grace periods, adds the new principal to the schedule calculation and invokes [create_schedule](../../loan-api/api-reference.md#create-schedule). For initial disbursement status, grace values come from the existing contract plan record; otherwise they are resolved through shared grace logic. Generated rows are mapped to the loan's status-specific principal/interest account types. APEX routes the preview into the KRD2204_1 collection, while other supported callers use their corresponding persisted detail or direct plan path. On transaction application DO_NEW snapshots and replaces the ordinary plan using persisted nondeleted plan details; the schedule's maximum date is staged as plan-end metadata. The general transaction/plan lifecycle will receive further review in stages 4–5. Sources: A02 925–965, 1459–1496, 1628–1759, 1900–1971, 2000–2119, 2185–2274.
+
+**Tranche-enabled plan.** With tranche information enabled, the ordinary KRD2204_1 feature is not active for the supplied TRANCHE row. DO_NEW instead delegates [create_tranche](../../loan-tranche-api/api-reference.md#create-tranche) with document, tranche type, term, principal, interest commission, transaction FID and logical date. The shared service controls tranche master/history and plan creation or configured merge behavior; do not apply the ordinary-plan formulas unconditionally. Actual parameter values require the deployed tranche configuration.
+
+**Commission and contract updates.** In initial disbursement status, positive commission and HAS_COM_SCHEDULE=Y cause a snapshot of KRD_KOM_PLAN_DETAY and insertion of schedule rows from [get_commission_schedule](../../loan-api/api-reference.md#get-commission-schedule). The schedule uses facility start/maturity and contract day-count type. Commission-payment and has-commission-plan metadata are staged in the corresponding branch. For TRANCHE, the controller stages disbursement status B, accumulates the requested principal into the facility's recorded tranche total and accumulates commission (NULL commission normalized to zero). These staged updates are applied through [finalize_addtional_process](../../loan-api/api-reference.md#finalize-addtional-process). A02 967–1022. Whether a particular commission or repayment plan is generated must be reconciled with actual products and transaction inputs.
+
+**Voucher inputs and posting.** The SINGLE_ROW TRANCHE query reads the header, contract and facility. Besides the common disbursement projection it includes header payment coordinates with per-field fallback to facility coordinates, interest account, interest-commission amount, matrix-derived interest-income account, commission account and commission amount. The requested amount is projected in loan currency and converted to local currency using the contract rate. The input projection is not a journal; exact debit/credit directions, conditions, sequence and local-currency treatment require LOAN_OPERATION_VOUCHER. Both validation-time journal preparation and final booking are delegated to the shared journal mechanism under the controller's normal accounting conditions.
+
+```mermaid
+flowchart TD
+  A["TRANCHE: choose eligible loan"] --> B["Amount, payment account and conditional commission"]
+  B --> C["Account detail and plan preview"]
+  C --> D["Persist transaction header and applicable detail"]
+  D --> E["Controller validation / journal preparation"]
+  E --> F{"Tranche information enabled?"}
+  F -->|No| G["Apply ordinary plan from persisted detail"]
+  F -->|Yes| H["Shared create_tranche"]
+  G --> I["Conditional commission plan and staged metadata"]
+  H --> I
+  I --> J["Configured account creation / finalize"]
+  J --> K["Conditional booking, history and plan control"]
+```
+
+The diagram groups source-observed responsibilities; commission creation actually precedes CREATE_TRANCHE within the TRANCHE branch, and the ordinary plan replacement precedes that branch. It is not a literal execution-order trace or an assertion of successful accounting.
+
+<a id="create-account"></a>
+### CREATE_ACCOUNT — Configured loan account creation
+
+**Purpose and entry boundary.** The metadata label refers to account/subaccount creation for OAPI. No voucher query, query-result type, field feature JSON or operation-specific loan lookup is supplied. This is not evidence that it is an ordinary selectable manual 2204 operation. Identify its authorized upstream entry and transaction header/detail construction from the current OAPI source before writing a user instruction.
+
+**Controller behavior.** The validation routine contains an account-creation-specific lookup-result treatment, but still performs portfolio lookup and common transaction checks. The operation is included among the tranche-enabled controller's recognized non-payment paths. It does not invoke CREATE_TRANCHE merely because the loan is tranche-enabled.
+
+In DO_NEW, the CREATE_ACCOUNT-specific branch reads account detail rows belonging to the operation transaction, passing each account type to [LOAN_API.create_account](../../loan-api/api-reference.md#create-account). Other operations call the same shared service with no explicit account-type selector. Returned created-account information is collected and added to additional transaction metadata when available, followed by shared finalization. A02 1195–1243. The configuration-driven shared service, not the operation's name alone, determines account eligibility, creation order, GL matrix, currency and account references. A zero-row or null result is not proof of a newly opened account.
+
+**Accounting and recovery.** There is no configured voucher query for this operation in A15, so no operation-specific journal mapping can be derived from it. Common booking and history orchestration still exists; do not conclude that all external callers have identical journal or transaction behavior. DELETE_CONTROL=N is metadata, not independent proof of irreversible behavior. No dedicated user-facing field flow has been verified.
+
+**Evidence needed:** authorized CREATE_ACCOUNT/OAPI entry point, current LOAN_ACC_TYPES_PR account-creation rules and the relevant product-specific GL mapping if exact account effects are required.
+
+### Shared lifecycle and source boundary
+
+For all three operations, the normal 2204 JUSTDOIT flow separates validation (including optional journal preparation and form-close return) from transaction application. For insertion/update these non-closure operations run DO_NEW before BOOK_NEW; history is delegated afterward. Configured plan control depends on the caller and operation metadata. Actual workflow states, approval authority, accounting mode and error/rollback boundaries require stages 4–5. See [create_journal_entries](../../loan-api/api-reference.md#create-journal-entries), [create_loan_history](../../loan-api/api-reference.md#create-loan-history) and [do_plan_control](../../loan-api/api-reference.md#do-plan-control). Sources: A02 583–726, 739–1243, 1265–1296, 1338–1457.
+
+**Pending evidence:** LOAN_OPERATION_VOUCHER rows for the two voucher-backed operations, account-creation metadata, actual LOV definitions and upstream entry points for DISBURSE_LOAN and CREATE_ACCOUNT. The repository stores no raw configuration or live customer/account data.

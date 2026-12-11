@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 2 (dynamic field configuration and interaction trace).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -52,9 +52,23 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
-| 3 | Operation configuration catalog and source-backed operation workflows | Pending detailed review |
+| 3 | Operation configuration catalog and source-backed operation workflows | 3/27 operation source profiles documented; voucher templates and external entry paths pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
 
 The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. Deployed configuration may differ.
+
+## Operation documentation progress
+
+| Group | Documented source profiles | Remaining |
+|---|---:|---:|
+| Disbursement and accounts | 3 | 0 |
+| Payment and closure | 0 | 5 |
+| Limit management | 0 | 3 |
+| Schedule and restructuring | 0 | 6 |
+| Interest and penalty | 0 | 6 |
+| Write-off and legal | 0 | 4 |
+| Total | 3 | 24 |
+
+A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation). Actual voucher templates and account-creation configuration remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
