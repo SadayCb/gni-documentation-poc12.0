@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -629,3 +629,15 @@ The invalid codes are INT_REDEMP and PEN_REDEMP; A27's NVL(VALID,'Y')='Y' condit
 The supplied result has a NULL sort order for LP_PAYMENT; Oracle ascending ordering places NULL last by default. Other rows have non-null sort orders. Some configured labels include red HTML presentation markup, including three valid schedule/restructuring candidates (PROLONGATION, REST and CAPITALIZATION) and the two invalid forgiveness codes. Color is not a validity or execution rule in A27; rendering and operational readiness are separate questions.
 
 The 19 valid codes are candidates, not a guarantee of exactly 19 runtime LOV results. Actual P_PROD filtering, parameter-group expansion via IN_LIST, caller context, and runtime authorization still require verification. Loan eligibility in the subsequent document lookup is a separate condition. No user/group identities, raw label markup, or row-level configuration export is published.
+
+
+## Stage 3.6 — Write-off and legal integration index
+
+| Operation | Current source trace | Profile |
+|---|---|---|
+| WOFF | A15 108–181; A02 716–726, 866–887, 1078–1122, 1142–1193, 1480–1627, 1750–1768, 2551–2579 | [Write-off](business-workflows.md#woff) |
+| UN_WOFF | A15 32–107; A02 1123–1128, 1142–1193, 1480–1627 | [Restoration](business-workflows.md#un-woff) |
+| LEGAL_PROC | A15 853–887; A02 696–711, 1195–1209, 2731–2832; A23 one template | [Legal debt recognition](business-workflows.md#legal-proc) |
+| DEL_FROM_NPL | A15 286; A02 696–711, 1036–1076, 1256–1263, 1382–1405, 1629–1660 | [Closure-related profile](business-workflows.md#del-from-npl) |
+
+The four codes cover 51 supplied voucher templates across 26 operation-specific groups (26/13 WOFF, 24/12 UN_WOFF, 1/1 LEGAL_PROC, 0/0 DEL_FROM_NPL); none has explicit sequence values. Account creation, status mappings, reserve matrix, tranche service and final posting remain shared-service boundaries. A02/A15/A23 were directly reopened; A24/A26/A28 reconciliation is inherited from earlier documentation. See [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). No raw source, internal account identifiers or raw configuration is published.

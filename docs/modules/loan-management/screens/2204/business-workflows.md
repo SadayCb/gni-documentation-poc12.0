@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -434,3 +434,55 @@ The lookup requires nonzero balance in an open INT, INT_TRS, OVD_INT or INT_VIRT
 The lookup requires nonzero balance in an open PEN-group account, not a particular account-type identifier. Features: PYMT_INFO, TRN_AMOUNT, KRD2204_2, KRD2204_2_PYMT and OPEN_ALLOCATE. No ordinary-plan or payment-account feature is configured. Generic allocation does not establish debt reduction. Write-off validation permits it, but the tranche application branch does not list it as supported. A24/A26's absent penalty-interest types do not prove all PEN-group balances are absent. Actual debt reduction and counteraccount mapping are unverified.
 
 The four parameter/stop profiles establish conditional controller behavior; two forgiveness profiles establish selection and allocation configuration only. Both forgiveness codes are invalid in A28 and excluded by the standard validity filter. Posting, reversal, actual LOV output and runtime behavior remain pending. The next group is write-off and legal operations.
+
+
+## Stage 3.6 — Write-off and legal
+
+**Evidence:** A02 696–726, 739–965, 1036–1128, 1142–1263, 1265–1322, 1350–1416, 1480–1627, 1629–1660, 1750–1768, 2185–2274, 2551–2579, 2731–2832; A15 32–107, 108–181, 286, 853–887; A23 voucher extract. A02/A15/A23 were reopened from the December 11 source files for this review. A24/A26/A28 are previously reconciled evidence, not newly executed database queries.
+
+| Operation | A28 list | Features | Document lookup | Voucher query / templates / groups | EOD | Delete / plan control |
+|---|---|---:|---|---|---|---|
+| WOFF | Valid | 4 | Present | MULTI_ROW / 26 / 13 | N | Y / Y |
+| UN_WOFF | Valid | 2 | Present | MULTI_ROW / 24 / 12 | N | Y / Y |
+| LEGAL_PROC | Valid | 5 | Present | SINGLE_ROW / 1 / 1 | N | Y / Y |
+| DEL_FROM_NPL | Absent | 0 | Absent | None / 0 / 0 | N | Y / Y |
+
+These are configuration and source facts, not runtime certification.
+
+### Shared write-off plan transformation
+
+With the ordinary-plan feature enabled, UPDATE_PAYMENT_PLAN initializes MAIN and INT plan-enabled amounts from balances without deducting the staged payment amounts for WOFF and UN_WOFF. It resolves the target status (WOFF or NORM), maps existing account types through the shared status-mapping service, and splits previously paid/closed portions into closed rows retaining their original type while mapping unpaid portions of open rows to the target type. It also adds missing zero-amount target-type rows at applicable dates from the first open plan date onward, subject to its existence predicate. The in-memory loan status is set to the target status. WOFF, but not UN_WOFF, also participates in explicit schedule generation if the existing maturity has not passed. In APEX the generated plan uses proposed parameters; other callers have separate parameter and persistence routes. The preview and status mapping do not by themselves change the permanent contract. DO_NEW's gated ordinary-plan branch snapshots and replaces permanent plan rows from persisted nondeleted details. Validate totals, paid history, mapped types, duplicate dates, residual amounts and rollback.
+
+<a id="woff"></a>
+### WOFF — Write-off
+
+The configured document lookup targets open B/C loans whose status is not WOFF. Validation separately checks the configured risk-group control (default five, with an all-groups override); this is implementation behavior, not a regulatory conclusion. Four features: NEW_INFO, CAN_UPD_STOP_INT, conditional KRD2204_1 for ordinary loans and KRD2204_2. The document-selection event copies proposed stop information, stages an additional all-group stop interval from logical date to maturity with calculation disabled, and initializes the header amount from the shared TOTAL loan amount. Existing maturity and interval validity require testing. The ordinary-plan transformation described above and the separate tranche allocation/application route must be distinguished.
+
+DO_NEW stages loan status and payment order type WOFF, plus the reserve description marker. It snapshots LOAN_CATEGORY, ends applicable open category rows and inserts a new category row; repeat processing and existing matching-category rows require reconciliation. Proposed stop intervals are applied through the shared all-interest-stop branch. Account creation is invoked through the common service, and finalization applies staged metadata. Tranche-enabled contracts delegate to the tranche operation service using persisted account/tranche details; its internals are not re-audited here.
+
+A15 uses nonzero staged payment amounts on payable, nondeleted account detail and resolves the corresponding written-off account type, reserve mappings and counter-account. The query outer-joins the target account; missing or duplicate targets require validation. A23 contains two template roles per each of 13 groups: reserve debit / normal loan credit, and written-off account debit / counter-account credit. Most reserve amounts use local-currency projections; the legal principal group uses its distinct local-currency treatment. There are no explicit sequence values in these 26 templates. The source establishes configured journal roles, not actual posting order or correct ledger balances. Previously reported local absence of PEN_INT must be reconciled with its retained template group.
+
+<a id="un-woff"></a>
+### UN_WOFF — Restore written-off credit
+
+The configured selection targets open B/C loans already marked WOFF. Two features: conditional KRD2204_1 for ordinary loans and KRD2204_2. The ordinary-plan transformation retains paid history and maps open portions back to normal account types; it is not the explicit WOFF regeneration route. DO_NEW stages loan status NORM and payment order DEFAULT. No explicit symmetric clearing of the WOFF reserve description, category, or stop intervals is established in this dedicated branch. Do not describe restoration as automatic resumption of interest or complete reversal of every WOFF effect. The tranche branch delegates to the tranche operation service; actual creation of applicable normal accounts and finalization use shared services.
+
+A15 uses nonzero account-detail balance, rather than WOFF's payment amount, for payable nondeleted detail. It resolves the normal account type and reserve/counter dimensions and outer-joins the target account. A23 contains 24 rows across 12 groups: normal loan debit / reserve credit and counter-account debit / written-off account credit. The latter templates leave explicit local-amount fields empty; downstream currency handling must be verified. No explicit template sequence is supplied. The WOFF legal-principal group has no matching UN_WOFF legal-principal template group in this extract; the previously reported NPL_PEN_INT configuration gap also remains relevant. These asymmetries are review findings, not proof of production defects or complete accounting reversal.
+
+<a id="legal-proc"></a>
+### LEGAL_PROC — Recognize legal-process debt
+
+The selection requires an open B/C contract without an explicit loan-status exclusion. Five features: TRN_AMOUNT, NOT_ALLOCATED_TRN_AMOUNT, KRD2204_2, KRD2204_2_PYMT and KRD2204_2_COUNTER. The generic allocation path uses zero when the nonallocated-amount feature is active; preserve the entered header amount as a separate value. The single-row voucher query uses the header amount, facility legal-principal account and configured counter-account lookup. The sole template debits legal principal and credits the counter-account. Currency conversion and the fixed counter-account resolution must be validated with approved accounting fixtures; no raw account identifier is published. Missing or ambiguous lookup results are a review target.
+
+No dedicated loan-status change or ordinary-plan replacement feature is established. The tranche application branch explicitly allows LEGAL_PROC without calling the tranche payment routine. The common account-creation and finalization paths still apply. Distinguish legal debt recognition from LP_PAYMENT repayment and WOFF/UN_WOFF status changes.
+
+<a id="del-from-npl"></a>
+### DEL_FROM_NPL — Closure-related controller profile (external entry unverified)
+
+A15 contains a named row but no feature JSON, dedicated loan lookup or voucher query; A23 has no template, and A28 has no application-list row. A02's written-off validation permits the code but does not establish a dedicated eligible-status check for it. In DO_NEW it shares the CLOSE branch: stages disbursement status D, closes loan accounts, applies collateral table changes, and stages closure date/time. CLOSE-only commission alignment does not apply to this code. In DO_ERASE the shared closure branch reopens accounts and reverses collateral table changes before common reverse_update. PROCESS orders booking before DO_NEW for the closure-related codes. The plan copy list includes DEL_FROM_NPL inside the ordinary-plan feature gate, but A15 does not enable that feature for this operation. The tranche application branch does not list DEL_FROM_NPL as supported. No manual creation, successful closure, write-off balance extinction or upstream invocation is proven; identify the external caller and its validations before an executable guide.
+
+### Accounting and reversal boundary
+
+The common controller prepares journals, applies nonclosure operations before BOOK_NEW, applies closure-related operations after BOOK_NEW, and invokes history creation. Posting is conditional on existing journal lines and the applicable accounting context. Deletion invokes reverse_update and the configured journal erasure path subject to transaction state; BOOK_ERASE's REVERSE branch has no explicit action. This is not a verified financial rollback contract. Stage 4 will reconcile the complete transaction and collection lifecycle; Stage 5 will address posting and reversal in depth.
+
+The 27-code catalog now has a source-derived profile for every code, including incomplete and configuration-only paths. This concludes the static Stage 3 profile inventory, not runtime validation.

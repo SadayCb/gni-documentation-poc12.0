@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -75,3 +75,8 @@ Where available and authorized, STOP_INT and STOP_PEN_INT concern proposed stop 
 ## Operation availability — configuration snapshot
 
 A28 reports 19 valid application-list candidates, two invalid and six catalog codes not listed. This is not a runtime availability or authorization test. The invalid forgiveness operations must not be presented as standard selectable actions in this configuration. Red display labels alone do not indicate inactive status. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
+
+
+## Write-off and legal — source-derived guide outline
+
+WOFF, UN_WOFF and LEGAL_PROC are valid application-list candidates in A28. For an authorized workflow, review the eligible contract, applicable account details, proposed plan and stop intervals where configured, and accounting review requirements. WOFF changes status to written-off; UN_WOFF restores normal status but does not establish that all stops or reserve/category metadata are cleared. LEGAL_PROC recognizes a separate legal-principal amount, not a normal repayment. DEL_FROM_NPL is absent from the supplied application list and has no verified manual workflow; do not present it as equivalent to restoration. See [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). No successful execution or new screenshot has been supplied.

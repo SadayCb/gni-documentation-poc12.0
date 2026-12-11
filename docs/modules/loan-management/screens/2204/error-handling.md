@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.5 (interest and penalty).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.6 (write-off and legal; operation catalog complete).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -165,3 +165,21 @@ Static test targets only; no runtime or accounting test performed.
 | Actual LOV versus configured candidates | Verify bind filtering, group expansion and independent transaction authorization |
 
 No runtime LOV execution, accounting test or independent database query was performed.
+
+
+## Stage 3.6 — Write-off and legal QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| WOFF eligibility | Non-WOFF open contract, configured risk-group rule and authorization |
+| WOFF proposed stops | Existing intervals, maturity, all-group stop and calculation flag |
+| Ordinary WOFF / UN_WOFF plan | Preserve paid portions, remap unpaid types, zero-row creation, amount conservation, WOFF-only generation |
+| WOFF category and metadata | Snapshot, active category history, repeat processing and status/payment order |
+| UN_WOFF restoration | Normal status/payment order; confirm description, category and stop behavior rather than assuming symmetry |
+| WOFF / UN_WOFF journals | Payable accounts, payment amount vs balance, target-account resolution, reserve/counter roles, currency, missing legal-principal reverse group, local penalty configuration |
+| Tranche status transitions | Persisted detail, delegated service outcome, plan and history reconciliation |
+| LEGAL_PROC | Entered amount vs zero-allocation input, local legal-account currency, configured counter-account lookup, no implied status change |
+| DEL_FROM_NPL | External caller, eligibility, balance closure, no CLOSE-only commission alignment, tranche rejection and reversal |
+| All four operations | Conditional journal preparation/posting, closure ordering, plan control, history, authorization and rollback |
+
+These are static QA targets, not confirmed defects or successful test results.
