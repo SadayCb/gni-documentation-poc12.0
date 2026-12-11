@@ -1,10 +1,8 @@
-# PAYMENT — Accounting
+# PAYMENT — Accounting Rules
 
-[← PAYMENT overview](README.md) · [Operation catalog](../README.md) · [2204 overview](../../portal.md)
+[← PAYMENT](README.md) · [2204](../../portal.md)
 
-[Business logic](business-logic.md) · [User guide](user-guide.md) · **Accounting** · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-> **Review candidate:** Source-derived documentation; runtime verification and approvals remain pending.
+[Business Logic](business-logic.md) · [Operation Guide](user-guide.md) · **Accounting Rules** · [Payment Plan Effects](payment-plan.md) · [Technical Implementation](technical.md) · [Operation Errors](errors-qa.md)
 
 ## Configured voucher summary
 
@@ -22,12 +20,6 @@
 
 The second branch is distinct from ordinary customer funding and applies to eligible revolving-loan context. Exact account coordinates, monetary amounts and applicable conditions require accounting-owner review.
 
-Journal preparation (CREATE) and posting (POST) are separate shared-service actions. Do not infer actual posted lines from template count. Verify currency conversion, rounding and ledger balances against approved expectations.
+These templates describe configured repayment roles, not actual posted lines. Currency conversion, rounding, preparation and posting follow the shared [Accounting Architecture](../../technical-reference.md#stage-51-accounting-and-voucher-architecture). Verify actual ledger balances against approved expectations.
 
-[Voucher engine and journal lifecycle](../../technical-reference.md#stage-51-accounting-and-voucher-architecture) · [Accounting business review](../../business-workflows.md#stage-51-accounting-business-review)
-
----
-
-[Business logic](business-logic.md) · [User guide](user-guide.md) · **Accounting** · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-[Source register and review status](README.md#sources-and-review-status)
+[Accounting business review](../../business-workflows.md#stage-51-accounting-business-review)

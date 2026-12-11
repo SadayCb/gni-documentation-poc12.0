@@ -1,10 +1,8 @@
-# PAYMENT — Payment plan
+# PAYMENT — Payment Plan Effects
 
-[← PAYMENT overview](README.md) · [Operation catalog](../README.md) · [2204 overview](../../portal.md)
+[← PAYMENT](README.md) · [2204](../../portal.md)
 
-[Business logic](business-logic.md) · [User guide](user-guide.md) · [Accounting](accounting.md) · **Payment plan** · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-> **Review candidate:** Source-derived documentation; runtime verification and approvals remain pending.
+[Business Logic](business-logic.md) · [Operation Guide](user-guide.md) · [Accounting Rules](accounting.md) · **Payment Plan Effects** · [Technical Implementation](technical.md) · [Operation Errors](errors-qa.md)
 
 ## Ordinary loan
 
@@ -16,16 +14,10 @@ The controller can copy and align existing rows, generate a schedule or recalcul
 | 1 / 2 | Schedule generation, subject to compatibility checks |
 | 3 / 4 | Interest recalculation, subject to applicable allocation and calculation conditions |
 
-Exact business labels and allowed choices have not been verified. The displayed plan is staged information; normal application uses persisted plan detail when the ordinary-plan feature is active.
+Exact business labels and allowed choices have not been verified. For PAYMENT, ordinary-plan application uses persisted plan detail when the feature is active.
 
 ## Tranche-enabled loan
 
 Allocation delegates the tranche service in ALLOCATE mode, while application uses PAYMENT mode. Do not use ordinary-plan calculations as an unconditional description of this route.
 
 [Full plan mechanism](../../technical-reference.md#stage-52-payment-plan-changes) · [Plan review guidance](../../user-guide.md#schedule-preview)
-
----
-
-[Business logic](business-logic.md) · [User guide](user-guide.md) · [Accounting](accounting.md) · **Payment plan** · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-[Source register and review status](README.md#sources-and-review-status)

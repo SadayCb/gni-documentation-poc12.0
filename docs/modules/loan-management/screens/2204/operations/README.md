@@ -4,6 +4,8 @@
 
 Find an operation by its code or business purpose. Availability depends on application configuration, loan eligibility and user authorization.
 
+[Common User Guide](../user-guide.md) · [Operation-specific guidance](operation-guidance.md)
+
 ## Disbursement & accounts
 
 | Operation | Description | Availability in supplied configuration |

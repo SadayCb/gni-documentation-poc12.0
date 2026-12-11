@@ -24,7 +24,8 @@ Screen 2204 supports loan disbursement, repayment, limit changes, repayment sche
 | Section | Description |
 |---|---|
 | [User Guide](user-guide.md) | Screen navigation, fields, account allocation and operation submission. |
-| [Accounting](technical-reference.md#stage-51-accounting-and-voucher-architecture) | Voucher configuration, journal preparation and posting. |
+| [Accounting Architecture](technical-reference.md#stage-51-accounting-and-voucher-architecture) | Voucher configuration, journal preparation and posting. |
+| [Payment Plan Architecture](technical-reference.md#stage-52-payment-plan-changes) | Shared schedule generation, recalculation and persistence. |
 | [Technical Reference](technical-reference.md) | Application pages, controllers, collections and shared APIs. |
 | [Troubleshooting](error-handling.md#stage-54-error-handling-catalog) | Validation, processing errors and recovery considerations. |
 

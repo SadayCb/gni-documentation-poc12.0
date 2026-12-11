@@ -1,20 +1,20 @@
 # PAYMENT — Loan repayment
 
-This operation has moved to a topic-based documentation layout. The original URL is retained as a navigation entry.
+[← Operations](README.md)
 
-[Open PAYMENT overview](payment/README.md) · [Operation catalog](README.md)
+[Open PAYMENT](payment/README.md)
 
 ## Operation details
 
-| Topic | What you will find |
+| Section | Description |
 |---|---|
-| [Business logic](payment/business-logic.md) | Eligibility, business rules and expected effects |
-| [User guide](payment/user-guide.md) | Review steps, fields and submission |
-| [Accounting](payment/accounting.md) | Voucher configuration and journal roles |
-| [Payment plan](payment/payment-plan.md) | Ordinary and tranche-specific plan behavior |
-| [Technical](payment/technical.md) | Controller routines, flow and shared API links |
-| [Errors & QA](payment/errors-qa.md) | Error references and acceptance cases |
+| [Business Logic](payment/business-logic.md) | Eligibility, controls and expected effects |
+| [Operation Guide](payment/user-guide.md) | Payment-specific inputs, allocation and preview |
+| [Accounting Rules](payment/accounting.md) | Repayment voucher roles and conditional limit restoration |
+| [Payment Plan Effects](payment/payment-plan.md) | Ordinary and tranche-specific repayment effects |
+| [Technical Implementation](payment/technical.md) | PAYMENT-specific routines, flow and API calls |
+| [Operation Errors](payment/errors-qa.md) | Payment-related validation and processing errors |
 
-## Sources and review status
+<a id="sources-and-review-status"></a>
 
-[Source references and review status](payment/README.md#sources-and-review-status). The earlier single-page pilot is preserved in the previous Git commit; all six sections are migrated to the topic pages. No new runtime verification or approval is implied.
+[Source references](payment/README.md#sources-and-review-status)

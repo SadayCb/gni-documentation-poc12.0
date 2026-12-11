@@ -1,41 +1,36 @@
-# PAYMENT — User guide
+# PAYMENT — Operation Guide
 
-[← PAYMENT overview](README.md) · [Operation catalog](../README.md) · [2204 overview](../../portal.md)
+[← PAYMENT](README.md) · [2204](../../portal.md)
 
-[Business logic](business-logic.md) · **User guide** · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
+[Business Logic](business-logic.md) · **Operation Guide** · [Accounting Rules](accounting.md) · [Payment Plan Effects](payment-plan.md) · [Technical Implementation](technical.md) · [Operation Errors](errors-qa.md)
 
-> **Review candidate:** Source-derived documentation; runtime verification and approvals remain pending.
+Use the [2204 User Guide](../../user-guide.md#initial-navigation) for opening, saving and reviewing an operation. This page covers repayment-specific inputs and checks.
 
 ## Before starting
 
-Confirm the approved operation, loan eligibility, payment account, amount and permitted workflow. The configuration snapshot does not establish actual user authorization.
+Confirm [PAYMENT eligibility](business-logic.md#purpose-and-eligibility), the approved funding account and repayment amount.
 
-## Review and submit
+## Review payment details
 
-1. On page 2, open the authorized new operation form.
-2. Select PAYMENT and an eligible loan document.
-3. Review the selected payment account, amount and applicable balances.
-4. Review standard allocation or the applicable manual allocation details.
-5. Review the configured schedule-update choice and staged preview if available; for tranche-enabled loans review the relevant tranche details instead.
-6. Use the permitted Create or Apply control and review the confirmation.
-7. Confirm actual workflow and accounting outcome through the approved process after submission.
+<a id="review-and-submit"></a>
 
-| UI label | What to review |
+| Input | PAYMENT-specific check |
 |---|---|
-| Əməliyyat Növü | PAYMENT |
-| Sənəd № | Eligible loan |
+| Əməliyyat Növü | Select PAYMENT, not WOFF_PAYMENT or LP_PAYMENT |
+| Sənəd № | Eligible open loan outside write-off status |
 | Əməliyyat Məbləği | Approved repayment amount |
-| Cari hesab | Funding account |
-| Bölgülənmə Növü | Applicable allocation |
-| Cədvəl Yenilənməsi | Approved schedule-update option |
-| Kredit cədvəli | Staged repayment-plan preview |
+| Cari hesab | Applicable funding account; review currency compatibility |
+| Bölgülənmə Növü | Review standard or manual allocation |
+| Cədvəl Yenilənməsi | Review approved update choice where available |
 
-These labels were recorded from the original general screen observations; no PAYMENT-specific runtime screenshot has been supplied. A confirmation or return to the report is not financial approval.
+## Allocation and preview
 
-[Full user guide](../../user-guide.md#initial-navigation) · [Save and approval](../../user-guide.md#save-and-approval)
+1. Review the selected funding account, amount, loan balances and allocated account details.
+2. Where manual allocation is enabled, review adjusted detail amounts and the resulting operation amount.
+3. For an ordinary loan, review the applicable schedule update and staged plan. For a tranche-enabled loan, review the tranche details instead.
 
----
+See [Payment Plan Effects](payment-plan.md) for applicable calculation branches. Exact update-type display labels and permitted choices require confirmation.
 
-[Business logic](business-logic.md) · **User guide** · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
+Proceed using the common [save and approval process](../../user-guide.md#save-and-approval). Reconcile the repayment outcome to the approved allocation, applicable plan and financial movements.
 
-[Source register and review status](README.md#sources-and-review-status)
+No PAYMENT-specific runtime screenshot or demonstrated approval was supplied. The observed field labels come from the general screen.

@@ -18,9 +18,21 @@
 
 ## Operation-page contract
 
-Each operation folder starts with a README overview containing purpose, configuration availability, important effects and approval status. The six topic pages are business-logic.md, user-guide.md, accounting.md, payment-plan.md, technical.md, and errors-qa.md. Each page uses ordinary Markdown headings, tables and links, with a sibling navigation row. A section may explicitly say not applicable or not established; do not manufacture a workflow. Link exact shared methods, existing error IDs and test IDs. Keep detailed source references at the bottom.
+Each operation folder starts with a README overview containing purpose, configuration availability, important effects and approval status. The six topic pages use Business Logic, Operation Guide, Accounting Rules, Payment Plan Effects, Technical Implementation and Operation Errors. Preserve the existing file paths. Each page uses ordinary Markdown headings, tables and links, with a sibling navigation row. A section may explicitly say not applicable or not established; do not manufacture a workflow. Link exact shared methods, existing error IDs and test IDs. Keep detailed source references at the bottom.
 
 Use portable Markdown in the user-facing pilot so headings, lists and tables render in both GitHub and MkDocs. Mermaid fenced diagrams remain supported where the viewer renders them. Do not rely on Material-only content tabs, admonitions or grid-card syntax for navigation. Actual browser usability still requires review.
+
+## Shared versus operation-specific ownership
+
+| Shared 2204 reference | Operation-specific page |
+|---|---|
+| User Guide: navigation, common fields, submission | Operation Guide: operation-specific inputs and checks |
+| Accounting Architecture: voucher engine and journal lifecycle | Accounting Rules: applicable roles and conditional movements |
+| Payment Plan Architecture: shared calculation and persistence | Payment Plan Effects: applicable branches and effects |
+| Technical Reference: shared controller, collection and framework | Technical Implementation: specific call sites and flow |
+| Troubleshooting: common errors and diagnostic handling | Operation Errors: specific triggers |
+
+Keep execution status and migration notes in canonical review records, not user-facing overviews. Preserve material uncertainty about eligibility, authorization and financial effects. The 26 remaining operation-specific notes are retained in operations/operation-guidance.md until migrated.
 
 ## Single source of truth
 

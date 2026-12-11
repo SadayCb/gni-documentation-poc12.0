@@ -1,10 +1,8 @@
-# PAYMENT — Technical
+# PAYMENT — Technical Implementation
 
-[← PAYMENT overview](README.md) · [Operation catalog](../README.md) · [2204 overview](../../portal.md)
+[← PAYMENT](README.md) · [2204](../../portal.md)
 
-[Business logic](business-logic.md) · [User guide](user-guide.md) · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · **Technical** · [Errors & QA](errors-qa.md)
-
-> **Review candidate:** Source-derived documentation; runtime verification and approvals remain pending.
+[Business Logic](business-logic.md) · [Operation Guide](user-guide.md) · [Accounting Rules](accounting.md) · [Payment Plan Effects](payment-plan.md) · **Technical Implementation** · [Operation Errors](errors-qa.md)
 
 ## Main execution boundaries
 
@@ -35,9 +33,3 @@ Solid edges represent source-observed responsibilities, not a verified complete 
 The shared API references are inherited documentation, not newly audited package bodies.
 
 [Dynamic fields](../../technical-reference.md#stage-2-dynamic-field-configuration) · [Transaction lifecycle](../../technical-reference.md#stage-45-transaction-lifecycle) · [Shared integration](../../technical-reference.md#stage-46-shared-api-integration)
-
----
-
-[Business logic](business-logic.md) · [User guide](user-guide.md) · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · **Technical** · [Errors & QA](errors-qa.md)
-
-[Source register and review status](README.md#sources-and-review-status)

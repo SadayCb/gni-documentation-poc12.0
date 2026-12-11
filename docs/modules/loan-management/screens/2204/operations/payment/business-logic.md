@@ -1,10 +1,8 @@
-# PAYMENT — Business logic
+# PAYMENT — Business Logic
 
-[← PAYMENT overview](README.md) · [Operation catalog](../README.md) · [2204 overview](../../portal.md)
+[← PAYMENT](README.md) · [2204](../../portal.md)
 
-**Business logic** · [User guide](user-guide.md) · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-> **Review candidate:** Source-derived documentation; runtime verification and approvals remain pending.
+**Business Logic** · [Operation Guide](user-guide.md) · [Accounting Rules](accounting.md) · [Payment Plan Effects](payment-plan.md) · [Technical Implementation](technical.md) · [Operation Errors](errors-qa.md)
 
 ## Purpose and eligibility
 
@@ -26,10 +24,4 @@ Applicable loan-account movements, payment allocation and plan updates are expec
 | Plan control | Y in A15, for applicable APEX/SS execution path |
 | Delete control | Y in A15; later-operation sequence check is separate from deletion authorization |
 
-[Original business profile](../../business-workflows.md#payment) · [Business validation](../../business-validation.md)
-
----
-
-**Business logic** · [User guide](user-guide.md) · [Accounting](accounting.md) · [Payment plan](payment-plan.md) · [Technical](technical.md) · [Errors & QA](errors-qa.md)
-
-[Source register and review status](README.md#sources-and-review-status)
+[Source profile](../../business-workflows.md#payment)

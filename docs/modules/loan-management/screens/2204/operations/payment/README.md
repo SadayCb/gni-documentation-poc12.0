@@ -1,35 +1,25 @@
 # PAYMENT — Loan repayment
 
+[← Operations](../README.md)
+
 Kredit üzrə ödəniş
 
-[← Operation catalog](../README.md) · [2204 overview](../../portal.md)
+Repayment of outstanding obligations of an eligible open loan. Ordinary and tranche-enabled routes depend on configuration and authorization.
 
-Repay outstanding obligations of an eligible open loan. Allocation, ordinary repayment-plan changes and tranche processing are separate, configuration-dependent effects.
+## Documentation
 
-| Quick facts | Source-observed scope |
+| Section | Description |
 |---|---|
-| Operation list | Valid candidate in A28; actual eligibility and permission unverified |
-| Loan types | Ordinary and tranche-enabled routes |
-| Accounting | 15 voucher templates / 15 groups |
-| Ordinary plan | Conditional on no tranche information |
-| Test | OP-04 — P0, NOT RUN |
+| [Business Logic](business-logic.md) | Eligibility, controls and expected effects |
+| [Operation Guide](user-guide.md) | Payment-specific inputs, allocation and preview |
+| [Accounting Rules](accounting.md) | Repayment voucher roles and conditional limit restoration |
+| [Payment Plan Effects](payment-plan.md) | Ordinary and tranche-specific repayment effects |
+| [Technical Implementation](technical.md) | PAYMENT-specific routines, flow and API calls |
+| [Operation Errors](errors-qa.md) | Payment-related validation and processing errors |
 
-> **Review candidate:** These are source-derived rules and review steps, not a confirmed production workflow. Actual approval, posting, balances and recovery must be verified by authorized owners.
+For common screen navigation, fields and submission, see the [2204 User Guide](../../user-guide.md).
 
-## Operation details
+<a id="operation-details"></a>
+<a id="sources-and-review-status"></a>
 
-Choose the topic that matches your task. Each topic has its own page and uses standard Markdown.
-
-| Topic | What you will find |
-|---|---|
-| [Business logic](business-logic.md) | Eligibility, business rules and expected effects |
-| [User guide](user-guide.md) | Review steps, fields and submission |
-| [Accounting](accounting.md) | Voucher configuration and journal roles |
-| [Payment plan](payment-plan.md) | Ordinary and tranche-specific plan behavior |
-| [Technical](technical.md) | Controller routines, flow and shared API links |
-| [Errors & QA](errors-qa.md) | Error references and acceptance cases |
-
-## Sources and review status
-
-A02 controller, A14 fields, A15 operation definition, A23 voucher extract, A28 reported operation list; [source register](../../README.md#evidence-register). All content is migrated from the original static review; no new source audit, financial execution or approval was performed. The [original PAYMENT profile](../../business-workflows.md#payment) remains preserved as the migration baseline.
-
+Source: A02, A14, A15, A23 and A28; [source register](../../README.md#evidence-register). Actual approval and posting must be confirmed through the approved workflow.
