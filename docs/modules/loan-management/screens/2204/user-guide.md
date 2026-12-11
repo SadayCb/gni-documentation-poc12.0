@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Observed screens
 
@@ -53,3 +53,7 @@ The operation-document search is configured specifically for application 2204. I
 ## TRANCHE — observed entry context
 
 The supplied selected-operation screenshot shows TRANCHE with document selection, operation amount, account information, current/payment account, balances and loan schedule. Start from the report's add action, choose the operation and an eligible document, review the amount and payment account, and review the applicable tranche, commission and plan information. The observed screen contains a Create action, but no successful submission or approval was demonstrated. See [TRANCHE business profile](business-workflows.md#tranche) for conditional behavior. Detailed submission and recovery instructions await verified workflow evidence. No manual guide is asserted for DISBURSE_LOAN or CREATE_ACCOUNT because their upstream entry and UI availability are not verified.
+
+## Repayment and closure — source-derived guide outline
+
+PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. Actual operation visibility is role/application/product-dependent and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).

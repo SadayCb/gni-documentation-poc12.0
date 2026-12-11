@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -36,6 +36,9 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A20 | LOAN_REPORT_API Body (1,043 physical lines) | 18 function definitions including the GET_LOAN_INFO overload; selected 2204-facing functions reviewed |
 | A21 | EDITABLE_RPT Body (inline, current submission) | Both procedure bodies reviewed; specification and deployment tests not supplied |
 | A22 | GLBL_LOV Body (3,155 physical lines) | Current server-side field, LOV, event dispatcher and response lifecycle reviewed for application 2204 |
+| A23 | LOAN_OPERATION_VOUCHER extract (current submission) | 129 unique template rows; 10 operation codes |
+| A24 | LOAN_ACC_TYPES_PR extract (inline, current submission) | 32 supplied account types; configuration scope, not deployed inventory |
+| A25 | Two LOV_DEFINITIONS rows (inline, current submission) | Operation and operation-document lookup definitions |
 
 The raw source, configuration extracts and screenshots are not committed. Screenshots contain environment and customer/account information and must be sanitized before authorized publication. No credentials, session identifiers, internal host addresses, customer identifiers or real balances are reproduced.
 
@@ -52,7 +55,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 |---|---|---|
 | 1 | Source inventory, app/page map, initial metadata and UI observations | Complete |
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
-| 3 | Operation configuration catalog and source-backed operation workflows | 3/27 operation source profiles documented; voucher templates and external entry paths pending |
+| 3 | Operation configuration catalog and source-backed operation workflows | 8/27 operation source profiles documented; supplied voucher/account/LOV metadata reconciled; missing configuration and external callers pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Pending detailed review |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Pending |
 | 6 | Synchronization, independent source audit and strict build | Pending |
@@ -64,11 +67,11 @@ The catalog is not an assertion that every configured operation is selectable, a
 | Group | Documented source profiles | Remaining |
 |---|---:|---:|
 | Disbursement and accounts | 3 | 0 |
-| Payment and closure | 0 | 5 |
+| Payment and closure | 5 | 0 |
 | Limit management | 0 | 3 |
 | Schedule and restructuring | 0 | 6 |
 | Interest and penalty | 0 | 6 |
 | Write-off and legal | 0 | 4 |
-| Total | 3 | 24 |
+| Total | 8 | 19 |
 
-A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation). Actual voucher templates and account-creation configuration remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.
+A profile is a static source-derived operation description, not a runtime certification. See [Stage 3.1](business-workflows.md#stage-31-disbursement-and-account-creation) and [Stage 3.2](business-workflows.md#stage-32-payment-and-closure). Supplied voucher and account-creation metadata are now reviewed; missing mappings, product-specific parameters and external entry paths remain pending. Existing shared-package references are reused as documentation links, not as newly reviewed older source files.

@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -88,3 +88,19 @@ A22 resolves server-side framework source gaps; runtime behavior, external evalu
 | Validation vs final application | Verify no premature final posting, history, rollback/recovery and caller-specific plan control |
 
 These are test design, not production defects. Exact configuration and authorized runtime execution remain necessary.
+
+## Stage 3.2 — configuration and repayment QA (not executed)
+
+| Scenario | Verification target |
+|---|---|
+| Query-backed operation without supplied voucher templates | Confirm DISBURSE_LOAN mapping and authorized entry path |
+| Voucher group not represented by supplied account extract | Confirm PEN_INT/NPL_PEN_INT and actual configured account set |
+| Operation list by role/application/product | Verify actual LOV result and authorization separately |
+| Ordinary repayment | Reconcile grouped amounts, funding, loan credit and conditional limit restoration |
+| WOFF repayment | Reconcile three template roles, normal counterpart resolution, reserve mapping and FX |
+| LP repayment | Verify ordinary vs NPL routes, payment-account currency and amounts |
+| Closure | Reconcile balances, limit movement, booking-before-closure sequence and commission alignment |
+| Automatic repayment | Verify resolved operation, candidate selection, transaction context and scheduler registration |
+| Standard vs tranche-enabled repayment | Reconcile allocation, plan preview, persistent state, posting and history |
+
+No runtime or accounting tests were performed. The public repository contains only derived summaries; detailed configuration remains subject to authorized internal review.

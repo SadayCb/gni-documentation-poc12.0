@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 3.1 (disbursement, tranche and account-creation operations).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 3.2 (payment and closure; configuration reconciliation).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -516,4 +516,51 @@ The two SET_MULTI_ITEMS labels denote different entry points: the APEX on-demand
 | TRANCHE | A15 553–604; A02 642–726, 925–1022, 1459–2274, 2350–2361, 2775–2815 | [Tranche profile](business-workflows.md#tranche) |
 | CREATE_ACCOUNT | A15 888; A02 642–726, 1195–1243 | [Account creation profile](business-workflows.md#create-account) |
 
-The voucher projection is distinct from the actual debit/credit configuration. The exact LOAN_OPERATION_VOUCHER and account creation parameter rows have not been supplied. The general controller and collection lifecycle remains a later review stage.
+The voucher projection is distinct from the actual debit/credit configuration. A23/A24 now provide voucher and account-creation metadata; see the configuration reconciliation below. Product-specific matrix values remain unverified. The general controller and collection lifecycle remains a later review stage.
+
+
+## Stage 3.2 — Configuration register (A23–A25)
+
+### Voucher coverage
+
+A23 has 129 rows with unique FIDs, spanning ten operation codes. Four rows have explicit requirement expressions and 39 rows have nonempty sequence values. Compared with the 11 configured voucher queries in A15, ten have supplied template rows; DISBURSE_LOAN is the only query-backed operation with no matching template in the extract.
+
+| Operation | Template rows | Distinct groups |
+|---|---:|---:|
+| TRANCHE | 4 | 1 |
+| PAYMENT | 15 | 15 |
+| WOFF_PAYMENT | 39 | 13 |
+| LP_PAYMENT | 4 | 2 |
+| CLOSE | 14 | 14 |
+| INCREASE_LIMIT | 1 | 1 |
+| DECREASE_LIMIT | 1 | 1 |
+| LEGAL_PROC | 1 | 1 |
+| WOFF | 26 | 13 |
+| UN_WOFF | 24 | 12 |
+| Total | 129 | 63 |
+
+These are grouped counts, not a raw export. A template is a conditional mapping from a query result group to journal fields, not an executed journal. The shared service resolves exact groups, evaluates requirements and applies downstream journal logic. No actual GL mapping, raw requirement SQL, row IDs or customer data are published. Detailed WOFF/UN_WOFF, legal and limit profiles remain in their planned groups.
+
+### Account-type inventory
+
+A24 contains 32 account-type rows. Twelve are marked HAS_PAYMENT_PLAN_YN=Y; 24 are marked IS_PAYABLE=Y. These flags are independent of creation and allocation operation lists. Two legal-principal types specify LOCAL currency; the other 30 specify LOAN.
+
+| Account family | Supplied types | Notes |
+|---|---|---|
+| Ordinary principal / interest | MAIN, INT, OVD_MAIN, OVD_INT, OVD_CALC_INT, PEN_MAIN | Regular and overdue plan buckets are distinct from calculated interest and penalty |
+| Transit | MAIN_TRS, INT_TRS, TRS_CALC_INT | Creation depends on transit/grace configuration and loan characteristics |
+| Limit, fund, commission | LIM, FUND_MAIN, FUND_INT, COM, FEE | Different payable/plan flags; not all are repayment allocation types |
+| Frozen and virtual | FROZEN_INT, FROZEN_PEN_INT, INT_VIRT | Separate interest, penalty and virtual-account purposes |
+| NPL principal / interest / penalty | NPL_MAIN, NPL_INT, NPL_OVD_MAIN, NPL_OVD_INT, NPL_OVD_CALC_INT, NPL_PEN_MAIN | Write-off creation rules and status-dependent mappings |
+| NPL transit / frozen | NPL_MAIN_TRS, NPL_INT_TRS, NPL_TRS_CALC_INT, NPL_FROZEN_INT, NPL_FROZEN_PEN_INT | Separate conditional creation and allocation configuration |
+| Legal and deprecated partner | LP_MAIN, NPL_LP_MAIN, NPL_LP_PART_MAIN, NPL_LP_PART_PYMT | Legal principal currency is local; deprecated partner types are not marked payable |
+
+The family grouping is explanatory, not a replacement for ACC_TYPE_GROUP. The twelve plan-enabled types are MAIN, INT, OVD_MAIN, OVD_INT, MAIN_TRS, INT_TRS and their six NPL equivalents. Creation sequencing is separate from payment-allocation priority. The supplied account register does not contain PEN_INT or NPL_PEN_INT, although the voucher register references them; confirm the extract scope and legacy/deployed configuration. Do not invent missing rows or conclude they are active.
+
+### LOV definition reconciliation
+
+A25 supplies two definitions: LOV_AMELIYAT_NOV resolves choices from LOV_USR_ROL_APP_PROD_FNC using FID and APP inputs. LOV_OPER_DOC_NO resolves document options through LOAN_REPORT_API.GET_LOAN_LOV_QUERY with DOC_NO and OPER_TYPE. A22 also establishes the special application-specific GET_LOAN_LOV_SQL search path with fallback to the configured definition. This closes the two lookup-definition gaps, but the role/product operation-selection function and deployed caller configuration are not available. The exact UI operation set cannot be inferred from the 27 metadata rows.
+
+### Remaining integration boundaries
+
+Stage 3.2 profiles are available in [Business Workflows](business-workflows.md#stage-32-payment-and-closure). The automatic-payment profile links to the inherited shared API description rather than reusing older source. Runtime accounting, allocation priorities, configured GL matrix and caller authorization are unverified.
