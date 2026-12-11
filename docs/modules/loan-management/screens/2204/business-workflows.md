@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Configuration-driven operations
 
@@ -610,3 +610,7 @@ Business validation, UI messages, persistence failures and accounting/transactio
 ## Stage 5.5 — Business acceptance cases
 
 The [QA matrix](qa-matrix.md#operation-acceptance-cases-27) provides one baseline case per catalog code, separating valid, invalid and absent A28 candidates and unresolved entry paths. Analysts and accounting owners must approve the expected outcomes and scope before execution. No runtime result or business approval is recorded.
+
+## Stage 5.6 — Business validation handoff
+
+The consolidated [user guide](user-guide.md) contains a purpose and review/scope note for every catalog operation. The [business validation register](business-validation.md) collects 14 decision areas, including product scope, workflow, accounting, plan, reversal and acceptance questions. These are proposed review items, not approved business rules. See the [QA matrix](qa-matrix.md) for test IDs and not-run status.

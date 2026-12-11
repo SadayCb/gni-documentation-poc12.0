@@ -20,6 +20,7 @@ nav:
                   - Technical Reference: modules/loan-management/screens/2204/technical-reference.md
                   - Error Handling: modules/loan-management/screens/2204/error-handling.md
                   - QA and Acceptance: modules/loan-management/screens/2204/qa-matrix.md
+                  - Business Validation: modules/loan-management/screens/2204/business-validation.md
           - Packages:
               - LOAN_API:
                   - Overview: modules/loan-management/loan-api/README.md

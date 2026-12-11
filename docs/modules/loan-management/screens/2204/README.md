@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -53,6 +53,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 - [Technical Reference](technical-reference.md)
 - [Error Handling and QA](error-handling.md)
 - [QA and Acceptance Matrix](qa-matrix.md)
+- [Business Validation Register](business-validation.md)
 
 ## Documentation stages
 
@@ -62,8 +63,8 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 2 | Field conditions, LOVs, dynamic changes and per-page execution order | Static review complete; feature evaluator, editable report adapter and GLBL_LOV server-side dispatch documented; client/runtime validation pending |
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Static review complete for supplied sources (4.1–4.6); shared call sites mapped; broker orchestration, detail collection/persistence internals and external implementation/runtime evidence remain open |
-| 5 | Posting, plan changes, errors, QA and sanitized user guide | In progress: 5.1–5.4 static review complete; 5.5 QA acceptance matrix designed, no tests executed |
-| 6 | Synchronization, independent source audit and strict build | Pending |
+| 5 | Posting, plan changes, errors, QA and sanitized user guide | Static deliverables complete for supplied scope (5.1–5.6); 90 QA cases NOT RUN; 14 business decision areas pending |
+| 6 | Synchronization, independent source audit and strict build | Next; not yet performed |
 
 The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. A28 establishes 19 configured valid operation-list candidates; 2 invalid and 6 absent catalog operations are not standard list candidates in this snapshot. Actual runtime output and authorization remain unverified. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
 
@@ -115,7 +116,7 @@ Stage 4.6 directly reopens A02, A20 and A22. Existing LOAN_API and LOAN_TRANCHE_
 | 5.3 | Reversal and transaction recovery | [Static boundary review complete](technical-reference.md#stage-53-reversal-and-transaction-recovery)
 | 5.4 | Error handling | [Static error catalog complete](error-handling.md#stage-54-error-handling-catalog) |
 | 5.5 | Functional and technical QA | [Test design complete](qa-matrix.md); 90 cases NOT RUN |
-| 5.6 | User guide and business validation | Pending |
+| 5.6 | User guide and business validation | [Guide consolidated](user-guide.md); [14 review areas pending](business-validation.md) |
 
 Stage 5.1 directly reopened A02, A15 and A23, parsed all 27 operation records and 129 voucher records, and reconciled aggregate configuration counts and debit/credit roles. The central journal-service documentation is inherited, not a fresh audit of the current shared package implementation. No accounting execution, actual GL balance reconciliation or analyst sign-off has occurred. The detailed raw accounting configuration is intentionally not reproduced in the public repository.
 
@@ -126,3 +127,5 @@ Stage 5.3 directly reopened A02 and A15, and checked transaction-related stateme
 Stage 5.4 directly reopens A01/A02, the detail controller bodies (A04–A10), A11/A13 and relevant A20/A22 error paths. The catalog separates business errors, UI messages/finalization, report fallback values, persistence exceptions and transaction error propagation. The deployed message translations, framework helper implementations, actual error logs and runtime recovery results are not supplied. Detailed diagnostic payloads remain internal. Next: functional and technical QA (5.5).
 
 Stage 5.5 consolidates the prior source-derived findings into 90 proposed acceptance cases (27 operation, 25 system/integration, 38 error). Priorities and review roles are proposals; actual results and sign-off remain blank. All cases are NOT RUN. Next: user guide and business validation (5.6).
+
+Stage 5.6 consolidates the existing source-derived guide into a user-facing review draft covering all 27 codes, and adds a separate business decision register with 14 pending review areas. Original screenshots were not re-opened or sanitized; no image was added. All 90 QA cases remain NOT RUN. Stage 5 static deliverables are complete for the supplied scope; no business, accounting, technical or QA sign-off is recorded. Stage 6 final audit and strict build are next.

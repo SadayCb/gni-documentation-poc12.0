@@ -1,141 +1,190 @@
 # Screen 2204 — User Guide
 
-[← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
+[← Screen overview](README.md) · [Business validation](business-validation.md) · [QA matrix](qa-matrix.md)
 
-**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Review-ready static draft — not runtime-verified or approved for production use.**
+
+## Screen overview
+
+Screen 2204 (Loan Operations / Kredit Üzrə Əməliyyatlar) supports configured credit operations, including disbursement, repayment, changes to loan terms, limit management, write-off and legal-debt operations. This guide is intended for authorized loan operations staff and business reviewers. Actual roles, product-specific rules, approval steps and current deployment availability must be confirmed internally before operational use.
+
+Sources: A01 application export, A14 field metadata, A15 operation configuration, A17–A19 previously recorded screenshot observations and A28 reported application list; supported by the preceding controller and configuration review. The original screenshots were not reopened for this consolidation, and no new or sanitized images have been supplied. No screenshots, customer data or internal account values are published.
 
 ## Observed screens
 
-Three supplied screenshots establish the following initial UI states. The guide records only visible labels and generic observations; no account, customer, balance or environment values are retained.
+| Page | Function | Evidence and limitation |
+|---|---|---|
+| 2 | Operation report | Previously observed heading, search/options, instruction and add (+) controls; export uses logical business date |
+| 3 | Operation form | Previously observed operation, document, amount, memorandum and description; selected TRANCHE showed account/balance/schedule areas |
+| 4 | Manual allocation | Export-observed auxiliary account allocation form; exact runtime return and persistence behavior pending |
 
-| Screen | Observed UI |
-|---|---|
-| Report (page 2) | Loan Operations heading, search controls, options, instruction button and add (+) control; empty result state prompts the user to add information |
-| Initial form (page 3) | Operation section, operation type, document number, amount, memorandum and description; Cancel and Create controls |
-| Selected TRANCHE form (page 3) | Operation, Account Information, Current Account, Balances and Loan Schedule sections; additional tranche and commission-related fields |
+The layout is operation-, product- and context-dependent. The observed TRANCHE form does not establish identical fields for every operation.
 
 ## Initial navigation
 
-The report's CREATE control redirects to page 3 with CREATE_MAIN (source A01, page 2). The initial form screenshot shows the operation type as required. Selecting an operation and a document can change visible fields and regions. The screenshot with TRANCHE selected shows additional account and balance information; this is one observed form state, not a guarantee for every product or operation.
+<a id="creating-amending-and-reviewing-an-operation-source-derived-flow"></a>
 
-| Visible label | English meaning |
-|---|---|
-| Əməliyyat Növü | Operation type |
-| Sənəd № | Document number |
-| Əməliyyat Məbləği | Operation amount |
-| Memorandum | Memorandum |
-| Açıqlama | Description |
-| Hesab Məlumatları | Account information |
-| Bölgülənmə Növü | Allocation type |
-| Cədvəl Yenilənməsi | Schedule update |
-| Cari hesab | Current account |
-| Filial / Müştəri № / Sub | Branch / customer / subaccount |
-| Qalıqlar | Balances |
-| Kredit cədvəli | Loan schedule |
-| İmtina / Yarat | Cancel / Create |
+1. Open the operation report and confirm the logical business date and intended transaction scope.
+2. For an authorized new operation, select the add (+) control. For an existing operation, open the corresponding row in the permitted view/edit mode.
+3. Select the operation type and eligible document. Review populated current-loan information and the applicable fields.
+4. Enter approved values; review dependent account allocation, proposed terms, tranche details and schedule preview when available.
+5. Use the applicable Create or Apply action. Review the confirmation dialogue before submitting.
+6. After normal return to the operation report, verify the actual workflow/accounting outcome through the approved process. A saved record or confirmation prompt alone does not establish approval or posting.
 
-Visible labels are taken from supplied screenshots; the full field requirements and conditional behavior belong to the [Technical Reference](technical-reference.md). No successful creation, approval, accounting posting or reversal was demonstrated. Detailed instructions will be added after source trace and authorized screenshot sanitization.
+Steps 1–6 are based on source and earlier UI observations, not a demonstrated successful end-to-end transaction. Exact approval/rejection screens, role assignments and release of locks have not been established. See [operation lifecycle](business-workflows.md#stage-45-operation-lifecycle-and-approval-boundary).
 
-**Sources:** A01, A14, A17–A19 (see [source register](README.md)).
+## Fields and controls
 
-## Conditional form behavior — static review
+<a id="conditional-form-behavior-static-review"></a>
+<a id="detail-information-on-the-operation-form"></a>
+<a id="document-lookup-and-dependent-field-changes"></a>
 
-The supplied metadata marks operation, document and description required. Document lookup is operation-dependent. Payment-account fields become required with PYMT_ACC; amount, allocation, commission and tranche fields depend on their own conditions. The controller initializes document-specific values and can regenerate allocation/plan previews when applicable. Current and proposed loan information are separated, with schedule, maturity, rate and stop fields controlled by feature rules. See [dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration) for the complete rule register. The user guide still awaits operation-specific trace and authorized sanitized screenshots; these conditions are not proof of UI permissions or successful creation.
+| Observed label | English meaning | Review guidance |
+|---|---|---|
+| Əməliyyat Növü | Operation type | Required in supplied metadata; determines applicable lookup and features |
+| Sənəd № | Document number | Required; choose an eligible document using configured lookup |
+| Əməliyyat Məbləği | Operation amount | Operation-specific; may be derived, editable or unavailable |
+| Memorandum | Memorandum | Review when required by the operation/product |
+| Açıqlama | Description | Required in supplied metadata; review generated or entered description |
+| Hesab Məlumatları | Account information | Review relevant accounts and balances |
+| Bölgülənmə Növü | Allocation type | Standard/manual path where enabled |
+| Cədvəl Yenilənməsi | Schedule update | Use approved configured choice; exact labels of update types unverified |
+| Cari hesab | Current account | Review applicable payment/funding account |
+| Filial / Müştəri № / Sub | Branch / customer / subaccount | Confirm selected account internally; do not share actual identifiers |
+| Qalıqlar | Balances | Review applicable loan amounts and account information |
+| Kredit cədvəli | Loan schedule | Review staged plan where supported |
+| İmtina / Yarat | Cancel / Create | Cancel navigates away; Create submits the form under applicable conditions |
 
-## Schedule preview
-
-The loan-schedule region reads the current operation's staged KRD2204_1 collection through a reporting helper. The preview summarizes regular and transit principal and interest plus overdue amounts; deleted rows are excluded. A displayed preview is not evidence that the permanent loan plan was updated. Editable report presentation and collection updates use separate framework helpers; successful saving still requires operation-specific verification.
-
-## Document lookup and dependent field changes
-
-The operation-document search is configured specifically for application 2204. It can use the selected operation's loan lookup rules, with the configured default lookup as fallback. Search results are limited to 100 rows per response. Field events can recalculate required/read-only/disabled masks and refresh related controls; exact visual behavior depends on client interpretation and operation configuration. These are source-observed mechanics, not confirmation of authorization or successful transaction execution.
-
-## TRANCHE — observed entry context
-
-The supplied selected-operation screenshot shows TRANCHE with document selection, operation amount, account information, current/payment account, balances and loan schedule. Start from the report's add action, choose the operation and an eligible document, review the amount and payment account, and review the applicable tranche, commission and plan information. The observed screen contains a Create action, but no successful submission or approval was demonstrated. See [TRANCHE business profile](business-workflows.md#tranche) for conditional behavior. Detailed submission and recovery instructions await verified workflow evidence. No manual guide is asserted for DISBURSE_LOAN or CREATE_ACCOUNT because their upstream entry and UI availability are not verified.
-
-## Repayment and closure — source-derived guide outline
-
-PAYMENT and WOFF_PAYMENT have operation-dependent document lookup, amount, payment-account and allocation controls. Review the applicable account detail and payment-plan preview before submission. LP_PAYMENT has separate legal-account eligibility and payment-account controls. CLOSE derives its amount from closure balances; do not treat it as an ordinary partial repayment. AUTO_PAYMENT is described as a background collection service, not a verified manual Create workflow. A28 marks PAYMENT, WOFF_PAYMENT, LP_PAYMENT and CLOSE valid; AUTO_PAYMENT is absent from the reported application list. Actual selection depends on caller context, and no successful submission or closure was demonstrated. See [Stage 3.2 operation profiles](business-workflows.md#stage-32-payment-and-closure).
-
-## Limit operations — source-derived guide outline
-
-For a supported and authorized INCREASE_LIMIT or DECREASE_LIMIT operation, the configured document selection targets an open loan with an active limit account. Review the requested amount and account information; the limit change is distinct from a loan repayment. Actual operation visibility, valid amount constraints, booking outcome and approval steps remain subject to verified deployment behavior. CLOSE_LIMIT has no verified manual workflow in the supplied sources. See [limit management](business-workflows.md#stage-33-limit-management).
-
-## Schedule and restructuring — source-derived guide outline
-
-For a configured and authorized UPD_SCHEDULE, CHANGE_END_DATE or REST operation, select an eligible loan without tranche information. Review proposed schedule parameters; only fields enabled by the operation's features and field conditions can be expected to participate. Use the applicable recreate-schedule action and review the resulting preview before any authorized submission. UPD_SCHEDULE concerns schedule parameters; CHANGE_END_DATE concerns maturity; REST exposes broader proposed loan parameters. A preview is not a posted or approved restructuring. PROLONGATION and CAPITALIZATION are configured valid in A28, but no verified manual workflow is established for either; REST_WITH_FROZEN is absent from the reported application list. See [Stage 3.4](business-workflows.md#stage-34-schedule-and-restructuring).
-
-
-## Interest and penalty — source-derived guide outline
-
-Where available and authorized, STOP_INT and STOP_PEN_INT concern proposed stop intervals, while CHANGE_INT and CHANGE_PEN_INT concern rate information. Review applicable proposed values, interval scope and plan information. INT_REDEMP and PEN_REDEMP are invalid in the reported A28 operation list and therefore excluded by the standard validity filter. Their amount and allocation features are documented for source analysis only; no successful waiver or accounting path has been established. See [Stage 3.5](business-workflows.md#stage-35-interest-and-penalty). No new screenshot or successful execution was supplied.
-
+Payment-account fields become required when the applicable feature is enabled. Current and proposed information, schedule, rate, maturity, stop, tranche and commission controls are conditional. The supplied document lookup can use operation-specific rules or a configured default, with a limit of 100 results per response; empty results may also reflect a lookup failure. See [dynamic field configuration](technical-reference.md#stage-2-dynamic-field-configuration).
 
 ## Operation availability — configuration snapshot
 
-A28 reports 19 valid application-list candidates, two invalid and six catalog codes not listed. This is not a runtime availability or authorization test. The invalid forgiveness operations must not be presented as standard selectable actions in this configuration. Red display labels alone do not indicate inactive status. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
+| Availability in A28 | Count | Interpretation |
+|---|---:|---|
+| Valid | 19 | Configured list candidates, not proof of visibility, eligibility or authorization |
+| Invalid | 2 | Excluded by standard validity filter |
+| Absent | 6 | Not present in the supplied application list; external invocation may exist |
+| Total | 27 | All operation profiles covered |
 
+Red display labels alone do not indicate inactivity. Of the 19 valid candidates, PROLONGATION and CAPITALIZATION have partial profiles; their executable manual workflow has not been established. The remaining 17 have source-derived review guidance, not runtime-verified approval or execution steps. The [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28) contains the detailed evidence.
 
-## Write-off and legal — source-derived guide outline
+## Operation guide
 
-WOFF, UN_WOFF and LEGAL_PROC are valid application-list candidates in A28. For an authorized workflow, review the eligible contract, applicable account details, proposed plan and stop intervals where configured, and accounting review requirements. WOFF changes status to written-off; UN_WOFF restores normal status but does not establish that all stops or reserve/category metadata are cleared. LEGAL_PROC recognizes a separate legal-principal amount, not a normal repayment. DEL_FROM_NPL is absent from the supplied application list and has no verified manual workflow; do not present it as equivalent to restoration. See [Stage 3.6](business-workflows.md#stage-36-write-off-and-legal). No successful execution or new screenshot has been supplied.
+<a id="tranche-observed-entry-context"></a>
+<a id="repayment-and-closure-source-derived-guide-outline"></a>
+<a id="limit-operations-source-derived-guide-outline"></a>
+<a id="schedule-and-restructuring-source-derived-guide-outline"></a>
+<a id="interest-and-penalty-source-derived-guide-outline"></a>
+<a id="write-off-and-legal-source-derived-guide-outline"></a>
 
+Use the applicable approved workflow only. The following is a review checklist, not authorization to execute operations with unresolved scope. Test IDs refer to the [QA matrix](qa-matrix.md#operation-acceptance-cases-27).
 
-## Controller processing boundary
+### Disbursement and account creation
 
-The application distinguishes validation/preparation from applying and posting an operation. A successful preview or validation is not evidence of final execution, approval or durable database commit. Closure-related operations have a distinct booking/application order. See [common controller lifecycle](business-workflows.md#stage-41-common-controller-lifecycle). Exact UI approval and rejection steps require the remaining workflow review and authorized runtime evidence.
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [TRANCHE](business-workflows.md#tranche) | Valid | Disburse additional principal or create a tranche, as applicable. | Review eligible document, requested amount, applicable tranche/commission fields and plan/account preview. | OP-02 |
+| [DISBURSE_LOAN](business-workflows.md#disburse-loan) | Absent | Initial disbursement; upstream entry unverified. | Do not use this as a manual action from the supplied list. | OP-01 |
+| [CREATE_ACCOUNT](business-workflows.md#create-account) | Absent | Configured loan account creation; external entry unverified. | Confirm the approved upstream process. | OP-03 |
 
+[Detailed business profiles](business-workflows.md#stage-31-disbursement-and-account-creation).
 
-## Detail information on the operation form
+### Repayment and closure
 
-The operation form separates current loan information, proposed changes, plan, allocation, floating-rate and stop intervals, and tranche details. Which sections are available depends on operation features. A displayed or edited detail record is staged information; the individual detail controller's booking-step hook is not proof of financial posting. See [master/detail responsibilities](business-workflows.md#stage-42-masterdetail-responsibilities). Actual save, approval and cancellation behavior remains subject to collection/persistence and runtime review.
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [PAYMENT](business-workflows.md#payment) | Valid | Repay eligible normal loan debt. | Review payment account, amount, allocation and applicable schedule preview. | OP-04 |
+| [WOFF_PAYMENT](business-workflows.md#woff-payment) | Valid | Repay written-off debt. | Review written-off account balances, applicable allocation and accounting outcome. | OP-06 |
+| [LP_PAYMENT](business-workflows.md#lp-payment) | Valid | Repay legal-process debt. | Review legal balance, funding account and amount; currency handling requires confirmation. | OP-07 |
+| [CLOSE](business-workflows.md#close) | Valid | Settle and close eligible loan. | Review calculated settlement amount, balances, applicable commission and closure requirements. | OP-08 |
+| [AUTO_PAYMENT](business-workflows.md#auto-payment) | Absent | Automated repayment orchestration. | Not a verified manual operation; confirm background service with the owner. | OP-05 |
 
+[Detailed business profiles](business-workflows.md#stage-32-payment-and-closure).
 
-## Staged changes and save
+### Limit management
 
-Form changes are staged in APEX collections; saving invokes a separate persistence process. New and previously stored rows have different deletion handling. A successful collection save does not itself establish transaction approval, posting or financial completion. The exact behavior of cancellation, retry after a partial save and concurrent edits requires runtime confirmation. See [header collection and save boundary](business-workflows.md#stage-43-header-collection-and-save-boundary).
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [INCREASE_LIMIT](business-workflows.md#increase-limit) | Valid | Increase recorded limit. | Review eligible loan with active limit and requested increase. | OP-09 |
+| [DECREASE_LIMIT](business-workflows.md#decrease-limit) | Valid | Decrease recorded limit. | Review requested decrease and applicable limit evaluation. | OP-10 |
+| [CLOSE_LIMIT](business-workflows.md#close-limit) | Absent | Reset limit; configuration-only profile. | No verified manual workflow. | OP-11 |
 
+[Detailed business profiles](business-workflows.md#stage-33-limit-management).
 
-## Concurrent changes and saved operation information
+### Schedule and restructuring
 
-The header persistence layer compares an original checksum during the normal checksum-enabled collection update path. A concurrent-change error means the saved information should be reviewed and reloaded through the approved workflow before retrying; the exact UI recovery steps remain unverified. A successful header save is distinct from financial completion. See [header persistence boundary](business-workflows.md#stage-44-header-persistence-boundary).
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [UPD_SCHEDULE](business-workflows.md#upd-schedule) | Valid | Change ordinary repayment schedule. | Review proposed dates, periods and grace settings; compare generated plan with current plan. | OP-12 |
+| [CHANGE_END_DATE](business-workflows.md#change-end-date) | Valid | Change ordinary loan maturity. | Review proposed maturity and resulting plan-end date. | OP-13 |
+| [REST](business-workflows.md#rest) | Valid | Restructure ordinary loan terms. | Review applicable schedule, maturity, rates, stops and plan. | OP-14 |
+| [PROLONGATION](business-workflows.md#prolongation) | Valid | Partial profile; maturity-extension execution not established. | Confirm approved process before use; do not substitute CHANGE_END_DATE automatically. | OP-15 |
+| [CAPITALIZATION](business-workflows.md#capitalization) | Valid | Partial profile; financial and plan effects not established. | Confirm approved accounting and plan contract before use. | OP-16 |
+| [REST_WITH_FROZEN](business-workflows.md#rest-with-frozen) | Absent | Configuration-only profile. | No verified manual workflow. | OP-17 |
 
+[Detailed business profiles](business-workflows.md#stage-34-schedule-and-restructuring).
 
-## Creating, amending and reviewing an operation — source-derived flow
+### Interest and penalty
 
-1. From the operation list, use the add control for a new operation or open an existing row where authorized.
-2. Select the operation type and eligible loan, complete applicable fields and review the generated allocation or repayment-plan preview.
-3. Use Create or Apply as applicable; the form presents a confirmation prompt after client-side checks.
-4. On successful normal page processing, the application returns to the operation list. Confirm the transaction's actual workflow state through the approved business process before treating it as completed.
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [STOP_INT](business-workflows.md#stop-int) | Valid | Change interest-stop information. | Review proposed stop dates, scope and resulting ordinary plan. | OP-18 |
+| [STOP_PEN_INT](business-workflows.md#stop-pen-int) | Valid | Change penalty-only stop information. | Review penalty interval and preserve unrelated stop groups. | OP-19 |
+| [CHANGE_INT](business-workflows.md#change-int) | Valid | Change interest rate information. | Review applicable rate/interval information and ordinary or tranche result. | OP-20 |
+| [CHANGE_PEN_INT](business-workflows.md#change-pen-int) | Valid | Change penalty rate information. | Review proposed penalty rate and confirm unrelated terms are preserved. | OP-21 |
+| [INT_REDEMP](business-workflows.md#int-redemp) | Invalid | Partial interest-waiver profile; disabled in supplied list. | No standard manual action in the supplied configuration. | OP-22 |
+| [PEN_REDEMP](business-workflows.md#pen-redemp) | Invalid | Partial penalty-waiver profile; disabled in supplied list. | No standard manual action in the supplied configuration. | OP-23 |
 
-A confirmation prompt or return to the report does not establish approval or posting. The supplied export does not establish the actual approval screen, rejection path or exact cancellation/lock-release behavior. Delete is a separate controlled action and is not interchangeable with cancellation. The manual allocation screen stages account details and has a Close-labelled SAVE control; no independent financial posting is established. See [operation lifecycle](business-workflows.md#stage-45-operation-lifecycle-and-approval-boundary). These steps are based on source, not a demonstrated successful end-to-end execution.
+[Detailed business profiles](business-workflows.md#stage-35-interest-and-penalty).
 
+### Write-off and legal
 
-## Shared processing services
+| Operation | A28 list | Purpose | Review before submission / scope limitation | QA case |
+|---|---|---|---|---|
+| [WOFF](business-workflows.md#woff) | Valid | Move eligible credit into written-off status. | Review risk eligibility, account/plan changes, stop information and accounting requirements. | OP-24 |
+| [UN_WOFF](business-workflows.md#un-woff) | Valid | Restore normal loan status. | Review account/plan status mapping; do not assume all stop/category/reserve effects are undone. | OP-25 |
+| [LEGAL_PROC](business-workflows.md#legal-proc) | Valid | Recognize legal-principal debt. | Review eligible document, legal amount and approved accounting treatment. | OP-27 |
+| [DEL_FROM_NPL](business-workflows.md#del-from-npl) | Absent | Closure-related profile; external entry unverified. | Not a verified manual action or equivalent to UN_WOFF. | OP-26 |
 
-The operation form uses common loan, tranche, report and transaction services. The applicable allocation, schedule, account changes and documents depend on the operation and caller. A calculated preview or completed form request is not confirmation of posting or approval. See the [shared integration map](technical-reference.md#stage-46-shared-api-integration) for technical ownership. No new runtime user steps were established by this substage.
+[Detailed business profiles](business-workflows.md#stage-36-write-off-and-legal).
 
+## Schedule preview
 
-## Accounting review after operation submission
+<a id="reviewing-the-repayment-plan"></a>
 
-Depending on the operation, configured accounting entries may be prepared before actual posting. Some operations change loan parameters or plans without a dedicated voucher query. A successful form save, preview or validation alone is not financial completion. Confirm the authorized transaction and accounting status through the approved workflow. See [accounting business review](business-workflows.md#stage-51-accounting-business-review). Detailed account mappings and ledger examples require internal analyst approval; no verified posting screenshot is available.
+When the ordinary plan feature is enabled, review dates, principal, interest, paid amounts, outstanding amounts, status and applicable grace/stop/rate conditions against the current loan and approved proposed terms. The displayed staged plan summarizes configured account groups and excludes deleted rows. For tranche-enabled loans, use the applicable tranche-specific information; do not assume ordinary-plan logic applies.
 
+The recreate-schedule control and update-type choices are conditional. The actual update-type display labels and approved choices are pending confirmation. A preview is not a permanent plan update, nor a ledger result. See [payment plan business review](business-workflows.md#stage-52-payment-plan-business-review).
 
-## Reviewing the repayment plan
+## Save and approval
 
-Where the operation supports a plan preview, review the applicable dates, principal and interest amounts, paid amounts and remaining balances before submission. For tranche-enabled loans review the separate tranche information. An operation may update contract terms, penalty intervals or balances without enabling the ordinary plan preview. The schedule update option must follow the approved product and operation rules; exact configured labels and runtime outcomes have not been verified. A preview is staged data, not proof of permanent plan replacement or approval. See [payment plan business review](business-workflows.md#stage-52-payment-plan-business-review).
+<a id="controller-processing-boundary"></a>
+<a id="staged-changes-and-save"></a>
+<a id="shared-processing-services"></a>
+<a id="accounting-review-after-operation-submission"></a>
 
+Form information is staged before saving. The page submits the header and detail information through the transaction framework. Validation can prepare journal data; actual application, posting and history are separate effects. Shared loan, tranche and accounting services perform applicable operations. The visible confirmation prompt is not financial approval.
+
+Before treating an operation as complete, confirm the actual transaction state, approved workflow decision, applicable account/journal outcome and plan changes. CLOSED transaction state does not necessarily mean the loan itself is closed, and status alone is not proof of durable posting. No approval screen or successful runtime trace is supplied. See [transaction lifecycle](technical-reference.md#stage-45-transaction-lifecycle) and [accounting review](business-workflows.md#stage-51-accounting-business-review).
 
 ## Cancellation, deletion and reversal
 
-Cancel leaves the form through the configured navigation path; it is not confirmation that a posted operation was reversed. Where the approved workflow allows deletion of an existing operation, the system has separate business restoration, accounting and history processing. The source does not establish the full approval, date eligibility, recovery or journal reversal policy. Do not assume that the opposite business operation (for example, restoring a written-off loan) is equivalent to deleting the original transaction. Confirm the actual outcome through the responsible workflow and accounting owner. See [reversal business review](business-workflows.md#stage-53-reversal-and-recovery-business-review). No verified end-user reversal procedure or successful runtime screenshot was supplied.
-
+Cancel is a navigation action; the actual lock-release and unsaved-change behavior still requires confirmation. Deletion and financial reversal must follow the approved workflow. The opposite business operation (for example, UN_WOFF) is not necessarily reversal of the original WOFF transaction. Confirm state, actual ledger and recovered balances with the responsible owner. See [reversal business review](business-workflows.md#stage-53-reversal-and-recovery-business-review).
 
 ## When an operation reports an error
 
-If the form reports invalid loan selection, amount, schedule choice or incompatible account currency, review the applicable operation and input values through the approved workflow. If an update reports a concurrent change, review the currently saved record and use the approved reload process rather than overwriting it. An empty lookup is not necessarily proof that no eligible loan exists. If an error occurs during saving, approval, posting, deletion or reversal, check the actual transaction status and consult the responsible support/accounting owner before submitting again. Do not assume the failed request was rolled back or that a second submission is harmless. Record the operation type, business date, stage and a permitted transaction reference in the authorized support channel; avoid customer or diagnostic data in public channels. See [error catalog](error-handling.md#stage-54-error-handling-catalog). These are review guidelines, not a runtime-verified support procedure.
+<a id="concurrent-changes-and-saved-operation-information"></a>
+
+| Symptom | Review action |
+|---|---|
+| Loan not found or unavailable | Check operation and eligibility; escalate possible lookup failure through approved support |
+| Amount, schedule or currency message | Review approved inputs and applicable product conditions |
+| Concurrent change | Review currently saved record and use the approved reload procedure; do not overwrite another change |
+| Save/approval/posting failure | Reconcile actual transaction/accounting outcome before retrying |
+| Delete/reversal error | Consult technical and accounting owners; do not assume rollback or manually repair production data |
+
+Record operation, business date, processing stage and permitted transaction reference only in the authorized support channel. See the [error catalog](error-handling.md#stage-54-error-handling-catalog). These are review guidelines, not a verified support runbook.
 
 ## Review and acceptance status
 
-The [QA and acceptance matrix](qa-matrix.md) is a proposed internal validation plan, not a list of completed tests. User guide instructions remain source-derived and must be reviewed against authorized runtime evidence. Business and accounting approval is pending.
+The guide is ready for structured internal review after the final documentation audit. No runtime tests or business approvals have been recorded. Use the [business validation register](business-validation.md) to resolve scope, terminology and workflow questions, and the [90-case QA matrix](qa-matrix.md) for authorized testing. Approved sanitized screenshots, exact role/approval steps and verified examples remain outstanding.

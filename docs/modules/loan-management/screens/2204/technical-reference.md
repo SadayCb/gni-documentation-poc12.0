@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## APEX application inventory
 
@@ -1376,3 +1376,7 @@ A20 feature evaluation can return FALSE on lookup/evaluation failures; its LOV S
 ## Stage 5.5 — Technical acceptance cases
 
 See the [QA matrix](qa-matrix.md#system-and-integration-cases-25) for 25 cross-cutting cases covering configuration, UI, authorization, lifecycle, persistence, plan, accounting, reversal, recovery and integration. Existing evidence references are retained; this is a consolidation of prior source review, not a new audit of unavailable external implementations. All statuses remain NOT RUN.
+
+## Stage 5.6 — Review handoff
+
+The user-facing guide has been consolidated against the existing 27 operation profiles and A28 availability snapshot. The [business validation register](business-validation.md) routes unresolved implementation, configuration and business decisions to proposed reviewer roles. No new package source audit, runtime execution or workflow verification was performed in this consolidation. Stage 6 will check source claims, anchor/link integrity, documentation synchronization, confidentiality and strict build.

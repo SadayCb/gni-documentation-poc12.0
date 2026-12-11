@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.5 (QA acceptance matrix; test design only).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
 
 ## Initial evidence and review queue
 
@@ -426,3 +426,7 @@ The catalog has 38 documentation entries plus three inactive controls; it is a c
 ## Stage 5.5 — Consolidated QA register
 
 The [QA and acceptance matrix](qa-matrix.md) consolidates the previously distributed review scenarios into 90 case IDs: 27 operation cases, 25 system/integration cases and 38 error cases covering E01–E38. Earlier stage-specific tables remain as detailed review context. Priorities and reviewer roles are proposed; each case is NOT RUN with no actual result or decision. The three inactive controls are excluded from active error case counts. No production diagnostic data or executed test evidence is published.
+
+## Stage 5.6 — Support and business review
+
+The consolidated [user guide](user-guide.md#when-an-operation-reports-an-error) distinguishes error symptoms from approved recovery. The [business validation register](business-validation.md) requests confirmation of workflow, message translations, support procedures and actual error outcomes. No diagnostic logs or test results were supplied in this substage; all QA cases remain NOT RUN.

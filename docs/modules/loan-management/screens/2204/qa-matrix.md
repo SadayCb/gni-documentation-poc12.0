@@ -147,3 +147,7 @@ Proposed sign-off gates:
 | Documentation approval | Unassigned | Pending | — | — |
 
 Open evidence includes broker/workflow policy and role matrix, detail collection/persistence bodies, physical schema and trigger contracts, deployed shared API implementations, message translations, update-type lookup, authorized screenshots and actual accounting/plan/reversal traces. No test was executed and no reviewer was assigned or approved in this substage.
+
+## Business validation linkage
+
+Use the [business validation register](business-validation.md) to resolve the approved scope and expected business/accounting outcomes before execution and scoring. The 14 decision areas remain pending. Stage 5.6 does not change any of the 90 test statuses or reviewer assignments.
