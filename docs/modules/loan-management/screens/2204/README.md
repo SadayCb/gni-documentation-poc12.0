@@ -22,7 +22,7 @@ Select an operation to open its documentation.
 | [CREATE_ACCOUNT](operations/create-account.md) | Loan account creation — external entry unverified (not listed for manual selection) |
 | [DECREASE_LIMIT](operations/decrease-limit.md) | Decrease recorded limit |
 | [DEL_FROM_NPL](operations/del-from-npl.md) | Off-balance-sheet debt removal — closure-related controller path; accounting and initiating workflow not established |
-| [DISBURSE_LOAN](operations/disburse-loan.md) | Initial disbursement — external entry unverified (not listed for manual selection) |
+| [DISBURSE_LOAN](operations/disburse-loan.md) | Loan disbursement — configured voucher query; initiating workflow and voucher mapping need confirmation |
 | [INCREASE_LIMIT](operations/increase-limit.md) | Increase recorded limit |
 | [INT_REDEMP](operations/int-redemp.md) | Interest forgiveness — partial profile (disabled) |
 | [LEGAL_PROC](operations/legal-proc.md) | Recognize legal debt |
