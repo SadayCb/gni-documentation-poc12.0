@@ -2,22 +2,18 @@
 
 [← All Modules](../../index.md)
 
-Loan lifecycle, tranche operations, category management, and related banking services.
+Documentation for loan origination, disbursement, repayment, restructuring and loan lifecycle management.
 
-## Application documentation
+## Screens
 
-| Area | Purpose | Status |
-|---|---|---|
-| [Screen catalog](screens/README.md) | Screen inventory, user guides and technical references | 2204 static review candidate; other screens planned |
-| [Business processes](business-processes/README.md) | Cross-screen workflows and handoffs | Planned; no verified flows yet |
-| [Screen documentation standard](screen-documentation-standard.md) | Evidence requirements, templates, review and build gates | Defined |
+| Screen | Description |
+|---|---|
+| [2204](screens/2204/portal.md) | Loan Operations |
 
 ## Packages
 
-| Package | Scope | Documentation |
-|---|---|---|
-| `GAIA.LOAN_API` | Shared loan operations, accounts, payments, interest, schedules and accounting. | [Open package](loan-api/README.md) |
-| `GAIA.LOAN_TRANCHE_API` | Tranche lifecycle, payment allocation, interest and repayment schedules. | [Open package](loan-tranche-api/README.md) |
-| `GAIA.LOAN_CATEGORY_API` | Loan categories, court decisions, charge-off, loan closure and collection. | [Open package](loan-category-api/README.md) |
-
-Each package includes **Overview**, **API Reference**, **Workflows**, **Data Model**, **Dependencies** and **Error Handling**. Existing package documents remain at their original paths; all 132 public methods were inherited unchanged from POC 11.0. Oracle runtime validation remains separate.
+| Package | Description |
+|---|---|
+| [LOAN_API](loan-api/README.md) | Loan operations, accounts, payments, schedules and accounting. |
+| [LOAN_TRANCHE_API](loan-tranche-api/README.md) | Tranche management, payment allocation and repayment schedules. |
+| [LOAN_CATEGORY_API](loan-category-api/README.md) | Loan categories, write-off, court decisions and collection. |

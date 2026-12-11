@@ -2,7 +2,7 @@
 
 Kredit Üzrə Əməliyyatlar
 
-[← Loan Management screen catalog](../README.md)
+[← Loan Management](../../README.md)
 
 Manage configured loan operations: disbursement, repayment, loan term changes, limits, write-off and legal debt.
 

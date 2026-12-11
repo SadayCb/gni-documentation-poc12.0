@@ -1,6 +1,6 @@
 # GNI Software Documentation
 
-**POC 12.0 · Banking modules · APEX screens · PL/SQL packages**
+**Banking modules · APEX screens · PL/SQL packages**
 
 Explore GNI Software's banking modules and their documented packages. Each package provides a structured view of its public interface, business logic, workflows, database objects, dependencies and error handling.
 
@@ -25,7 +25,7 @@ Explore GNI Software's banking modules and their documented packages. Each packa
 
 ## How to navigate
 
-**Module → Business Processes / Screens / Packages.** Loan Management now has a [screen catalog](modules/loan-management/screens/README.md), [business process catalog](modules/loan-management/business-processes/README.md) and [screen documentation standard](modules/loan-management/screen-documentation-standard.md). Choose the appropriate layer; follow verified links to shared package methods. The 2204 pilot is a template awaiting evidence, not a completed screen guide.
+Open a module to find its screen guides and package references. In [Loan Management](modules/loan-management/README.md), select a screen for user instructions and operation details, or a package for shared PL/SQL interfaces and business logic.
 
 
 *Source-based reference: physical database constraints and environment-dependent runtime details require separate verification.*
