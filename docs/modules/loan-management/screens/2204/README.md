@@ -1,6 +1,6 @@
 # Screen 2204 — Loan Operations
 
-[← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
+[← Screen catalog](../README.md) · [Experience pilot](portal.md) · [Documentation standard](../../screen-documentation-standard.md)
 
 **Status: Static documentation complete for the supplied-source scope — review candidate.** Business, accounting, technical and runtime approval remain pending.
 

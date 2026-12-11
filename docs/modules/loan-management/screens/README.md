@@ -6,7 +6,7 @@ The catalog is a planned inventory, not a verified list of deployed application 
 
 | Screen number | Application ID | Status | Documentation |
 |---|---|---|---|
-| 2204 | 2204 | Static documentation complete for supplied scope — review candidate; approval pending | [Open documentation](2204/README.md) |
+| 2204 | 2204 | Static documentation complete for supplied scope — review candidate; approval pending | [Open documentation](2204/portal.md) |
 | 2201 | Pending | Planned | Not started |
 | 2220 | Pending | Planned | Not started |
 
