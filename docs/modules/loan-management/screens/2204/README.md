@@ -2,7 +2,7 @@
 
 [← Screen catalog](../README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Static documentation complete for the supplied-source scope — review candidate.** Business, accounting, technical and runtime approval remain pending.
 
 | Attribute | Source-observed value |
 |---|---|
@@ -29,7 +29,7 @@ Only the newly supplied December 11 materials are used for this stage. Earlier c
 | A04–A10 | KRD2204_1_API through KRD2204_7_API Bodies | Seven detail-controller bodies, 1,595 physical lines; directly compared in Stage 4.2; specification files not supplied |
 | A11 | APEX_KRD2204_0_API_P Body (378 lines) | Header persistence routines, DML and checksum contract directly reviewed in Stage 4.4 |
 | A12 | APEX_KRD2204_0_API_P Specification (153 lines) | Seven public routine declarations including overloads, reconciled to Body in Stage 4.4 |
-| A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Header collection lifecycle directly reviewed in Stage 4.3; specification not supplied |
+| A13 | APEX_KRD2204_0_COLL_P Body (675 lines) | Header collection lifecycle directly reviewed in Stage 4.3; 16 routines (4 functions, 12 procedures), independently recounted in Stage 6; specification not supplied |
 | A14 | GLBL_#TABLE_FIELDS extract | All 102 rows reviewed; field/region/report rule register |
 | A15 | LOAN_OPERATION_DESC extract | 27 rows, caller 2204; operation metadata |
 | A16 | Inline APEX_KRD2204_0_COLL_V definition | Header collection column mapping and deletion-marker filter |
@@ -64,7 +64,7 @@ The raw source, configuration extracts and screenshots are not committed. Screen
 | 3 | Operation configuration catalog and source-backed operation workflows | 27/27 operation source profiles documented — static catalog complete (including configuration-only and partial profiles); supplied voucher/account/LOV and application operation-list metadata reconciled; external callers and runtime verification pending |
 | 4 | Controller, collection and transaction lifecycle; shared API links | Static review complete for supplied sources (4.1–4.6); shared call sites mapped; broker orchestration, detail collection/persistence internals and external implementation/runtime evidence remain open |
 | 5 | Posting, plan changes, errors, QA and sanitized user guide | Static deliverables complete for supplied scope (5.1–5.6); 90 QA cases NOT RUN; 14 business decision areas pending |
-| 6 | Synchronization, independent source audit and strict build | Next; not yet performed |
+| 6 | Synchronization, source cross-check and strict build | Static audit complete for checked scope; final revision CI result must be confirmed |
 
 The catalog is not an assertion that every configured operation is selectable, authorized or executable on this screen. A28 establishes 19 configured valid operation-list candidates; 2 invalid and 6 absent catalog operations are not standard list candidates in this snapshot. Actual runtime output and authorization remain unverified. See [operation-list reconciliation](technical-reference.md#application-operation-list-reconciliation-a28).
 
@@ -129,3 +129,36 @@ Stage 5.4 directly reopens A01/A02, the detail controller bodies (A04–A10), A1
 Stage 5.5 consolidates the prior source-derived findings into 90 proposed acceptance cases (27 operation, 25 system/integration, 38 error). Priorities and review roles are proposals; actual results and sign-off remain blank. All cases are NOT RUN. Next: user guide and business validation (5.6).
 
 Stage 5.6 consolidates the existing source-derived guide into a user-facing review draft covering all 27 codes, and adds a separate business decision register with 14 pending review areas. Original screenshots were not re-opened or sanitized; no image was added. All 90 QA cases remain NOT RUN. Stage 5 static deliverables are complete for the supplied scope; no business, accounting, technical or QA sign-off is recorded. Stage 6 final audit and strict build are next.
+
+
+## Stage 6 — Final documentation audit and handoff
+
+**Review candidate, 11 December 2026.** The supplied-source static documentation and test design are complete within the explicitly recorded scope. The approval package is not a certification of deployed loan operations, accounting, authorization or transaction recovery. Review on the feature branch; no merge has been authorized.
+
+### Audit evidence and scope
+
+| Check | Result |
+|---|---|
+| Source inventory | 18 original file-backed artifacts (A01–A15, A20, A22, A23) available in the review workspace; physical line counts independently recounted. Inline/screenshot/reported evidence A16–A19, A21, A24–A28 remains inherited, not freshly recovered. |
+| Configuration recount | A14: 102 field rows; A15: 27 operation rows, 11 voucher queries, 11 conditional ordinary-plan features, 23 plan-control Y and 25 deletion-control Y; A23: 129 templates, 73 operation/group pairs, 29 unique group names. |
+| Voucher consistency | 4 requirements, 39 sequence values, 55 both-side local-amount mappings, 40 differing nominal amount source names; template multiplicities reconcile to 129. |
+| Controller and persistence | A02: 22 top-level routines plus nested GET_FACTOR; A03: 12 active public declarations; A04–A10: 19 definitions each; A11/A12: seven routine definitions/declarations each; A13: corrected to 16 routines (4 functions, 12 procedures). A13 four explicit commits including one autonomous routine; no explicit commits in the main/detail/header persistence bodies. |
+| Source spot-check | A02 validation (642–726), erasure/booking and history (1246–1457), commission and tranche boundaries (1045–1069, 1195–1206), plan error/cleanup and currency check (2266–2285); A11 checksum mismatch (194); A13 routines, marker transitions and refresh boundary. Full independent line-by-line re-audit of all packages was not performed. |
+| Documentation coverage | Seven Markdown documents, 27 operation profiles, 38 error catalog entries plus three inactive checks, 90 proposed QA cases and 14 pending business review areas. |
+| Link and anchor review | Baseline commit e823157: 285 relative Markdown link occurrences checked against repository paths, explicit IDs and normalized heading slugs, including six linked external-to-screen documentation files; no unresolved targets in that scan. This is not a browser crawl. |
+| Diagram and Markdown structure | Baseline: 14 Mermaid fences in the two detailed references; all code-fence counts even. Mermaid client-side rendering was not executed. |
+| Publication hygiene | Baseline pattern scan found no obvious raw package/APEX export, XML dump, private-key block, literal IP URL or quoted secret assignment in the seven screen Markdown files. No screenshot or raw artifact is present in the screen assets directory. Automated screening is not a formal confidentiality review or approval to publish company material. |
+| Strict MkDocs | Baseline e823157 passed the repository GitHub Actions workflow running `mkdocs build --strict` ([run 48764686308](https://github.com/SadayCb/gni-documentation-poc12.0/actions/runs/48764686308)). The final audit revision requires its own successful workflow run. Check the branch's latest exact-commit build before handoff. |
+| Runtime and approval | 0/90 tests executed; 14/14 business decision areas pending; named reviewers unassigned. |
+
+### Corrections made during final audit
+
+- Corrected A13 routine count from 15 to 16 (4 functions, 12 procedures); the previous register already listed the 16 distinct definitions.
+- Synchronized the screen, module and navigation status to a static review candidate, retaining the draft/approval boundary and earlier guide anchors.
+- Preserved the distinction between operation-list validity, actual availability and authorization; static call paths and runtime outcomes; preparation and posting; deletion and reversal; document approval and production acceptance.
+
+### Review package and remaining gates
+
+Start with the [User Guide](user-guide.md) and [Business Validation Register](business-validation.md) for analyst review, then use [Business Workflows](business-workflows.md), [Technical Reference](technical-reference.md), [Error Handling](error-handling.md) and the [QA and Acceptance Matrix](qa-matrix.md) for evidence and acceptance. Keep detailed internal configurations, test fixtures, screenshots and actual financial evidence within the authorized company environment. This repository is public; company authorization and private review access should be confirmed before broader sharing.
+
+Outstanding: current broker and shared API implementations, role/approval matrix, detail collection/persistence bodies/specifications, physical schema/trigger and temporary-table contracts, source material available only as earlier inline/report observations, exact schedule-update labels and translated messages, approved sanitized screenshots, and actual synthetic plan/journal/reversal/recovery evidence. See BV-01–BV-14 for decisions and the QA matrix for execution. No test result or approval is inferred from source review or a successful build.

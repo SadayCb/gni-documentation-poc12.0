@@ -58,4 +58,4 @@ Documentation review is separate from financial and operational certification. A
 | Team lead | Unassigned | Pending | — | — |
 | QA | Unassigned | Pending | — | — |
 
-Before external or broader publication, obtain authorization for the derived documentation and any sanitized assets. Use an internal channel for detailed evidence. The final Stage 6 audit must check source claims, links, navigation, confidentiality and strict MkDocs build before proposing documentation handoff. No merge or release approval is implied.
+Before external or broader publication, obtain authorization for the derived documentation and any sanitized assets. Use an internal channel for detailed evidence. The [Stage 6 audit](README.md#stage-6-final-documentation-audit-and-handoff) records the targeted source cross-check, link/structure scan, publication limits and baseline strict-build evidence. Confirm the final revision build and company authorization before handoff. No merge or release approval is implied.

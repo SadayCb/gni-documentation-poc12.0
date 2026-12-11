@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Static documentation complete for the supplied-source scope — review candidate.** Business, accounting, technical and runtime approval remain pending.
 
 ## Configuration-driven operations
 
@@ -614,3 +614,7 @@ The [QA matrix](qa-matrix.md#operation-acceptance-cases-27) provides one baselin
 ## Stage 5.6 — Business validation handoff
 
 The consolidated [user guide](user-guide.md) contains a purpose and review/scope note for every catalog operation. The [business validation register](business-validation.md) collects 14 decision areas, including product scope, workflow, accounting, plan, reversal and acceptance questions. These are proposed review items, not approved business rules. See the [QA matrix](qa-matrix.md) for test IDs and not-run status.
+
+## Stage 6 — Review candidate
+
+The 27 profiles are retained for analyst review, including partial/configuration-only cases. All open business rules remain in the [business validation register](business-validation.md), and all 90 QA cases remain NOT RUN. See the [final audit](README.md#stage-6-final-documentation-audit-and-handoff) for source cross-check scope and limitations. No business or accounting approval is recorded.

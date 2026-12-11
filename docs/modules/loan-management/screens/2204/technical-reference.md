@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Static documentation complete for the supplied-source scope — review candidate.** Business, accounting, technical and runtime approval remain pending.
 
 ## APEX application inventory
 
@@ -857,7 +857,7 @@ Group 3's current-information snapshot and group 4's proposed terms have differe
 | EDIT_TABLE_RPT | 572–665 | Parse first JSON row and dispatch upsert or deletion |
 | EDIT_TABLE_FUNC | 668–672 | Empty hook |
 
-There are 15 routine definitions (4 functions and 11 procedures). Visibility cannot be established without the specification. Mutable package collection name defaults to a different name from the page 3 explicit header collection; UPSERT and UPD set context before QRY. Test other callers that rely on default context.
+There are 16 routine definitions (4 functions and 12 procedures). Visibility cannot be established without the specification. Mutable package collection name defaults to a different name from the page 3 explicit header collection; UPSERT and UPD set context before QRY. Test other callers that rely on default context.
 
 ### 4.3.2 Header mapping and original state
 
@@ -1380,3 +1380,7 @@ See the [QA matrix](qa-matrix.md#system-and-integration-cases-25) for 25 cross-c
 ## Stage 5.6 — Review handoff
 
 The user-facing guide has been consolidated against the existing 27 operation profiles and A28 availability snapshot. The [business validation register](business-validation.md) routes unresolved implementation, configuration and business decisions to proposed reviewer roles. No new package source audit, runtime execution or workflow verification was performed in this consolidation. Stage 6 will check source claims, anchor/link integrity, documentation synchronization, confidentiality and strict build.
+
+## Stage 6 — Source cross-check
+
+The independent recount confirmed A02's 22 top-level routine definitions plus nested GET_FACTOR, A03's 12 active declarations, A04–A10's 133 total definitions, A11/A12's seven definitions/declarations each, and A13's 16 definitions. The A13 prose count was corrected; the existing routine register was already complete. A14/A15/A23 aggregate counts were independently parsed and reconciled. Selected validation, booking, reversal, history and persistence boundaries were re-read. This is a targeted cross-check, not a new full audit of every line or the missing external implementations. See [final audit](README.md#stage-6-final-documentation-audit-and-handoff).

@@ -151,3 +151,7 @@ Open evidence includes broker/workflow policy and role matrix, detail collection
 ## Business validation linkage
 
 Use the [business validation register](business-validation.md) to resolve the approved scope and expected business/accounting outcomes before execution and scoring. The 14 decision areas remain pending. Stage 5.6 does not change any of the 90 test statuses or reviewer assignments.
+
+## Final audit status
+
+All 90 proposed cases remain NOT RUN. The final documentation audit does not change the acceptance gates or execute a test. The [final audit](README.md#stage-6-final-documentation-audit-and-handoff) records the source cross-check and build boundary; approved scope, reviewers and runtime evidence remain outstanding.

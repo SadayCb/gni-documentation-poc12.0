@@ -2,7 +2,7 @@
 
 [← Screen 2204 overview](README.md) · [Documentation standard](../../screen-documentation-standard.md)
 
-**Status: Source review in progress — Stage 5.6 (review-ready static draft; approval pending).** Business-rule, configuration and runtime reconciliation remain pending.
+**Status: Static documentation complete for the supplied-source scope — review candidate.** Business, accounting, technical and runtime approval remain pending.
 
 ## Initial evidence and review queue
 
@@ -430,3 +430,7 @@ The [QA and acceptance matrix](qa-matrix.md) consolidates the previously distrib
 ## Stage 5.6 — Support and business review
 
 The consolidated [user guide](user-guide.md#when-an-operation-reports-an-error) distinguishes error symptoms from approved recovery. The [business validation register](business-validation.md) requests confirmation of workflow, message translations, support procedures and actual error outcomes. No diagnostic logs or test results were supplied in this substage; all QA cases remain NOT RUN.
+
+## Stage 6 — Final review boundary
+
+The 38-entry error catalog and three inactive controls are retained for review. No actual error was reproduced or operational recovery certified. The final source spot-check and publication limits are documented in the [final audit](README.md#stage-6-final-documentation-audit-and-handoff).

@@ -8,7 +8,7 @@ Loan lifecycle, tranche operations, category management, and related banking ser
 
 | Area | Purpose | Status |
 |---|---|---|
-| [Screen catalog](screens/README.md) | Screen inventory, user guides and technical references | Pilot scaffold |
+| [Screen catalog](screens/README.md) | Screen inventory, user guides and technical references | 2204 static review candidate; other screens planned |
 | [Business processes](business-processes/README.md) | Cross-screen workflows and handoffs | Planned; no verified flows yet |
 | [Screen documentation standard](screen-documentation-standard.md) | Evidence requirements, templates, review and build gates | Defined |
 

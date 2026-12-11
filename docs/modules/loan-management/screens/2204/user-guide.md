@@ -2,7 +2,7 @@
 
 [← Screen overview](README.md) · [Business validation](business-validation.md) · [QA matrix](qa-matrix.md)
 
-**Status: Review-ready static draft — not runtime-verified or approved for production use.**
+**Status: Static review candidate — not runtime-verified or approved for production use.**
 
 ## Screen overview
 
@@ -187,4 +187,4 @@ Record operation, business date, processing stage and permitted transaction refe
 
 ## Review and acceptance status
 
-The guide is ready for structured internal review after the final documentation audit. No runtime tests or business approvals have been recorded. Use the [business validation register](business-validation.md) to resolve scope, terminology and workflow questions, and the [90-case QA matrix](qa-matrix.md) for authorized testing. Approved sanitized screenshots, exact role/approval steps and verified examples remain outstanding.
+The guide is a static candidate for authorized internal review; verify the final revision build and publication permission before sharing. No runtime tests or business approvals have been recorded. Use the [business validation register](business-validation.md) to resolve scope, terminology and workflow questions, and the [90-case QA matrix](qa-matrix.md) for authorized testing. Approved sanitized screenshots, exact role/approval steps and verified examples remain outstanding. See [final audit](README.md#stage-6-final-documentation-audit-and-handoff).
