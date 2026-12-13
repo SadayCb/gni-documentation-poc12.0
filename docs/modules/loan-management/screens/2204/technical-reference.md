@@ -76,33 +76,17 @@ A feature definition is not proof that a control is visible for every product or
 
 ## Transaction lifecycle
 
-```text
-Select operation and loan
-          |
-          v
-Prepare header and detail
-          |
-          v
-Save and hand off
-          |
-          v  (subject to authorization)
-Authorized transaction dispatch
-          |
-          v
-Validate / prepare journal
-          |
-          v
-Closure-related operation?
-     |                 |
-     No                Yes
-     |                 |
-     v                 v
-Apply then book   Book then apply
-     |                 |
-     +--------+--------+
-              |
-              v
-History and finalization
+```mermaid
+flowchart TD
+    A[Select operation and loan] --> B[Prepare header and detail]
+    B --> C[Save and hand off]
+    C --> D[Authorized transaction dispatch]
+    D --> E[Validate and prepare journal]
+    E --> F{CLOSE or DEL_FROM_NPL}
+    F -->|No| G[Apply then book]
+    F -->|Yes| H[Book then apply]
+    G --> I[History and finalization]
+    H --> I
 ```
 
 The diagram summarizes controller responsibilities, not a guaranteed runtime trace. The approval and dispatch boundary depends on the transaction framework.
