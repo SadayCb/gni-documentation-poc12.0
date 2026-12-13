@@ -306,7 +306,7 @@ Package: GAIA.KRD2204_0_API
 | Missing tranche totals | Legal-principal retention versus actual positive tranche markers |
 | Uncertain posting | Actual journal status, legal balance and monetary history before retry |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The normal LP_MAIN voucher branch lacks the explicit positive amount and payable predicates of the NPL_LP_MAIN branch.
 - The currency query uses the loan customer for funding-currency lookup even when funding coordinates identify another customer.
@@ -316,6 +316,6 @@ Package: GAIA.KRD2204_0_API
 - Legal-principal rows can be retained without a generated positive tranche record. Their balance effects need independent verification.
 - DELETE_CONTROL = N skips the configured later-operation history-sequence check; it does not authorize deletion. Follow the [shared reversal mechanism](../technical-reference.md#reversal).
 
-These are source-observed implementation details, not confirmed production defects. Recommended test cases include local and foreign funding, normal and WOFF legal debt, partial and full repayment, excess requests, partner funding, automatic collection, tranche-enabled loans and reversal. Reconcile actual posted amounts and legal history before treating a transaction as complete.
+These are source-observed implementation details, not confirmed production defects. Reconcile actual posted amounts and legal history before treating a transaction as complete.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

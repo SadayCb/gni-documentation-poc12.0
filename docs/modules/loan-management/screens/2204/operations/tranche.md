@@ -379,7 +379,7 @@ Package: GAIA.KRD2204_0_API
 | Plan inconsistency | Ordinary/tranche schedule, balances and plan-control diagnostics |
 | Uncertain execution or reversal | Reconcile actual journals, metadata, snapshots and account balances before retry |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The KX/OV available-limit check is disabled in VALIDATE_ROW. The separate <= 0 check does not explicitly reject NULL.
 - TRANCHE's header amount is deliberately independent of repayment allocations.
@@ -389,6 +389,6 @@ Package: GAIA.KRD2204_0_API
 - Immediate merge with no destination returns before independent plan generation. Independent plan generation also has the unassigned local rate described above.
 - The commission schedule and tranche-term validation occur at different stages from voucher preparation. Verify error propagation and transaction atomicity.
 
-These are static implementation observations, not confirmed production defects. Recommended authorized tests include initial KR/LZ disbursement, later KX/KK/OV draw, ordinary and tranche-enabled loans, immediate/deferred/no merge, manual terms, expired maturity, range boundaries, initial commission, foreign currency, unavailable limit and original-transaction reversal.
+These are static implementation observations, not confirmed production defects. 
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

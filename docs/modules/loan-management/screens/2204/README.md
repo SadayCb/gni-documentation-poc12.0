@@ -40,7 +40,7 @@ Select an operation to open its documentation.
 | [WOFF](operations/woff.md) | Write-off |
 | [WOFF_PAYMENT](operations/woff-payment.md) | Written-off debt repayment |
 
-Operation availability depends on product configuration, loan eligibility and authorization. Disabled and not-listed operations are documented for reference; their manual execution is not established.
+Operation availability depends on product configuration, loan eligibility and authorization. Disabled and not-listed operations are documented for reference; their manual execution is not established. The 27 entries include the automated AUTO_PAYMENT process and partially verified operation profiles; the catalog is not a list of 27 independently executable manual actions.
 
 ## Documentation
 
@@ -50,4 +50,4 @@ Operation availability depends on product configuration, loan eligibility and au
 | [Technical Reference](technical-reference.md) | Controllers, shared procedures, plan and accounting mechanisms |
 | [Troubleshooting](error-handling.md) | Common validation, processing and recovery issues |
 
-Available actions depend on loan eligibility, product configuration and user permissions. A saved operation is not necessarily approved or posted.
+A saved operation is not necessarily approved or posted. The references describe source-observed behavior; deployment-specific results and explicitly open implementation questions remain unverified.

@@ -342,7 +342,7 @@ No direct LOAN_CATEGORY_API call or dedicated category-table change is establish
 | Interest remains stopped | Existing stop intervals and calculation settings |
 | Uncertain financial outcome | Reconcile status, journal, plan and actual balances before retry |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - UN_WOFF restores DEFAULT payment order rather than the original historical order, and does not explicitly clear the reserve description, 677/1 category or WOFF stop intervals.
 - Voucher amounts use staged BALANCE instead of PYMT_AMOUNT. Duplicate, stale or negative rows require reconciliation.
@@ -353,6 +353,6 @@ No direct LOAN_CATEGORY_API call or dedicated category-table change is establish
 - Conditional account creation follows validation-stage journal preparation. Required normal account references must be available in time.
 - An open WOFF loan is not necessarily eligible for a successful financial restoration when no nonzero payable detail exists.
 
-These are static observations, not confirmed production defects. Recommended authorized tests include a loan partially repaid after WOFF, ordinary and tranche-enabled contracts, original custom payment order, existing category and stop records, local/foreign currency, legal debt, zero remaining balance, missing mappings and authorized reversal.
+These are static observations, not confirmed production defects. 
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

@@ -345,22 +345,6 @@ The conditional 2204 path may reject invalid lookup counts, missing portfolio co
 
 The separate OAPI path validates input, raises on missing or ambiguous contract/plan retrieval, converts dates through a shared helper and delegates exceptions to GLBL_OAPI.CATCH_EXCEPTION. The PROLONGATELOAN wrapper has its own ERRCATCH handler. Exact API required fields and downstream 2219 validation must be confirmed.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| 2204 initiating caller | Deployed APP_TRN_LIST, authorization, actual workflow |
-| NULL LOV | Rejection of ERR sentinel before execution |
-| Header TOTAL | Compare with payable debt and actual principal |
-| Extension vs earlier date | Validate endDate greater than current maturity where required |
-| Existing zero-rate loan | Compare header and generated schedule types |
-| Existing type 11/12 with exhausted grace | Verify conversion and header/detail consistency |
-| Overdue balance and reversals | Compare input totals, resulting schedule and actual journals |
-| 2219 operation type | Confirm interpretation of active P_ISLEM_TIP = 2 and P_REST_TYPE |
-| Plan application | Compare old/new contract, facility, plan maturity and paid/unpaid rows |
-| Tranche-enabled loan | Confirm error behavior and supported alternative workflow |
-| Reversal | Verify old dates, schedule, history and journals are restored |
-
-These are QA hypotheses, not confirmed production defects. Source basis: supplied 2204 controller, operation/voucher exports, LOAN_REPORT_API lookup/feature source, separate OAPI_LOAN body and existing body-based LOAN_API documentation. The deployed 2219 execution controller, validation configuration and schedule generator were not independently verified. No runtime tests were performed.
+These are static review findings, not confirmed production defects. Source basis: supplied 2204 controller, operation/voucher exports, LOAN_REPORT_API lookup/feature source, separate OAPI_LOAN body and existing body-based LOAN_API documentation. The deployed 2219 execution controller, validation configuration and schedule generator were not independently verified. No runtime tests were performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

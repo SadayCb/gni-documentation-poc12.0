@@ -262,21 +262,6 @@ A 2219 reversal must restore verified journal movements, old and new contracts, 
 
 Common lookup, WOFF restriction, unsupported tranche dispatch, missing GL matrix values, metadata errors and plan control can prevent conditional execution. JUSTDOIT delegates transaction errors to the common helper. The API has separate input validation, contract/plan lookup and date-conversion errors. Its exception handlers do not independently establish atomic rollback.
 
-### Verification checklist
-
-| Scenario | Evidence required |
-|---|---|
-| 2204 availability | Actual menu authorization, lookup and feature configuration |
-| 2219 type 5 | Full controller and approved transaction path |
-| Frozen account creation | CREATION_OPER_TYPE, conditions and actual GL values |
-| Existing frozen balance | Preserve, migrate or combine without duplicate debt |
-| Reverse amounts | Validate permitted amounts and journal treatment |
-| Ordinary / WOFF / tranche | Account mappings, eligibility and approved routing |
-| Preview and JSON plan | Reconcile principal, remaining interest, rate and dates |
-| Actual accounting | Before/after signed account balances and exact journals |
-| Future accrual / collection | Frozen debt calculation and payment priority |
-| Contract lifecycle and reversal | Old/new contract linkage, closure and complete restoration |
-
 Source basis: supplied operation/voucher exports, KRD2204_0_API and tranche body search, LOAN_REPORT_API helpers, directly reviewed LOAN_API frozen-account mapping/creation/balance code, OAPI_LOAN body and standalone LOAN_OPERATION, and shared body-based API documentation. Deployed 2219 controller, operation-specific account configuration, authorization, actual journals, freeze/collection rules and runtime rollback remain unverified. Static findings are not confirmed production defects. No runtime tests or application changes were performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

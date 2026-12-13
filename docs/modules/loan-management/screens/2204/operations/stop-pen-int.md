@@ -311,22 +311,6 @@ Common loan lookup, missing/duplicate NEW_INFO, invalid detail, mapped-update an
 
 The later accrual code explicitly handles no matching stop row and multiple matches differently. Preserve the distinction between a successful stop transaction and a subsequent calculation error.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| Fixed PEN interval | Effective rate before, during and after stop |
-| Existing INT and ALL rows | Forward preservation and penalty suppression by ALL |
-| Empty PEN proposal | Removal of PEN only; retained ALL still applies |
-| Overlapping PEN/PEN or PEN/ALL | Confirm save validation or later cardinality error |
-| Shared end/start date | Verify inclusive boundary and overlap |
-| Post-maturity date | Verify maturity-capped stop lookup |
-| Detail flag N/Y/NULL | Compare ordinary and virtual configurations and tranche results |
-| Non-PEN detail | Confirm read-only behavior and PEN-only DML |
-| WOFF and tranche contracts | Confirm actual eligibility and accrual route |
-| Existing accrued penalty | Confirm no unintended waiver or movement |
-| Reversal | Restore full old snapshot and reconcile later accrual separately |
-
-These are static findings and proposed QA scenarios, not confirmed production defects. Source basis: supplied 2204 controller, operation/voucher exports, field metadata, standalone ordinary accrual extract, LOAN_TRANCHE_API body and existing body-based LOAN_API reference. Deployed history mappings, region-level validation, actual virtual PEN account configurations, runtime accrual and rollback have not been independently verified. No runtime tests were performed.
+These are static review findings, not confirmed production defects. Source basis: supplied 2204 controller, operation/voucher exports, field metadata, standalone ordinary accrual extract, LOAN_TRANCHE_API body and existing body-based LOAN_API reference. Deployed history mappings, region-level validation, actual virtual PEN account configurations, runtime accrual and rollback have not been independently verified. No runtime tests were performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

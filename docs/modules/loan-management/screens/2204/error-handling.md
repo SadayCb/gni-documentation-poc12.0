@@ -7,6 +7,7 @@
 | Symptom | What to check | Related routine |
 |---|---|---|
 | Loan not found or unavailable | Operation-specific eligibility, document, lookup result and authorization | `VALIDATE_ROW`, `INIT_GLOBAL_VARIABLES` |
+| Lookup returns ERR instead of a loan | Missing operation lookup or lookup exception; the controller's row count alone does not prove valid eligibility | `GET_LOAN_LOV_QUERY`, `VALIDATE_ROW` |
 | Unexpected multiple loan results | Loan lookup cardinality | `VALIDATE_ROW` |
 | Missing loan portfolio | Expected portfolio record and context | `VALIDATE_ROW` |
 | Nonpositive disbursement amount | Approved TRANCHE amount | `VALIDATE_ROW` |
@@ -20,6 +21,7 @@
 | Symptom | What to check | Related routine |
 |---|---|---|
 | Allocation fails | Loan, account, amount and allocation inputs | `SET_MULTI_ITEM` |
+| Empty or stale plan proposal | Feature gate, caller, old maturity, saved plan rows and applicable replacement path; do not assume plan control protects the pre-delete state | `UPDATE_PAYMENT_PLAN`, `DO_NEW`, `BOOK_NEW` |
 | Schedule generation fails | Schedule compatibility, maturity, rate/stop intervals and required rows | `UPDATE_PAYMENT_PLAN` |
 | Interest recalculation fails | Corresponding plan rows, rate coverage and applicable calculation type | `RECALCULATE_INT_PAYMENT_PLAN` |
 | Negative alignment amount | Payment input and applicable plan-enabled account | `DO_SCHEDULE_ALLIGNMENT` |

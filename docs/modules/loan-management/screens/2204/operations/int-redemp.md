@@ -309,22 +309,6 @@ The snapshot mechanism cannot establish reversal of a financial waiver whose ori
 
 The common controller may reject invalid loan lookup cardinality, missing portfolio context, allocation errors, unsupported tranche dispatch, mapping or plan-control failures. JUSTDOIT marks a transaction error and delegates to the common error helper; explicit atomic rollback is not established by this routine alone.
 
-### Verification checklist
-
-| Scenario | Evidence required |
-|---|---|
-| Availability and approval | Deployed operation list, authorized waiver workflow and business approval rules |
-| Eligible interest groups | Actual allocation-operation configuration and priority, NPL/virtual mapping |
-| Negative, zero, excess request | Confirm input validation, partial allocation and total reconciliation |
-| Manual allocation | Reject unrelated accounts and amounts exceeding eligible balance |
-| Ordinary plan preparation | Preserve existing paid/unpaid rows; prevent empty/stale proposal replacement |
-| APEX / SS / OAPI / DIRECT | Verify caller-specific output, snapshot and transactional safeguards |
-| Tranche loan | Verify lookup/dispatch mismatch and approved alternate mechanism if any |
-| WOFF loan | Verify eligible groups and appropriate accounting |
-| Full/partial waiver | Trace actual interest balances, exact debit/credit entries, currency and approval |
-| Subsequent calculation | Verify schedule, outstanding interest and future accrual |
-| Deletion | Restore plan, metadata and actual journals if posting is implemented |
-
-These are static findings and QA hypotheses, not confirmed production defects. Source basis: supplied operation and voucher exports, KRD2204_0_API controller, field metadata, reviewed tranche and OAPI bodies and previous body-based LOAN_API reference. Manual disabled status is inherited from the existing operation-list documentation. Actual allocation configuration, waiver journal counterpart, authorization, plan collection semantics, physical mappings and runtime rollback remain unverified. No runtime test or production configuration change was performed.
+These are static review findings, not confirmed production defects. Source basis: supplied operation and voucher exports, KRD2204_0_API controller, field metadata, reviewed tranche and OAPI bodies and previous body-based LOAN_API reference. Manual disabled status is inherited from the existing operation-list documentation. Actual allocation configuration, waiver journal counterpart, authorization, plan collection semantics, physical mappings and runtime rollback remain unverified. No runtime test or production configuration change was performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

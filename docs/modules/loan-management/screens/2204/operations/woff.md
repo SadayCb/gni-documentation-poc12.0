@@ -398,7 +398,7 @@ LOAN_CATEGORY_API is related to other category and court-decision workflows, but
 | Existing plan inconsistency | DO_PLAN_CONTROL diagnostic and exemptions |
 | Uncertain posting or reversal | Reconcile actual transaction, journal and affected records before retrying |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - Risk-group ALL bypasses the specific group comparison, not every operation check.
 - The voucher hardcodes NORM as mapping source; ordinary plan transformation uses the existing contract status.
@@ -410,6 +410,6 @@ LOAN_CATEGORY_API is related to other category and court-decision workflows, but
 - The shared account creation stage follows validation-stage voucher preparation. Check target account readiness at validation.
 - LP_MAIN uses a distinct local-amount mapping; foreign-currency and legal-account cases need independent reconciliation.
 
-These are static implementation observations, not confirmed production defects. Recommended authorized tests include ordinary and tranche loans, allowed/disallowed risk groups, matured loans, partially paid installments, existing stop/category records, local and foreign currencies, legal/frozen accounts, missing mappings, subsequent WOFF_PAYMENT and reversal.
+These are static implementation observations, not confirmed production defects. 
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

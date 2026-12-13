@@ -190,7 +190,7 @@ Assume a written-off loan has the following current balances before the closure 
 
 From the reviewed DEL_FROM_NPL implementation it is possible to identify the requested account-status and mapped closure changes, but not a journal reducing the 860 AZN to zero. It would be incorrect to invent a counter-account entry or describe the debt as extinguished merely because the controller requests account closure.
 
-For an authorized test, establish the originating accounting operation, compare the posted ledger and account balances before and after processing, and reconcile the closure metadata and applicable plan. This example is not a transaction instruction or an executed test.
+The originating accounting operation, actual posted balances, closure metadata and applicable plan remain to be reconciled. This example is illustrative, not a transaction instruction.
 
 ### Comparison with related operations
 
@@ -288,6 +288,6 @@ Before this operation is approved as a complete business workflow, identify:
 - The intended treatment of collateral, commission and tranche-enabled loans.
 - Actual account-service failure behavior, transaction atomicity and permitted reversal.
 
-The observations above follow the reviewed configuration and controller implementation. They do not establish a complete operational recipe. Recommended authorized validation includes a zero-balance written-off loan, nonzero written-off balances, a non-WOFF loan, an overdraft, a tranche-enabled loan, missing lookup configuration and reversal. Do not execute these cases against live loans merely to resolve documentation gaps.
+The observations above follow the reviewed configuration and controller implementation. They do not establish a complete operational recipe. Do not execute live financial operations merely to resolve documentation gaps.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

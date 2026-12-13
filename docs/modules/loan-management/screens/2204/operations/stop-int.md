@@ -294,23 +294,7 @@ The expected restoration includes the complete previous LOAN_STOP_RATIO_INFO set
 
 Common lookup, missing/duplicate NEW_INFO, invalid schedule parameters, mapping errors, unsupported tranche dispatch and failed plan control can prevent completion. JUSTDOIT marks transaction error and delegates to the common error helper. No explicit rollback in that routine independently proves atomic restoration of stop and plan replacements.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| INT / PEN / ALL intervals | Compare actual group-specific accrual and plan results |
-| Header flag N/Y and INT_VIRT balance | Confirm remaining interest input and no unintended journal movement |
-| Detail flag N/Y | Compare ordinary and virtual accrual accounts |
-| Header/detail flag disagreement | Establish expected validation and actual stored/derived state |
-| Overlapping or wholly internal intervals | Check both schedule engines and daily accrual boundaries |
-| Deleted collection rows | Confirm preview matches persisted nondeleted proposal |
-| Missing proposal rows | Verify complete-set replacement and intended retention |
-| Old maturity expired or same-day | Compare regeneration and plan metadata |
-| WOFF non-tranche | Confirm eligibility, plan and accrual behavior |
-| Tranche-enabled | Verify lookup exclusion and controller error, identify supported alternate caller |
-| Reversal | Restore original stop rows, plan and calculation metadata; reconcile later accrual separately |
-
-These are static findings and proposed QA scenarios, not confirmed production defects. Source basis: supplied controller, tranche body, APEX field metadata, operation/voucher exports, OAPI operation source and previous body-based LOAN_API reference. Actual accrual, deployed mappings, LOV values, row-level validations, transaction rollback and exact calculation-engine boundary results remain unverified. No runtime tests were performed.
+These are static review findings, not confirmed production defects. Source basis: supplied controller, tranche body, APEX field metadata, operation/voucher exports, OAPI operation source and previous body-based LOAN_API reference. Actual accrual, deployed mappings, LOV values, row-level validations, transaction rollback and exact calculation-engine boundary results remain unverified. No runtime tests were performed.
 
 Related: [CHANGE_INT](change-int.md), [STOP_PEN_INT](stop-pen-int.md), [INT_REDEMP](int-redemp.md).
 

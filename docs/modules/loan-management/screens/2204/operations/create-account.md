@@ -379,7 +379,7 @@ No direct LOAN_CATEGORY_API call or tranche creation is established for CREATE_A
 | Incomplete reference synchronization | LOAN_ACCOUNTS and resulting contract/facility fields |
 | Uncertain creation | Reconcile actual accounts and history before retrying |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The explicit lookup-count override is not an OAPI authorization check.
 - The detail loop has no explicit state filter, NULL-type validation, deduplication or ordering. NULL account type widens the shared candidate selection.
@@ -390,6 +390,6 @@ No direct LOAN_CATEGORY_API call or tranche creation is established for CREATE_A
 - Creation and direct reference updates have no explicit commit/rollback in the reviewed shared procedure. Verify delegated transaction behavior and atomicity.
 - The original OAPI endpoint, allowed account configuration rows and lower-level account service are not established. No specific account-type permissions or complete reversal behavior can be asserted without them.
 
-Recommended authorized tests include one permitted type, multiple requested types, disallowed and false-condition types, duplicate/closed accounts, NULL and deleted detail rows, local and foreign currency, ON/OFF mismatch, missing/duplicate matrix, initial MAIN linkage, synchronization, partial failure and authorized reversal. These are review cases, not executed results or confirmed production defects.
+These are static review findings, not confirmed production defects.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

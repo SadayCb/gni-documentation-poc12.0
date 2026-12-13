@@ -287,23 +287,6 @@ The expected metadata restoration includes the prior calculation-access marker i
 
 Common lookup cardinality, missing loan context, negative automatic request, missing allocation configuration, missing routing, excessive per-account allocation, unsupported tranche dispatch, mapped-update errors and plan-control failures can prevent completion. JUSTDOIT marks transaction error and delegates to the shared error helper. Atomic rollback and approval enforcement are not independently established by this routine.
 
-### Verification checklist
-
-| Scenario | Evidence required |
-|---|---|
-| Operation availability | Deployed APP_TRN_LIST status and approved waiver authorization |
-| PEN group vs allocation list | Actual account configuration, exclusions and priority |
-| Opposite-sign balance | Reject non-debt balances or establish correct treatment |
-| Zero, negative, excessive request | Verify allocation, validation and total reconciliation |
-| Manual amount | Confirm per-account limit, sign, operation eligibility and authorization |
-| Missing payment coordinates | Verify allocation error or approved alternative context |
-| Ordinary plan | Confirm existing rows and maturity remain unchanged |
-| WOFF | Verify NPL penalty account mapping and financial treatment |
-| Tranche-enabled loan | Confirm unsupported dispatch and identify approved alternative if any |
-| Partial/full waiver | Verify exact debit/credit, amount, currency and actual balance |
-| Later accrual | Check subsequent penalty calculation and unchanged stop/rate settings |
-| Deletion | Verify original journal reversal and metadata restoration |
-
-These are static findings and proposed QA scenarios, not confirmed production defects. Source basis: supplied operation and voucher exports, controller body, field metadata, directly reviewed LOAN_API allocation implementation, tranche/OAPI operation bodies and earlier body-based shared API documentation. Disabled status is inherited from the previous operation-list reference. Actual allocation configuration, waiver counterpart, complete validations, approved operational route, runtime accrual and transaction rollback remain unverified. No runtime tests were performed and no application or financial configuration was changed.
+These are static review findings, not confirmed production defects. Source basis: supplied operation and voucher exports, controller body, field metadata, directly reviewed LOAN_API allocation implementation, tranche/OAPI operation bodies and earlier body-based shared API documentation. Disabled status is inherited from the previous operation-list reference. Actual allocation configuration, waiver counterpart, complete validations, approved operational route, runtime accrual and transaction rollback remain unverified. No runtime tests were performed and no application or financial configuration was changed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

@@ -328,7 +328,7 @@ Reconcile the restored cumulative value, related evaluation history and current 
 | Target becomes zero | Category 667, maturity or arithmetic floor |
 | Reversal inconsistency | OLD values, CALLER_TX_FID and independent later evaluations |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The evaluator runs before DO_NEW; the new decrease is not passed as an input.
 - There is no second explicit evaluator call after metadata finalization in JUSTDOIT.
@@ -337,8 +337,6 @@ Reconcile the restored cumulative value, related evaluation history and current 
 - No dedicated controller amount/available-limit sufficiency check is present for DECREASE_LIMIT.
 - A reduction below used principal yields a zero available-limit target, not a repayment or an automatic business rejection.
 - Related evaluator history can be selected for reversal by CALLER_TX_FID; independent later reconciliations require separate review.
-
-Recommended authorized tests include an already-reconciled limit, a stale existing balance above or below the target, an increase-side reconciliation during a decrease, OV, revolving and non-revolving contracts, decreases exceeding unused limit, zero/negative/NULL amounts, expired maturity, category 667 and original-transaction reversal.
 
 These observations are static review findings. The actual reconciliation timing, delegated accounting behavior and runtime transaction atomicity remain to be confirmed.
 

@@ -307,12 +307,12 @@ Package: GAIA.KRD2204_0_API
 
 For uncertain financial outcomes, reconcile the actual transaction before retrying. For deletion and reversal, follow the [shared reversal mechanism](../technical-reference.md#reversal) and authorized recovery process.
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - Manual detail uses a different principal schedule-update threshold from the standard allocator.
 - In the tranche application reconstruction, DO_NEW populates the payment subaccount from the loan-account field rather than the stored payment-account field. Verify the downstream impact before drawing a conclusion about posting; voucher preparation uses persisted payment coordinates independently.
 - The active tranche allocation wrapper does not filter by the supplied tranche selector. Confirm intended UI behavior and the actual distribution.
 
-These are implementation observations, not confirmed production defects. Current package behavior and product-specific results should be validated against authorized fixtures.
+These are implementation observations, not confirmed production defects. Deployed package behavior and product-specific results remain unverified.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

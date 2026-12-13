@@ -270,21 +270,6 @@ The 2204 controller may reject invalid lookup counts, missing portfolio context,
 
 The OAPI path delegates validation and exception handling to its shared API services. Do not assume that a successfully generated transaction FID or a returned contract JSON is proof that the intended accounting is complete.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| Manual operation list | Confirm deployed visibility and authorization for caller 2204 |
-| Null LOV | Confirm error sentinel is rejected upstream rather than counted as a valid loan |
-| Non-tranche 2204 request | Identify actual caller; capture metadata and LIM before/after |
-| Tranche-enabled 2204 request | Verify unsupported-operation handling and rollback |
-| 2206 API request with positive remainder | Trace registration, approval, committed balances and journal direction |
-| Zero, negative or NULL calculated remainder | Verify deployed validation and error response |
-| Prior cumulative changes | Compare OAPI remainder against effective approved and available limit |
-| Principal repayment after limit closure | Establish whether availability reopens |
-| Deletion | Verify metadata, account balances and linked journal reversal |
-| Plan control | Establish what it checks and whether failures block finalization |
-
-These are proposed QA scenarios, not observed production defects. Source basis: supplied 2204 controller, operation and voucher exports, LOAN_REPORT_API lookup/feature implementation, separate OAPI_LOAN source and existing body-based LOAN_API documentation. The manual-selection status is inherited from the reviewed repository reference. The 2206 execution body and current deployment configuration have not been verified; no runtime test was performed.
+These are static review findings, not confirmed production defects. Source basis: supplied 2204 controller, operation and voucher exports, LOAN_REPORT_API lookup/feature implementation, separate OAPI_LOAN source and existing body-based LOAN_API documentation. The manual-selection status is inherited from the reviewed repository reference. The 2206 execution body and current deployment configuration have not been verified; no runtime test was performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

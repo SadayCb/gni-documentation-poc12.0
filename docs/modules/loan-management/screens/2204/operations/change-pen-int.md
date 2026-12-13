@@ -291,22 +291,6 @@ Successful reversal requires retained LOAN_FLOW_RATIO_INFO snapshots, correct ma
 
 Common lookup failure, missing/duplicate NEW_INFO, mapping errors, invalid values or plan-control failures may prevent completion. The controller marks the transaction error and delegates handling to the common error helper. The absence of explicit rollback in JUSTDOIT does not establish atomic restoration of the flow-table delete/insert if a later step fails.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| Fixed-rate loan | Change penalty only; verify unchanged regular rate, mode and plan |
-| Existing NULL grace flag | Check whether proposal normalizes it to Y |
-| Missing/stale read-only metadata | Confirm rejection or preservation before mapped updates |
-| Floating-rate loan | Preserve interval dates and regular rates while changing penalties |
-| NULL regular interval rate | Verify upstream rejection or resulting zero normalization |
-| Missing/stale interval details | Confirm no inadvertent removal or reinsertion |
-| Current-date gap/overlap | Check fallback and independent interval validation |
-| Existing penalty stop | Confirm whether and when penalty accrual resumes |
-| Tranche-enabled loan | Compare before/after tranche state and next-day accrual source |
-| Expired loan | Verify permitted rate change and accrual behavior |
-| Reversal | Restore old metadata and complete interval snapshot |
-
-These are static code findings and proposed QA scenarios, not confirmed production defects. Source basis: supplied KRD2204_0_API body, LOAN_REPORT_API feature helper, field metadata, operation and voucher exports, reviewed OAPI_LOAN.LOAN_OPERATION and earlier body-based LOAN_API documentation. Deployed mappings, complete detail validation, actual penalty accrual, runtime rollback and external API coverage have not been independently confirmed. No runtime tests were performed.
+These are static review findings, not confirmed production defects. Source basis: supplied KRD2204_0_API body, LOAN_REPORT_API feature helper, field metadata, operation and voucher exports, reviewed OAPI_LOAN.LOAN_OPERATION and earlier body-based LOAN_API documentation. Deployed mappings, complete detail validation, actual penalty accrual, runtime rollback and external API coverage have not been independently confirmed. No runtime tests were performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

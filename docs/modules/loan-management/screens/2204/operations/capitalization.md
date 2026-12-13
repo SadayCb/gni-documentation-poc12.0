@@ -319,22 +319,6 @@ Common missing loan context, WOFF restriction, unsupported tranche dispatch, map
 
 The API validates input before registration; missing or ambiguous contract/plan data and date-conversion failures may raise errors. LOAN_OPERATION delegates exceptions to GLBL_OAPI.CATCH_EXCEPTION; the wrapper uses ERRCATCH. CALCULATE_OPERATION has separate exception handling. The deployed validation matrix and transaction rollback behavior are not established by these excerpts.
 
-### Verification checklist
-
-| Scenario | Evidence required |
-|---|---|
-| 2204 availability | Deployed operation list, valid lookup, enabled features and approved route |
-| Eligible balances | Account groups, sign, plan flags and allowed capitalization components |
-| TOTAL vs capitalization | Confirm nonpayable limit excluded from actual principal |
-| NULL balance components | Confirm input normalization and prevent loss of valid amounts |
-| Reversal amounts | Verify permitted amount and preview/registration reconciliation |
-| Preview rate/maturity/periods | Compare requested vs consumed values |
-| Supplied plan rows | Reconcile principal sum, dates, remaining balance and header |
-| WOFF/tranche eligibility | Confirm approved execution path and mappings |
-| Accounting | Trace old/new accounts, exact journals and new principal |
-| New contract | Confirm old/new contract linkage and closure behavior |
-| Reversal | Restore both contracts, account balances, schedules and linked journals |
-
 Source basis: supplied operation/voucher exports, KRD2204_0_API controller, LOAN_REPORT_API feature and lookup helpers, OAPI_LOAN body and standalone LOAN_OPERATION, tranche body search and prior body-based LOAN_API documentation. The deployed 2219 execution controller and validation matrix, actual journal mappings, contract changes, preview-to-registration integration and rollback remain unverified. No runtime tests were performed. Only documentation was changed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

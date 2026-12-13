@@ -282,7 +282,7 @@ Package: GAIA.KRD2204_0_API
 | Existing plan inconsistency | DO_PLAN_CONTROL diagnostic and applicable exemption |
 | Uncertain posting or reversal | Original transaction, journal and actual legal balance before retry |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The configured legal voucher consumes the header amount regardless of the zero-allocation request. Confirm the amount is not accidentally overwritten by an unintended UI event.
 - The controller lacks a dedicated positive-amount validation for LEGAL_PROC; confirm the approved validation path for zero, negative and excessive legal requests.
@@ -292,6 +292,6 @@ Package: GAIA.KRD2204_0_API
 - Plan control is enabled even though no ordinary plan change is configured. Check existing plan consistency.
 - Repeated recognition is not prevented by a dedicated duplicate legal-request check in the reviewed operation logic; the surrounding business workflow must prevent unauthorized duplicate recognition.
 
-These are implementation observations, not confirmed production defects. Recommended test cases include normal and written-off contracts, local and foreign currencies, missing legal/counter accounts, zero and negative amounts, repeated requests, tranche-enabled contracts, subsequent LP_PAYMENT and authorized reversal.
+These are implementation observations, not confirmed production defects. 
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

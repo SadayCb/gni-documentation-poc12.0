@@ -317,22 +317,6 @@ For this operation, successful restoration should recover the pre-change contrac
 
 Common lookup, missing/duplicate NEW_INFO row, invalid generator parameters, mapping errors, tranche dispatch, plan-control failures and transaction-framework errors can prevent completion. JUSTDOIT marks transaction error and invokes the common error helper. Its source alone does not prove rollback of prior DML. The schedule API's documented autonomous parameter logging may survive caller rollback.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| Future / same-day / expired old maturity | Confirm regeneration guard and applied rows |
-| Shorter or zero proposed term | Confirm UI, generator and business approval validation |
-| End-of-month date | Confirm Oracle ADD_MONTHS calendar behavior and working-day plan rules |
-| Requested date vs last installment | Compare all three date mappings and history |
-| Separate principal/interest dates | Confirm use of ANAPARA_ODE_TAR in both inserted groups |
-| Empty or stale plan detail | Verify replacement guard and MAX(PLAN_DATE) result |
-| Missing/duplicate NEW_INFO or multiple documents | Verify transaction/detail integrity |
-| APEX vs SS/OAPI/DIRECT | Compare proposed dates consumed by each path |
-| Paid, partly paid and overdue installments | Verify retained rows and amounts after date-based merge |
-| Schedule parameter consistency | Compare generated values with unchanged header fields |
-| Reversal | Compare complete before/after metadata and schedule snapshots |
-
-These are static findings and QA scenarios, not confirmed production defects. Source basis: supplied controller body, APEX export, operation and voucher configuration, and previous body-based LOAN_API reference. Physical history mappings, runtime field-event sequence, generated payment dates and transaction-framework behavior have not been independently verified in a deployed environment. No runtime testing was performed.
+These are static review findings, not confirmed production defects. Source basis: supplied controller body, APEX export, operation and voucher configuration, and previous body-based LOAN_API reference. Physical history mappings, runtime field-event sequence, generated payment dates and transaction-framework behavior have not been independently verified in a deployed environment. No runtime testing was performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

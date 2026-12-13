@@ -329,7 +329,7 @@ Package: GAIA.KRD2204_0_API
 | Tranche plan-update indicator unexpected | Actual mapped account type and future principal allocation |
 | Journal or plan control fails | Returned voucher group, mappings, journal status and plan/account consistency |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - WOFF_PAYMENT is not included in the PAYMENT/LP_PAYMENT-specific update-type range check in VALIDATE_ROW.
 - Standard allocation uses a strictly-greater principal threshold; manual detail uses greater-than-or-equal. The tranche distributor tests literal MAIN for future-principal markers, not NPL_MAIN.
@@ -338,6 +338,6 @@ Package: GAIA.KRD2204_0_API
 - The reserve query's group-based CASE and the 13 template groups must agree. Missing or duplicate normal counterparts, absent account types and null reserve mappings need reconciliation before posting.
 - DELETE_CONTROL = Y enforces the shared history-sequence check for later nondeleted same-document/same-date transaction FIDs; it is not approval to delete. Use the [shared reversal mechanism](../technical-reference.md#reversal).
 
-These are implementation observations, not confirmed production defects. Validate ordinary/tranche, partial/full payment, foreign currency, automatic collection and reversal cases with authorized test data. Reconcile any uncertain transaction outcome before retrying.
+These are implementation observations, not confirmed production defects. Ordinary/tranche, currency, automatic collection and reversal behavior remain subject to deployed configuration and execution. Reconcile any uncertain transaction outcome before retrying.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

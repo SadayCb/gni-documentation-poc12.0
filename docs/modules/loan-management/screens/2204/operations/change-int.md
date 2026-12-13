@@ -288,24 +288,7 @@ The expected restoration scope includes scalar rates, floating mode, grace-calcu
 
 Common lookup, missing/duplicate NEW_INFO, generator date/convention errors, invalid mappings, tranche service errors and plan-control diagnostics can prevent completion. JUSTDOIT marks transaction error and delegates to the common error helper; atomic rollback is not established by this source alone. Autonomous schedule-parameter logging may persist after failure.
 
-### Verification checklist
-
-| Scenario | Evidence to obtain |
-|---|---|
-| Fixed rate change | Both scalar rates, history and new plan; no unintended penalty change |
-| Floating interval covers logical date | Scalar rates match selected interval |
-| Gap/overlap on logical date | Confirm fallback behavior and actual validation |
-| Switch floating mode off | No stale NEW_INFO rows reinserted |
-| Missing rate values | Confirm NULL-to-zero interval behavior and scalar metadata |
-| Existing stop periods | Verify no unintended removal and accrual continues/stops as configured |
-| Ordinary vs tranche maturity boundary | Compare same-day and expired contracts |
-| Positive-balance tranche selection | Verify zero/NULL buckets and all selected tranches |
-| Tranche-specific rate | Verify persisted rate and subsequent accrual, not just generated plan |
-| Paid and overdue rows | Verify retained amounts, dates and no unintended movement |
-| OAPI types 3/4/5 | Compare input, downstream accounting, rate and schedule results |
-| Reversal | Restore both rates, intervals, markers and applicable plan snapshots |
-
-These are static findings and QA scenarios, not confirmed production defects. Source basis: supplied 2204 controller, tranche body, APEX field metadata, operation/voucher configuration, OAPI_LOAN code and prior body-based shared API documentation. Physical history mappings, full detail validation, downstream 2219/2220 execution, accrued-interest results and rollback behavior remain unverified in a deployed environment. No runtime tests were performed.
+These are static review findings, not confirmed production defects. Source basis: supplied 2204 controller, tranche body, APEX field metadata, operation/voucher configuration, OAPI_LOAN code and prior body-based shared API documentation. Physical history mappings, full detail validation, downstream 2219/2220 execution, accrued-interest results and rollback behavior remain unverified in a deployed environment. No runtime tests were performed.
 
 Related: [UPD_SCHEDULE](upd-schedule.md), [CHANGE_PEN_INT](change-pen-int.md), [STOP_INT](stop-int.md), [STOP_PEN_INT](stop-pen-int.md).
 

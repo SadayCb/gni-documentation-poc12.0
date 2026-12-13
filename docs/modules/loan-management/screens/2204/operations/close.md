@@ -387,7 +387,7 @@ Package: GAIA.KRD2204_0_API
 | Journal posting uncertain | Actual journal state and account balances before retry |
 | Reversal fails | Original metadata, snapshots, guarantee FID and later-operation history |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The lookup and common WOFF restriction permit CLOSE for written-off loans, but the supplied voucher definitions have no NPL groups.
 - The settlement query uses BALANCE without a positive/payable filter; the tranche service uses PYMT_AMOUNT. Reconcile both and ensure complete settlement.
@@ -397,6 +397,6 @@ Package: GAIA.KRD2204_0_API
 - The common journal service can report ERR without a dedicated raise solely for the returned posting error, and ENDPROCESS requests CLOSED on normal completion. Check the actual framework behavior.
 - The guarantee package implementation and exact mapping configuration for closure metadata are not available in this source set.
 
-These are source-observed properties and review questions, not confirmed production defects. Recommended authorized tests include ordinary full settlement, a credit line with remaining limit, commission plan enabled/disabled, zero/negative remaining commission, collateral release and reversal, tranche closure, local/foreign currency, WOFF eligibility, insufficient funds and posting failure. Confirm actual settlement, account status, schedule, commission and guarantee outcome before treating a loan as closed.
+These are source-observed properties and review questions, not confirmed production defects. Confirm actual settlement, account status, schedule, commission and guarantee outcome before treating a loan as closed.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

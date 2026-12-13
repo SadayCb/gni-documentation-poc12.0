@@ -299,7 +299,7 @@ See [shared reversal](../technical-reference.md#reversal).
 | Maturity or active category 667 | Evaluator target-zero rule |
 | Reversal uncertain | Original metadata, related transaction history and ledger balance |
 
-### Implementation details to verify
+### Implementation notes and open questions
 
 - The operation-specific lookup allows OV while the shared evaluator selects only KX/KK NORM loans.
 - There is no dedicated server-side positive/maximum increase validation in the reviewed controller.
@@ -309,6 +309,6 @@ See [shared reversal](../technical-reference.md#reversal).
 - Plan control is disabled, and no dedicated ordinary or tranche plan update is enabled.
 - Concurrent changes to cumulative limit metadata and reversals need validation through the surrounding transaction framework.
 
-These are static implementation observations, not confirmed production defects. Recommended authorized tests include eligible KX/KK/OV contracts, zero/negative/NULL increase, missing or mismatched limit account, prior cumulative adjustments, revolving and non-revolving use, expired maturity, category 667, separate reconciliation and reversal. No runtime test is claimed.
+These are static implementation observations, not confirmed production defects. No runtime test is claimed.
 
 [2204 Technical Reference](../technical-reference.md) · [Troubleshooting](../error-handling.md) · [← 2204 — Operations](../README.md#operations)

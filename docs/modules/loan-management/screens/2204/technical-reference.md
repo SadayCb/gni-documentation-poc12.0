@@ -78,19 +78,19 @@ flowchart TD
 
 The diagram summarizes controller responsibilities, not a guaranteed runtime trace. The approval and dispatch boundary depends on the transaction framework.
 
-Header and detail information is staged before submission. The page-level save path commits the header before completing applicable detail processing and calls the transaction broker. Validation can prepare journals before final application. Non-closure application uses DO_NEW before BOOK_NEW; closure-related processing uses the opposite order. History and transaction state follow the applicable processing passes.
+Header and detail information is staged before submission. The page-level save path commits the header before completing applicable detail processing and calls the transaction broker. Validation can prepare journals before final application. For insert/update execution, DO_NEW precedes BOOK_NEW except for CLOSE and DEL_FROM_NPL, which book before applying the closure-related changes. History and transaction state follow the applicable processing passes.
 
 ## Payment plan
 
 Ordinary plan processing is feature-gated and distinct from tranche processing. The controller can copy and align plan rows, generate a new schedule, recalculate interest or map account types according to the operation. It uses temporary plan data before routing to the APEX collection, persisted detail or direct plan path as applicable.
 
-Application snapshots and replaces relevant ordinary plan rows when the applicable feature is active. Tranche-enabled loans use the separate tranche service where supported.
+Application snapshots and replaces relevant ordinary plan rows when the applicable feature is active. Tranche-enabled loans use the separate tranche service where supported; other explicit branches perform no tranche-specific action or reject the operation. The presence of a shared service is not evidence of a supported controller route.
 
 Relevant shared methods: [CREATE_SCHEDULE](../../loan-api/api-reference.md#create-schedule), [DO_PLAN_CONTROL](../../loan-api/api-reference.md#do-plan-control), [DO_TRANCHE_OPERATION](../../loan-tranche-api/api-reference.md#do-tranche-operation).
 
 ## Accounting
 
-Operation-specific voucher queries prepare the applicable account, amount and transaction context. `LOAN_OPERATION_VOUCHER` defines configured journal roles, conditions and amounts. A voucher template is not an actual posted entry.
+Operation-specific voucher queries prepare the applicable account, amount and transaction context. `LOAN_OPERATION_VOUCHER` defines configured journal roles, conditions and amounts. A voucher template is not an actual posted entry. A NULL voucher query skips configured journal processing; a non-NULL query without a matching template is not proof of an executable posting. PLAN_CONTROL checks applicable plan consistency and does not itself generate a schedule.
 
 Journal creation and posting are separate actions. Actual account roles, currency conversion and amounts depend on the returned query data and product/account mappings. See [CREATE_JOURNAL_ENTRIES](../../loan-api/api-reference.md#create-journal-entries) and [DO_JOURNAL_ENTRY](../../loan-api/api-reference.md#do-journal-entry).
 

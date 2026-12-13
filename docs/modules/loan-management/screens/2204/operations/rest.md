@@ -278,22 +278,6 @@ Restoration requires retained snapshots, correct mappings and transaction orderi
 
 Lookup, WOFF restriction, missing/duplicate proposed metadata, schedule calculation errors, invalid mappings, unsupported tranche execution and plan-control failures may prevent completion. JUSTDOIT marks transaction error and delegates to the common error helper. The reviewed source does not independently establish rollback atomicity.
 
-### Verification checklist
-
-| Scenario | Evidence required |
-|---|---|
-| Broad balances | Compare groups, plan flags, currency and signed debt; exclude LIM from principal |
-| Current and expired maturity | Confirm generation guard even with future proposed end date |
-| Paid history | Compare old and applied rows; verify intentional treatment |
-| Empty/stale proposal | Verify rejection before replacement and full rollback |
-| APEX vs SS/OAPI/DIRECT | Compare consumed terms, balances and persisted plan |
-| Term and dates | Verify contractual term, three maturity tags and final plan date |
-| Float/stop periods | Verify full replacement, NULL values, overlaps and preview parity |
-| Tranche / WOFF | Verify 2204 exclusion and approved external path separately |
-| OAPI ordinary type | Reconcile working amounts, reversal parameters, header and supplied JSON |
-| New contract and accounting | Trace actual 2219 execution, old/new balances and exact journals |
-| Reversal | Restore all snapshots and metadata; separately reconcile external journals |
-
 Source basis: supplied operation/voucher exports, controller body, APEX field metadata, directly reviewed LOAN_API.ADD_COLUMN_UPDATE and OAPI_LOAN body/standalone operation, and earlier body-based shared API references. Static findings are not confirmed production defects. Physical mappings, deployed 2219 controller, full validation, actual accounting and runtime rollback remain unverified. No runtime test was performed. Only documentation was changed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)

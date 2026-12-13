@@ -311,21 +311,6 @@ Successful reversal should restore original LOAN_PAYMENT_PLAN rows, schedule typ
 
 Common lookup failures, missing or duplicate NEW_INFO, invalid schedule parameters, mapping errors, unsupported tranche paths and plan-control failures may prevent completion. JUSTDOIT marks transaction error and delegates to the common error helper. The shared schedule API's autonomous parameter log may survive a caller rollback.
 
-### Verification checklist
-
-| Scenario | Expected verification |
-|---|---|
-| Schedule type change | Defaults and permitted period/grace values match selected type |
-| Same-annuity field | Read-only rule and persisted value agree |
-| Overdue principal | Compare generator inputs and retained overdue rows across 2204 and OAPI |
-| Paid and partly paid rows | Compare original and merged rows around regeneration cutoff |
-| Old maturity passed | Verify whether new metadata can coexist with unchanged plan rows |
-| Empty or stale plan detail | Verify replacement guard and resulting MAX date |
-| Separate payment dates | Verify 2204 INT date mapping and 2209 old-start parameter |
-| APEX vs SS/OAPI/DIRECT | Compare actual consumed inputs and transaction/history effects |
-| Changed plan last date | Compare unchanged contract maturity and mapped plan-header maturity |
-| Reversal | Restore prior schedule and metadata, including snapshot and linked transactions |
-
-These observations are static findings and QA scenarios, not confirmed production defects. Source basis: supplied 2204 controller, APEX field metadata, operation/voucher exports, separate OAPI_LOAN body and existing body-based LOAN_API documentation. Physical mappings, 2209 implementation, runtime results and transaction rollback behavior have not been independently verified. No runtime tests were performed.
+These observations are static review findings, not confirmed production defects. Source basis: supplied 2204 controller, APEX field metadata, operation/voucher exports, separate OAPI_LOAN body and existing body-based LOAN_API documentation. Physical mappings, 2209 implementation, runtime results and transaction rollback behavior have not been independently verified. No runtime tests were performed.
 
 [Shared technical reference](../technical-reference.md) · [Troubleshooting](../error-handling.md)
