@@ -42,4 +42,4 @@ Some validation branches emit messages or clear fields without an explicit local
 
 Before retrying an uncertain financial operation, reconcile the actual transaction and ledger outcome through the approved support process. Share only permitted references through authorized channels.
 
-Operation-specific errors appear in each [operation reference](README.md#operations).
+For operation-specific errors, eligibility and known implementation limitations, use the corresponding [operation reference](README.md#operations). For the distinction between a staged proposal, a saved operation and an applied financial result, see [Transaction and data boundaries](technical-reference.md#transaction-and-data-boundaries).

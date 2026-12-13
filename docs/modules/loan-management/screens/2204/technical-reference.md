@@ -22,6 +22,19 @@ The screen stages operation data, validates the request and delegates financial 
 
 The detail groups have separate controller responsibilities. Their lifecycle hooks do not independently establish posting or business validation.
 
+## Data and component boundaries
+
+| Layer | Responsibility |
+|---|---|
+| APEX form and detail collections | Staging the operation header and applicable proposed data |
+| Persisted operation header and detail logs | Saved transaction data, linked by transaction and master identifiers |
+| Current loan context | Existing contract, facility, account balances and schedule |
+| Ordinary plan workspace | Preparation of proposed schedule rows before application |
+| Applied loan data and history | Operation-dependent metadata, account, plan and historical changes |
+| Transaction and ledger services | Workflow, journal preparation, posting and applicable reversal |
+
+The APEX collection, persisted proposal and applied loan records are distinct layers. The presence of a row in one layer does not prove that another has been updated. See the individual references for exact objects and operation-specific mutations.
+
 ## Controller procedures
 
 Package: `GAIA.KRD2204_0_API`
@@ -78,13 +91,19 @@ flowchart TD
 
 The diagram summarizes controller responsibilities, not a guaranteed runtime trace. The approval and dispatch boundary depends on the transaction framework.
 
-Header and detail information is staged before submission. The page-level save path commits the header before completing applicable detail processing and calls the transaction broker. Validation can prepare journals before final application. For insert/update execution, DO_NEW precedes BOOK_NEW except for CLOSE and DEL_FROM_NPL, which book before applying the closure-related changes. History and transaction state follow the applicable processing passes.
+### Page submission boundary
+
+Page 3 has separate create, save and delete requests. The reviewed `WriteDB` process runs after submission for `SAVE`, `DELETE` and `CREATE`. It applies the header collection, obtains the master identifier, applies detail collections 1–7, and hands off to the transaction broker. The page-level request condition and the broker's eventual execution are distinct. This description does not imply that every detail collection contains rows for every operation.
+
+### Controller execution boundary
+
+Header and detail information is staged before submission. The page-level save path commits the header before completing applicable detail processing and calls the transaction broker. Validation can prepare journals before final application. For insert/update execution, DO_NEW precedes BOOK_NEW except for CLOSE and DEL_FROM_NPL, which book before applying the closure-related changes. History and transaction state follow the applicable processing passes. `JUSTDOIT` also has a validation-only path which prepares applicable journal information and returns without applying the loan changes. The execution path records history and performs applicable APEX/SS overdue correction before document processing and final state assignment. A closed transaction state is not a guarantee that every hypothesized business effect occurred.
 
 ## Payment plan
 
 Ordinary plan processing is feature-gated and distinct from tranche processing. The controller can copy and align plan rows, generate a new schedule, recalculate interest or map account types according to the operation. It uses temporary plan data before routing to the APEX collection, persisted detail or direct plan path as applicable.
 
-Application snapshots and replaces relevant ordinary plan rows when the applicable feature is active. Tranche-enabled loans use the separate tranche service where supported; other explicit branches perform no tranche-specific action or reject the operation. The presence of a shared service is not evidence of a supported controller route.
+Application snapshots and replaces relevant ordinary plan rows when the applicable feature is active. The preparation path can also route to saved details or a direct application path, depending on the caller. These paths must not be assumed to have identical inputs, transaction boundaries or history effects. Tranche-enabled loans use the separate tranche service where supported; other explicit branches perform no tranche-specific action or reject the operation. The presence of a shared service is not evidence of a supported controller route.
 
 Relevant shared methods: [CREATE_SCHEDULE](../../loan-api/api-reference.md#create-schedule), [DO_PLAN_CONTROL](../../loan-api/api-reference.md#do-plan-control), [DO_TRANCHE_OPERATION](../../loan-tranche-api/api-reference.md#do-tranche-operation).
 

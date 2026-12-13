@@ -4,7 +4,19 @@
 
 *Kredit üzrə əməliyyatlar*
 
-Screen 2204 manages operations on existing loan contracts: disbursement, repayment, closure, limit maintenance, schedule and rate changes, restructuring, write-off and legal debt.
+Screen 2204 manages operations on existing loan contracts: disbursement, repayment, closure, limit maintenance, schedule and rate changes, restructuring, write-off and legal debt. It stages the applicable operation and delegates execution to loan services and the transaction framework.
+
+## Screen identity and scope
+
+| Component | Reference |
+|---|---|
+| APEX application | 2204 (default application ID in the reviewed export) |
+| Main working pages | 2 — operation report; 3 — operation form; 4 — manual allocation |
+| Main controller | `KRD2204_0_API` |
+| Shared services | [LOAN_API](../../loan-api/README.md), [LOAN_TRANCHE_API](../../loan-tranche-api/README.md) |
+| Documentation coverage | 27 individual operation references; four screen-level documents including this overview |
+
+The scope is the verified 2204 operation workflow and its relevant integrations, not a catalog of every page in the application export. Other screens and external execution routes are covered only where the individual operation establishes a relationship.
 
 ## Operations
 
@@ -50,4 +62,17 @@ Operation availability depends on product configuration, loan eligibility and au
 | [Technical Reference](technical-reference.md) | Controllers, shared procedures, plan and accounting mechanisms |
 | [Troubleshooting](error-handling.md) | Common validation, processing and recovery issues |
 
-A saved operation is not necessarily approved or posted. The references describe source-observed behavior; deployment-specific results and explicitly open implementation questions remain unverified.
+## Evidence and review boundary
+
+| Evidence | Coverage |
+|---|---|
+| APEX application export | Application identity, working pages, controls, requests and page-level processing |
+| Controller and related package source | Active operation branches, calculation, plan, accounting, history and reversal boundaries |
+| Operation and voucher definitions | Operation eligibility, conditional features, control flags and configured journal roles |
+| Shared package documentation | References to the underlying loan and tranche services |
+| External operation source | Relevant OAPI preparation and dispatch paths, where established |
+
+The individual operation references identify implementation limitations and distinguish source-observed behavior from inferred business intent. Eight operation profiles retain explicit unresolved implementation questions; the remaining references also retain their applicable runtime and deployment caveats. These documents are statically reviewed, not runtime-certified. A saved operation is not necessarily approved or posted.
+
+The source exports and original package files are not part of this documentation deliverable. Publication of company-specific derived technical material requires the appropriate organizational approval.
+
