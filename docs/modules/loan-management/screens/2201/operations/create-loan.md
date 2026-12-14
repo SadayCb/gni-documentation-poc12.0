@@ -17,7 +17,7 @@ CREATE_LOAN registers a loan agreement and creates its relevant contract/facilit
 | EOD | N |
 | Row mode | SINGLE_ROW |
 
-**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Collateral](#collateral-registration) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
+**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Floating Interest Rates](#floating-interest-rates) · [Collateral](#collateral-registration) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
 
 ## Business Rules
 
@@ -199,33 +199,144 @@ Do not infer that every account type is opened for every loan, or that account c
 
 ## Payment Schedule
 
-Page 5 prepares the repayment plan using LOAN_API.CREATE_SCHEDULE with the KRD2201_4 collection. The normal generation path skips KK and OV; custom schedule type 2 is regenerated only on the applicable explicit generation path. Editable plan dates are checked against maturity.
+The repayment schedule is prepared on Page 5 before final contract execution. Three components separate schedule parameters (KRD2201_3), generated installment rows (KRD2201_4) and floating-rate intervals (KRD2201_6). The calculation engine is shared; 2201 supplies the contract context and persists its result.
 
-KRD2201_3_API persists plan parameters to KRD_ODEME_PLAN. Its custom schedule path uses KREDI_API.CALC_SENET_OZEL2 and ODEME_PLAN_TMP2. KRD2201_4_API persists MAIN and INT plan rows to LOAN_PAYMENT_PLAN. The reviewed KX path zeros the amount and remaining amount; both row types use the principal payment date and principal remaining field in the supplied source, which needs business confirmation.
+```mermaid
+flowchart TD
+    A["Select schedule type and contract conditions"] --> B["Set dates, periods and grace rules"]
+    B --> C{"Loan type KK or OV?"}
+    C -->|Yes| D["Skip normal schedule generation"]
+    C -->|No| E["Prepare applicable floating-rate intervals"]
+    E --> F{"Type 2 without CREATE_OP?"}
+    F -->|Yes| G["Retain existing schedule rows"]
+    F -->|No| H["LOAN_API.CREATE_SCHEDULE"]
+    H --> I["KRD2201_4 collection"]
+    G --> J["Check editable plan dates"]
+    I --> J
+    D --> J
+    J --> K["Upsert KRD2201_3 parameters"]
+    K -.-> L["Authorized contract execution"]
+    L --> M["Persist plan parameters and rows"]
+```
 
-### Configured schedule types
+### 1. Schedule configuration
 
-| No. | Name | Calculation type | Grace | Main / interest period | Editable |
-|---|---|---|---|---|---|
-| 1 | Annuitet | ANNUITY | NONE | 1 / 1 | N |
-| 2 | Annuitet Xüsusi Cədvəl | ANNUITY | BOTH | 1 / 1 | Y |
-| 3 | Streyt | STANDART | NONE | 1 / 1 | N |
-| 4 | Korporativ | STANDART | NONE | -1 / 1 | N |
-| 5 | Plastik Kart | ANNUITY | NONE (MAIN_GRACE 1-12; INT_GRACE 0) | 1 / 1 | N |
-| 7 | Müddət Sonu | STANDART | NONE | -1 / -1 | N |
-| 10 | Annuitet Güzəştli (Faiz) | ANNUITY | INT | 1 / 1 | N |
-| 11 | Annuitet Güzəştli (Əsas) | ANNUITY | MAIN | 1 / 1 | N |
-| 12 | Streyt Güzəştli (Əsas) | STANDART | MAIN | 1 / 1 | N |
-| 13 | Streyt Güzəştli (Faiz) | STANDART | INT | 1 / 1 | N |
-| 14 | Annuitet Güzəştli | ANNUITY | BOTH | 1 / 1 | N |
-| 15 | Streyt Güzəştli | STANDART | BOTH | 1 / 1 | N |
-| 20 | Tək faiz qrafik ilə | STANDART | NONE | -1 / 1 | N |
+The supplied LOAN_SCHEDULE_TYPES catalog contains 13 active configurations. The calculation type selects the engine; grace and dynamic-period settings govern which caller inputs may vary.
 
-All 13 rows are VALID=Y in the supplied catalog. Period values are configuration codes; type 20 additionally sets MAIN_BY_SCHEDULE=N and INT_BY_SCHEDULE=Y. Calculation algorithms are covered by the shared [LOAN_API](../../../loan-api/README.md) reference rather than duplicated here.
+| No. | Name | Engine | Grace type | Dynamic period | Main / interest period | Editable |
+|---|---|---|---|---|---|---|
+| 1 | Annuitet | ANNUITY | NONE | BOTH | 1 / 1 | N |
+| 2 | Annuitet Xüsusi Cədvəl | ANNUITY | BOTH | BOTH | 1 / 1 | Y |
+| 3 | Streyt | STANDART | NONE | BOTH | 1 / 1 | N |
+| 4 | Korporativ | STANDART | NONE | INT | -1 / 1 | N |
+| 5 | Plastik Kart | ANNUITY | NONE | NONE | 1 / 1 | N |
+| 7 | Müddət Sonu | STANDART | NONE | NONE | -1 / -1 | N |
+| 10 | Annuitet Güzəştli (Faiz) | ANNUITY | INT | BOTH | 1 / 1 | N |
+| 11 | Annuitet Güzəştli (Əsas) | ANNUITY | MAIN | BOTH | 1 / 1 | N |
+| 12 | Streyt Güzəştli (Əsas) | STANDART | MAIN | BOTH | 1 / 1 | N |
+| 13 | Streyt Güzəştli (Faiz) | STANDART | INT | BOTH | 1 / 1 | N |
+| 14 | Annuitet Güzəştli | ANNUITY | BOTH | BOTH | 1 / 1 | N |
+| 15 | Streyt Güzəştli | STANDART | BOTH | BOTH | 1 / 1 | N |
+| 20 | Tək faiz qrafik ilə | STANDART | NONE | INT | -1 / 1 | N |
 
-### Floating interest rates
+All 13 rows have VALID=Y, CALC_INT_IN_GRACE=Y and INT_BY_SCHEDULE=Y. MAIN_BY_SCHEDULE=Y except type 20. Type 5 additionally fixes MAIN_GRACE to 1-12 and INT_GRACE to 0 despite GRACE_TYPE=NONE. These are supplied catalog values, not evidence that all types are selectable for every product.
 
-When the floating-rate indicator is active, the schedule generator uses the intervals in KRD2201_6 and rejects missing intervals in the applicable path. KRD2201_6_API stores BEGIN_DATE, END_DATE, INT_RATIO and PEN_INT_RATIO in LOAN_FLOW_RATIO_INFO, linked by the contract document and master foreign key. It persists rate conditions; it does not itself calculate interest.
+| Configuration | Meaning in the shared generator |
+|---|---|
+| GRACE_TYPE = NONE | Both grace patterns come from configuration. |
+| GRACE_TYPE = MAIN / INT | The selected side may retain caller input; the other is configured. |
+| GRACE_TYPE = BOTH | Both caller patterns may be retained. |
+| DYNAMIC_PERIOD = NONE | Both periods come from configuration. |
+| DYNAMIC_PERIOD = MAIN / INT | The selected side may vary; the other is configured. |
+| DYNAMIC_PERIOD = BOTH | Both caller periods may vary. |
+| Period = -1 | Special maturity/grace handling in the calculation engine; not a negative monthly interval. |
+| MAIN_BY_SCHEDULE = N | Generated principal payments are set to zero and remaining principal to the offer amount. |
+
+See [LOAN_API.CREATE_SCHEDULE](../../../loan-api/api-reference.md#create-schedule) for the exact normalization and dispatch rules.
+
+### 2. Form defaults and validation
+
+KRD2201_3_API.SET_MULTI_ITEM loads period, grace and interest-in-grace defaults from LOAN_SCHEDULE_TYPES when the schedule changes. It fills missing first-payment dates with the logical business date plus one month and fills the missing payment day from that business date. It clears the prior plan collection and refreshes the display. Selecting no schedule clears the associated period and grace settings.
+
+| Field or event | Reviewed behavior |
+|---|---|
+| MAIN_PYMT_DATE | Copies the date into INT_PYMT_DATE when the latter is null. |
+| INT_PYMT_DATE for QN | Copies the date into MAIN_PYMT_DATE. |
+| Product 50034 | Sets both first-payment dates to maturity, schedule to 20 and payment day from BEGIN_DATE. |
+| MAIN_GRACE_PERIOD / INT_GRACE_PERIOD | Accepts numeric entries or ranges separated by commas, such as 1-3,6; an invalid format clears the field and displays a message. |
+| PYMT_DATE | Outside ONLOAD, checks incorrect-day handling; a date no more than 15 days after business date is cleared with a message. This is the named PYMT_DATE event, not a universal rule for every date field. |
+| INT_CALC_TYPE | Loaded from PKRD_TURKOD_PR.INT_CALC_TYPE_FINAL when DOC_NO is present in the relevant event path. |
+
+Most of these event actions are guarded against ONLOAD. The form's dynamic configuration separately switches between editable and readonly plan regions. The report filters by document, collection and non-deleted state, displaying principal, interest, total payment and remaining principal.
+
+### 3. Schedule generation
+
+The Page 5 AFTER_SUBMIT process Create SCHE runs for SAVE, CREATE and CREATE_OP. It rejects a missing loan type. Normal generation is skipped for KK and OV; for other types it prepares floating-rate inputs when required. For type 2, SAVE/CREATE preserve the existing plan rather than regenerating it; CREATE_OP explicitly requests generation.
+
+| Input group | Page 5 values forwarded to LOAN_API.CREATE_SCHEDULE |
+|---|---|
+| Identity | Schedule number, product, document, memorandum, customer, master FK and TX_FID |
+| Dates | Begin date, maturity, first principal and interest dates, payment day |
+| Amounts and rates | Offer amount, interest ratio, explicit annuity amount, interest calculation convention |
+| Schedule conditions | Main/interest periods, grace patterns, SAME_ANNUITY, CALC_INT_IN_GRACE |
+| Rate intervals | LOAN_FLOW_RATE_TAB when the floating-rate branch applies |
+| Output | P_COLL_NAME = KRD2201_4; P_RETURN_TYPE = NO_ZERO |
+
+The shared procedure uses ODEME_PLAN_TMP for generated rows and can populate the named APEX collection. It dispatches to the memorandum schedule for type 2 with a memorandum when eligible rows exist; otherwise it falls back to the configured annuity or standard engine. NO_ZERO omits ordinary zero-amount rows but retains applicable grace rows. The shared generator also records an autonomous request/error log in CREATE_SCHEDULE_PARAMETRS; not every input is serialized in that log.
+
+The screen then checks editable schedules using LOAN_REPORT_API.GET_SCHEDULE_INFO (EDITABLE). If any KRD2201_4 principal payment date exceeds maturity, submission raises an error. The subsequent Page 5 process UPSERTs the parameter record in KRD2201_3. These actions prepare staging data, not the permanent plan.
+
+Calculation detail is maintained in the shared [annuity](../../../loan-api/api-reference.md#get-annuity-schedule), [standard](../../../loan-api/api-reference.md#get-standart-schedule) and [memorandum](../../../loan-api/api-reference.md#get-schedule-from-memo) references.
+
+### 4. Custom schedule (type 2)
+
+The editable KRD2201_4 region has a separate recalculation event, KRD2201_4_CRT_BTN. This is distinct from the CREATE_OP submission path.
+
+- The event selects non-deleted rows whose entered total differs from principal plus interest, normalizes applicable dates using product QEYRI_IS_GUNU, and updates collection values. A zero entered total is temporarily changed to 0.1 in this branch.
+- It clears ODEME_PLAN_TMP2, copies the collection dates, original totals and grace flags under temporary document value 1, and invokes KREDI_API.CALC_SENET_OZEL2 with the offer amount, rate, begin date, interest convention and interest-in-grace setting.
+- The calculated rows replace KRD2201_4 and the editable region is refreshed.
+
+The temporary table's isolation and the calculation procedure's internal formulas are not established by the 2201 source. In particular, the unfiltered clear of ODEME_PLAN_TMP2 requires the appropriate session-isolation assumptions. Do not equate the temporary document value with the actual loan document.
+
+### 5. Permanent payment plan
+
+During master AFTER_TX, KRD2201_3_API persists plan parameters in KRD_ODEME_PLAN, followed by KRD2201_4_API writing plan rows to LOAN_PAYMENT_PLAN. These stages are distinct from the earlier APEX generation.
+
+| KRD_ODEME_PLAN field | Origin |
+|---|---|
+| FK_ID | KRD2201_1_API.G_FKID |
+| SENED_NO / MUSTERI_NO | Plan DOC_NO / CUSTOMER_NO |
+| ODEME_PLAN_TIP_LP | SCHEDULE_NO |
+| TEKLIF_TUTAR / FAIZ_ORAN | OFFER_AMOUNT / INT_RATIO |
+| MAIN_PYMT_DATE / INT_PYMT_DATE | First principal / interest payment date |
+| KREDI_ODEME_ARALIK / KREDI_FAIZ_ARALIK | Main / interest period |
+| BITME_TAR / PYMT_DAY | Maturity / payment day |
+| MAIN_GRACE_PERIOD / INT_GRACE_PERIOD | Grace patterns |
+
+KRD2201_3_API.VALIDATE_ALL delegates to KRD2201_4_API.JUSTDOIT with VALIDATE. The detail controller persists separate MAIN and INT plan rows. In the reviewed implementation both use ANAPARA_ODE_TAR as the date and ANAPARA_KALAN_TUTAR as the remaining amount; KX sets the amounts and remaining amounts to zero. These mappings require business confirmation and are not silently reinterpreted as independent principal/interest dates or balances.
+
+The plan header's separate U branch is unreachable after the preceding I/U condition; its DO_ERASE is empty. The detail contract's deletion path removes the plan header and rows by document. Refer to [Open Questions](../error-handling.md#open-questions) for the remaining lifecycle concerns.
+
+### Floating Interest Rates
+
+Floating rates use date intervals rather than a single scalar interest rate for the full loan term. In the supplied screen, rate conditions are maintained in KRD2201_6 while schedule parameters retain the FLOW_RATE and SAME_ANNUITY flags.
+
+| Field | Purpose |
+|---|---|
+| BEGIN_DATE / END_DATE | Applicable rate interval |
+| INT_RATIO | Interest rate for the interval |
+| PEN_INT_RATIO | Penalty rate stored for the interval |
+| SAME_ANNUITY | Flag forwarded to the shared annuity generator |
+
+When P5_FLOW_RATE changes, the form clears the existing rate collection. In the KRD2201_6 region, a new interval's begin date defaults to the latest non-deleted end date plus one day, or the logical business date when no interval exists. The END_DATE event caps a regional end date that exceeds maturity. An additional region-refresh condition includes 1=2 and is inactive; these UI events do not guarantee complete interval validation.
+
+For non-KK/OV loans with FLOW_RATE=Y, Create SCHE reads the rate collection and builds LOAN_FLOW_RATE_TYPE records using begin/end dates, INT_RATIO and the page's main/interest periods. The offer-amount slot is null; PEN_INT_RATIO is not forwarded by this constructor. The process rejects an empty collection. The shown SELECT has no explicit state filter or ORDER BY, so the exact returned row sequence is not guaranteed by the page code.
+
+The shared [CREATE_SCHEDULE](../../../loan-api/api-reference.md#create-schedule) implementation validates first/last boundaries and contiguity in supplied order, adjusts nonfinal inclusive end dates for calculation boundaries, and applies configured period/grace rules. For example, adjacent inclusive intervals 1–31 January and 1–28 February are normalized to calculation boundaries at 1 February. This is separate from permanent interval storage.
+
+KRD2201_6_API.DO_NEW inserts FK_ID from G_FKID, DOC_NO from G_SENED and the original BEGIN_DATE, END_DATE, INT_RATIO and PEN_INT_RATIO from the log into LOAN_FLOW_RATIO_INFO. The controller dispatches by each base log row's STATE: I inserts, U invokes an empty amendment routine, and D deletes by document. Its row/all validation routines contain no additional interval-coverage checks in the supplied body. Verify ordering, updates and deletion scope rather than assuming the screen or storage controller enforces every rate invariant.
+
+The interval controller stores the conditions; it does not itself calculate or post interest. See [LOAN_API interest calculation](../../../loan-api/api-reference.md#do-int-calculation) for the shared calculation service.
 
 ## Collateral Registration
 
