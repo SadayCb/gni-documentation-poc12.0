@@ -17,7 +17,7 @@ CREATE_LOAN registers a loan agreement and creates its relevant contract/facilit
 | EOD | N |
 | Row mode | SINGLE_ROW |
 
-**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Floating Interest Rates](#floating-interest-rates) · [Collateral](#collateral-registration) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
+**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Floating Interest Rates](#floating-interest-rates) · [Collateral](#collateral-registration) · [Loan Categories](#loan-categories) · [Additional Information](#additional-information) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
 
 ## Business Rules
 
@@ -340,28 +340,128 @@ The interval controller stores the conditions; it does not itself calculate or p
 
 ## Collateral Registration
 
-Page 7 prepares collateral selections. KRD2201_2_API handles log-selected collateral and collateral obtained from scoring records for the memorandum. The detail controller invokes the collateral routine with NULL to select the memorandum-driven branch. Existing references can be reused; eligible new collateral is copied to contract-side tables and linked by KRD_SCOR_TEMINAT_ALAKA_C. The initial insert and repeated execution semantics of the NULL path remain open.
+Collateral registration associates the financial agreement with relevant security records. KRD2201_2_API distinguishes collateral selected in the transaction log from collateral originating in the scoring memorandum. Creating collateral records, establishing their relationship to the loan, and preparing financial security movements are separate responsibilities.
 
-| Type | Collateral | Contract-side table |
-|---|---|---|
-| A1 | Real estate | KRD_SCOR_REAL_ESTATE_C |
-| B1 | Vehicle | KRD_SCOR_AUTO_C |
-| B2 | Guarantee | KRD_SCOR_QARANT_C |
-| B3 | Other pledge | KRD_SKOR_GIROV_OTHER_C |
-| C1 | Deposit | KRD_SCOR_EMANET_C |
-| D1 | Pledged goods | KRD_SCOR_ESYA_C |
-| E1 | Shares | KRD_SCOR_SEHMLER_C |
-| YY | Personal guarantor | KRD_SCOR_ZAMIN_C |
+### 1. Selection and execution context
 
-The source includes copying relevant owner, authorization and supporting detail records. A1 and D1 prepare KRTEM2 journal data using PA_API#.APPEND_JWSQL. C1 resolves the deposit account by IBAN and requests a block through BLOKE_API using the LOAN_BLOCK parameter. YY calculates a schedule-based amount for loan types outside KX/QN/OV; use of that value in downstream persistence requires confirmation. Collateral without a required currency raises an error.
+Page 7 presents the collateral selection. Its UPD_INS process removes the current document's members from KRD2201_2 and processes the selected checkbox values. Each checkbox encodes the collateral identifier followed by the two-character type; the insert call forwards the document, transaction, memorandum, type and identifier, with an initial amount of 1.
+
+The supplied export passes COLL_NAME_D4 to APEX_KRD2201_2_COLL_P.INS, although the master initializes D4 as KRD2201_4 and D2 as KRD2201_2. This mismatch requires verification; the process cannot be described as reliably replacing only the collateral collection without checking the deployed behavior.
+
+The collateral controller loads log rows by TX_FID and the detail controller's G_SENED. The ordinary CREATE_LOAN path invokes its VALIDATE request from KRD2201_1_API.VALIDATE_ALL, and separately invokes DO_NEW(NULL) during detail validation and non-migration creation. The master AFTER_TX does not independently invoke KRD2201_2_API.JUSTDOIT with ALL.
+
+```mermaid
+flowchart TD
+    A["Collateral DO_NEW"] --> B["Initial KRD_TEMINAT_ALAKA insert"]
+    B --> C["Read selected log or memorandum collateral"]
+    C --> D{"Memorandum reference present?"}
+    D -->|No| E["Link existing collateral ID"]
+    D -->|Yes| F["Read facility and SCOR_TEMINAT"]
+    F --> G["Check currency and prepare applicable journal"]
+    G --> H{"Memorandum-driven copy branch?"}
+    H -->|Yes| I["Copy eligible security or reuse supported reference"]
+    I --> J["Create loan-collateral relationship"]
+    E --> J
+    H -->|No| K["No copy or final relation insert in this branch"]
+```
+
+DO_NEW first attempts an insert into KRD_TEMINAT_ALAKA using GETRECORD(PFID). Its subsequent UNION ALL reads a selected log row by FID and, when NVL(PFID,-2)=-2, the memorandum's scoring collateral using G_MEMORANDUM. The unconditional initial insert is significant because a NULL PFID cannot match a row through ordinary equality. Constraints, trigger behavior and retry safety are not established. The diagram describes the source branches, not successful execution of every branch during validation.
+
+### 2. Collateral types and source records
+
+| Code | Collateral | Scoring source | Contract-side target |
+|---|---|---|---|
+| A1 | Real estate | KRD_SCOR_REAL_ESTATE | KRD_SCOR_REAL_ESTATE_C |
+| B1 | Vehicle | KRD_SCOR_AUTO | KRD_SCOR_AUTO_C |
+| B2 | Guarantee | KRD_SCOR_QARANT | KRD_SCOR_QARANT_C |
+| B3 | Other pledge | KRD_SKOR_GIROV_OTHER | KRD_SKOR_GIROV_OTHER_C |
+| C1 | Deposit | KRD_SCOR_EMANET | KRD_SCOR_EMANET_C |
+| D1 | Pledged goods | KRD_SCOR_ESYA | KRD_SCOR_ESYA_C |
+| E1 | Shares | KRD_SCOR_SEHMLER | KRD_SCOR_SEHMLER_C |
+| YY | Personal guarantor | KRD_SCOR_ZAMIN | KRD_SCOR_ZAMIN_C |
+
+For a row with ERIZE_KOD, the controller reads the contract facility (KRD_TESIS) and the matching SCOR_TEMINAT record by FID and type. A missing currency on that record raises an application error. New A1/B1/B2/D1/E1 records are copied when NVL(OLD_NEW_TEM,2)=2 and TEM_ID is null. A1/B1/B2/E1 then fall back to the existing SCOR_TEMINAT.TEM_ID if no new FID was returned. B3 and YY do not have the same new/existing predicate; C1 instead joins the deposit by IBAN and its OLD_NEW_TEM predicate is commented out. D1 does not have the same explicit existing-ID fallback.
+
+Selected source details are also copied where applicable:
+
+| Type | Supporting information |
+|---|---|
+| A1 | Property composition, owners and powers of attorney |
+| B1 / C1 | Powers of attorney |
+| D1 | Gold/pledged-goods breakdown |
+| YY | Guarantor income and expenses |
+
+Several copies use a new item transaction identifier from GLBL_TRANSACTION_SEQ to relate valid supporting rows. The final KRD_SCOR_TEMINAT_ALAKA_C insert stores SENED_NO, TEM_FID and the logical OPEN_DATE. For a source row with no ERIZE_KOD, the controller inserts the relationship directly using TEM_ID instead of the memorandum copy route.
+
+### 3. Collateral accounting and deposit blocking
+
+| Type | Source-observed action |
+|---|---|
+| A1 / D1 | Resolve an account coordinate through GLBL_HESAP.YENIHESAPNO_IFEXISTS using the collateral account mapping from GLBL_PMF.KRTEM_DK_AL; append KRTEM2 journal input through PA_API#.APPEND_JWSQL. |
+| C1 | Copy deposit information, resolve CS_ACCOUNT by IBAN and request BLOKE_API.BLOKE_KOY_KALDIR with action B, pledged amount, LOAN_BLOCK parameter and the new collateral FID as reference. |
+| YY | For loan types outside KX/QN/OV, calculate L_TUTAR from the sum of non-deleted principal and interest plan rows. The guarantor insert nevertheless uses C.TUTAR for TEM_DEYER. |
+
+KRTEM2 preparation is separate from the CREATE_LOAN limit voucher. Appending journal input is not proof of posting. The C1 routine receives an error output from BLOKE_API but does not explicitly check it in the reviewed block. The actual block, journal and relationship must be reconciled through the transaction context.
+
+The collateral controller's standalone DO_ERASE retrieves a record using G_FID instead of its PFID argument and deletes KRD_TEMINAT_ALAKA by the retrieved FID. The detail controller also has a separate deletion path for contract-side collateral and deposit unblocking. See [Deletion and Reversal](#deletion-and-reversal) and [Open Questions](../error-handling.md#open-questions).
 
 ## Loan Categories
 
-KRD2201_5_API closes active records with the same document/category code and a different subcategory, then inserts the new category into LOAN_CATEGORY with the logical date, operator and decision. This direct persistence should not be confused with the header CATEGORY_KOD field or the separate [LOAN_CATEGORY_API](../../../loan-category-api/README.md) lifecycle functions.
+The editable Page 4 KRD2201_5 region is distinct from the header CATEGORY_KOD field. It reads category rows from APEX_KRD2201_5_COLL_V using COLL_NAME_D5. Category names are resolved by CATEGORY_ID in SP_LOAN_CATEGORY_PR; subcategory names by ID and CATEGORY_ID in SP_LOAN_SUB_CATEGORY_PR. The region exposes the category, subcategory, decision and associated document, with the document hidden in the display.
+
+| Input | Responsibility |
+|---|---|
+| CATEGORY_CODE | Category classification |
+| CATEGORY_SUB_CODE | Subcategory within the selected category |
+| DECISION | Associated decision |
+| DOC_NO | Loan document |
+| FK_ID | Relationship propagated during staging; permanent master relationship is assigned by the controller |
+
+Page 3 initializes KRD2201_5 from the relevant header staging rows. Its active WriteDB process calls the collection foreign-key propagation and APPLY_CHANGES before broker dispatch.
+
+The initial controller review established that KRD2201_5_API closes active LOAN_CATEGORY rows for the same document/category with a different subcategory, then inserts the selected category with the master FK, document, logical begin date, operator and decision. An existing matching subcategory is not described as deduplicated merely by this close-and-insert logic.
+
+This is direct category persistence within CREATE_LOAN, not the separate category lifecycle managed by [LOAN_CATEGORY_API](../../../loan-category-api/README.md). The exact category amendment and deletion implementation remains an open review item; the controller body was not available for reinspection in this revision.
 
 ## Additional Information
 
-KRD2201_10_API persists guarantee, beneficiary, bank, payment terms, signatory, contract and leasing details in KRD_GUARANTEE_INFO. Page 13 can obtain a profile by MB_REQUEST_ID from JURI_GUA_PROFILE and populate the corresponding fields; Performance maps to guarantee type 3 and AdvancePayment to 2. Availability depends on the deployed UI and product configuration.
+Page 13 captures product-dependent supplementary data such as guarantees and leasing information. Its insert, update and delete processes operate on KRD2201_10 through APEX_KRD2201_10_COLL_P; Page 3 WriteDB subsequently applies the staged changes. KRD2201_10_API persists the records during the master AFTER_TX sequence.
+
+### 1. Guarantee profile integration
+
+The central-bank request identifier can populate related data in two distinct form contexts. The Page 4 event in KRD2201_1_API checks for an existing MB_REQUEST_ID in KRD_GUARANTEE_INFO and displays a warning if found; it then retrieves JURI_GUA_PROFILE and fills agreement currency and amount. This warning alone does not establish a backend uniqueness constraint.
+
+The Page 13 P13_MB_REQUEST_ID event in KRD2201_10_API retrieves JURI_GUA_PROFILE by REQUEST_ID and fills the following fields before calling the dynamic UI framework.
+
+| Page 13 field | Source |
+|---|---|
+| PURPOSE_GUARANTEE | PURPOSE |
+| PURCHASE_CONTRACT_DATE | CONTRACT_DATE |
+| PURCHASE_CONTRACT_NUMBER | ECONTRACT_NUMBER |
+| PURCHASE_CONTRACT_NAME | Fixed label: Müqavilə razılaşması |
+| BENEFICIAR_ADRES | BENEFICIARY_LGL_ADDR |
+| BENEFICIAR_NAME | BENEFICIARY_NAME |
+| BENEFICIAR_VOEN | BENEFICIARY_TIN |
+| GUARANTEE_TYPE | Performance = 3; AdvancePayment = 2; other values map to null |
+
+The event requires a non-null request identifier. Its exception handler finalizes the UI JSON and logs the error; successful automatic population is not guaranteed for missing or ambiguous profile records.
+
+### 2. Permanent supplementary data
+
+KRD2201_10_API.DO_NEW inserts KRD_GUARANTEE_INFO using the selected staged record. Unlike controllers that explicitly use the permanent master globals for linkage, this insert takes FK_ID and SENED_NO from the log and TX_FID from the controller context.
+
+| Information group | Representative stored fields |
+|---|---|
+| Identification | FK_ID, SENED_NO, TX_FID, REFERENCE_CODE, MB_REQUEST_ID |
+| Guarantee and purpose | GUARANTEE_TYPE, CONTRACT_PURPOSE, PURPOSE_GUARANTEE, SOURCE_GUARANTEE_ISSUANCE, LOAN_PURPOSE |
+| Beneficiary | BENEFICIAR_NAME, BENEFICIAR_VOEN, BENEFICIAR_ADRES |
+| Banks and payment | CONFIRMING_BANK, ADVISING_BANK, PAYMENT_TERMS, PRINCIPAL_ACCOUNT_CHARGES, BENEFICIARY_ACCOUNT_CHARGES |
+| Security and signatory | COLLATERAL_AMOUNT, SIGNATORY, SIGNATORY_POSITION |
+| Leasing and purchase contract | LEASING_DELIVERY_ADRES, LEASING_STORAGE_ADRES, PURCHASE_CONTRACT_DATE, PURCHASE_CONTRACT_NUMBER, PURCHASE_CONTRACT_NAME |
+
+The controller dispatches by each log row's STATE. I inserts, U invokes DO_AMMEND which unconditionally calls DO_NEW, and D invokes an empty DO_ERASE. Its reviewed validation routines only set/log the validation step. Therefore the form's update/delete functionality must not be described as proof of permanent in-place update/deletion. Verify uniqueness, foreign-key mapping and cleanup elsewhere.
+
+This record describes additional contract terms. It does not independently establish issuance of a guarantee, financial posting, or creation of a separate loan operation.
 
 ## Transaction Execution
 
