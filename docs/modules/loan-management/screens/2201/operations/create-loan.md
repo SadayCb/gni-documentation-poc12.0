@@ -29,7 +29,7 @@ The master controller validates the number of non-deleted detail rows for non-de
 | Product conditions | Term, rate, amount and currency must match the **same** eligible product combination. |
 | Product-check exception | The combination check is skipped when G_IS_ONLINE_OFFER = Y and product = 50001, or when loan type = OV. Other validations still apply. |
 | Line type | KK and KX require KHAT_TIP. |
-| Guarantee schedule | QN rejects plan types outside 20 and 4 in the reviewed condition. |
+| Guarantee schedule | QN rejects non-null plan types outside 20 and 4 in the reviewed condition; the NOT IN predicate alone does not reject NULL. |
 | Dates | Agreement date must equal the logical business date. For types other than KK/OV, MAIN_PYMT_DATE is required and must be later than the agreement date. |
 | Additional inputs | The plan parameter record (3) and supplementary record (1X) must each be retrievable by TX_FID. |
 | Duplicate references | Insert checks for existing memorandum and agreement numbers in KRD_TEKLIF_DETAY. These are separate checks. |
@@ -193,7 +193,7 @@ Once the detail and facility exist, the controller sets G_SENED and G_MEMORANDUM
 | P_TX_FID | Detail TX_FID |
 | P_CREATED_ACC | Returned loan-account collection |
 
-The shared service determines the applicable configured accounts; see [LOAN_API](../../../loan-api/README.md). The controller subsequently calls KRD2201_2_API.DO_NEW(NULL) in the non-migration branch. Related plan, category, rate and supplementary controllers follow in the master AFTER_TX sequence.
+The shared service determines the applicable configured accounts; see [LOAN_API.CREATE_ACCOUNT](../../../loan-api/api-reference.md#create-account). The controller subsequently calls KRD2201_2_API.DO_NEW(NULL) in the non-migration branch. Related plan, category, rate and supplementary controllers follow in the master AFTER_TX sequence.
 
 Do not infer that every account type is opened for every loan, or that account creation alone transfers loan funds.
 
