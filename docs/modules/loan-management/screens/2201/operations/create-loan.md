@@ -17,35 +17,185 @@ CREATE_LOAN registers a loan agreement and creates its relevant contract/facilit
 | EOD | N |
 | Row mode | SINGLE_ROW |
 
-**On this page:** [Business Rules](#business-rules) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Collateral](#collateral-registration) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
+**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Collateral](#collateral-registration) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
 
 ## Business Rules
 
+The master controller validates the number of non-deleted detail rows for non-delete transactions and delegates detail validation to KRD2201_1_API.JUSTDOIT. The detail controller checks the product combination and contract data before preparing related records.
+
 | Rule | Reviewed behavior |
 |---|---|
-| Contract detail | Master validation expects one non-deleted contract detail. |
-| Product conditions | Requested term, rate, amount and currency must satisfy a valid product combination. The reviewed source bypasses this check for online offer product 50001 or OV. |
-| Loan type | KK and KX require line type; QN requires schedule 20 or 4. |
-| Dates | Agreement date equals the logical business date; first principal payment date is required and must be later than agreement date for types other than KK/OV. |
-| Additional inputs | Plan parameter and 1X staging data must be retrievable. |
-| Duplicate references | Insert checks for existing memorandum and agreement numbers. |
-| Accounting | Configured limit voucher applies to KX, OV and KK. |
+| Contract detail | Exactly one non-deleted detail is expected for a non-delete master transaction. |
+| Product conditions | Term, rate, amount and currency must match the **same** eligible product combination. |
+| Product-check exception | The combination check is skipped when G_IS_ONLINE_OFFER = Y and product = 50001, or when loan type = OV. Other validations still apply. |
+| Line type | KK and KX require KHAT_TIP. |
+| Guarantee schedule | QN rejects plan types outside 20 and 4 in the reviewed condition. |
+| Dates | Agreement date must equal the logical business date. For types other than KK/OV, MAIN_PYMT_DATE is required and must be later than the agreement date. |
+| Additional inputs | The plan parameter record (3) and supplementary record (1X) must each be retrievable by TX_FID. |
+| Duplicate references | Insert checks for existing memorandum and agreement numbers in KRD_TEKLIF_DETAY. These are separate checks. |
+| Schedule conversion | If the product requires schedule conversion, DO_NEW requires a conversion date from 1Y. |
+| Accounting | The supplied limit voucher applies to KX, OV and KK. |
 
-Product combinations are read from PKRD_TURKOD_PR and PKRD_ORAN_PR. Term bounds are converted from configured days using division by 30 and rounding to two decimals. Currency combinations include exact currency, 900 (any), 901 (1, 2), 902 (1, 2, 21), and 903 (1, 21). A failure identifies relevant invalid dimensions using the controller's error-priority logic.
+### Product conditions
+
+KRD2201_1_API.VALIDATE_ROW reads PKRD_TURKOD_PR by URUN_KOD and joins PKRD_ORAN_PR by FK_ID, restricting the combination rows to CHANGE_TX_FID IS NULL. A combination passes only if all four dimensions match simultaneously.
+
+| Dimension | Comparison | Defaults in the initial matching loop |
+|---|---|---|
+| Term | VADE between ROUND(MIN_AY / 30, 2) and ROUND(MAX_AY / 30, 2) | MIN_AY = 0; MAX_AY = 999 |
+| Interest | FAIZ_ORAN between MIN_FAIZ_ORAN and MAX_FAIZ_ORAN | 0 to 999 |
+| Amount | TEKLIF_TUTAR between MIN_TUTAR and MAX_TUTAR | 0 to 99999999 |
+| Currency | DOVIZ_KOD_LP matches DOVIZ_KOD or its configured group | 1 |
+
+| Configured currency code | Accepted contract currency codes |
+|---|---|
+| Ordinary code | Exact match |
+| 900 | Any |
+| 901 | 1, 2 |
+| 902 | 1, 2, 21 |
+| 903 | 1, 21 |
+
+The conversion of VADE into a comparison with day-based bounds uses the controller's 30-day convention, not an exact calendar-month duration calculation.
+
+If no combination matches, the controller searches again for the combination with the lowest accumulated mismatch weight: amount 1.1, term 1.0, interest 0.9 and currency 1.2. The later row wins a tie in the loop; no explicit ordering is supplied. If the minimum score reaches the full mismatch threshold (4.2), a general product-configuration error is prepared. Otherwise the controller builds dimension-specific messages for the selected combination. The diagnostic loop uses the raw configuration values rather than the NVL defaults of the initial matching loop. It must not be treated as a separate eligibility algorithm or a promise of a unique recommended product.
+
+### Validation dispatch
+
+```mermaid
+flowchart TD
+    A["Master VALIDATE_ALL"] --> B["Check non-delete detail cardinality"]
+    B --> C["Detail JUSTDOIT - VALIDATE"]
+    C --> D["Validate product and contract fields"]
+    D --> E["Prepare current account if applicable"]
+    E --> F["Validate collateral and schedule controllers"]
+    F --> G["Collateral preparation call"]
+    G --> H["Return to master validation"]
+```
+
+This is the ordinary non-migration validation route. The detail controller invokes collateral and schedule validation in VALIDATE_ALL, and the schedule controller delegates to its plan-row validator. OPEN_CARI_ACC and the later collateral DO_NEW(NULL) call mean that VALIDATE is not necessarily read-only. See [Transaction and Data Boundaries](../technical-reference.md#transaction-and-data-boundaries) and [Troubleshooting](../error-handling.md).
 
 ## Contract Initialization
 
-Page 3 captures customer or group, branch, staff and header details. Page 4 captures product, loan type, currency, amount, maturity, repayment terms and agreement references. The memorandum integration is conditional: the main package's G_FILL_DATA_FROM_MEMORANDUM defaults to N and the mandatory-memorandum validation flag in the reviewed path is initialized to N. Do not assume all loans originate from an automatically imported memorandum.
+The master header and detail form represent different persistence responsibilities. The header contains common party and registration information; the detail form defines the individual contract. One TX_FID relates their staging records.
 
-The contract detail controller reads supplementary staging records (1X, 1Y) and plan parameters (3). Product-driven dynamic UI configuration controls required and editable fields. Examples include the KK/OV tranche combination, KX/KK line type and QN blocked-account choice. Tranche and commission terms may be captured; this does not establish that a tranche or commission schedule is independently created by 2201.
+| Stage | Primary staging component | Examples of information |
+|---|---|---|
+| Page 3 — header | 0 | Branch, customer/group, description, staff, header category and limits |
+| Page 4 — contract | 1 | Product, currency, agreement amount, type, dates, interest, payment account |
+| Page 4 — supplementary inputs | 1X and 1Y | Memorandum, reporting attributes, payment and product-related conditions |
+| Page 5 — plan | 3, 4 and 6 | Plan parameters, payment rows and rate intervals |
+| Page 7 — collateral | 2 | Collateral selections |
+| Page 4 / Page 13 — related information | 5 / 10 | Categories and additional guarantee/contract details |
+
+### Memorandum integration
+
+Automatic population is controlled by G_FILL_DATA_FROM_MEMORANDUM, copied from KRD2201_0_API into the detail package at package initialization. In the reviewed specification the master default is N. Independently, the master VALIDATE_ALL mandatory-memorandum flag is a local variable initialized to N, so its guarded check is inactive in the supplied body. Neither condition proves that memorandum import or mandatory entry is enabled in a particular deployment.
+
+When the import flag is Y, the customer or memorandum change event and a non-null memorandum number activate the following source relationships:
+
+| Source | Purpose |
+|---|---|
+| KRD_SKOR_ICLAS / KRD_SKOR_ICLAS_DAILY | Committee protocol number and date |
+| KRD_SCOR_MAIN | Application identity, product, amount, currency, rate, term, schedule and loan type |
+| KRD_NEW_CONDITION | Supplementary approved conditions, periodicity and commission-related inputs |
+| KRD_BUSINESS_INFO / KRD_PROJECT | Application-specific maturity, interest calculation and representative information |
+| PKRD_OVERDRAFT_PR | Tranche conditions associated with the selected configuration |
+| KRD_SCOR_CUSTOMER | Partner customer |
+| LM_FLOW | Existing agreement number when available |
+| SCOR_TEMINAT | Collateral-presence indicator |
+
+The event populates form values through S# calls. For QN the imported schedule is mapped to 4. Outside ONLOAD the controller attempts to reuse an LM_FLOW agreement number and otherwise calls KRD_SKOR_GLBL.GET_MUKAVELE_NO_IMON. Some fields, including interest rate, have separate ONLOAD guards.
+
+The code calculates a candidate maturity, including a product-50001 date adjustment, but actually writes the selected source END_DATE to BITME_TAR in this branch. Do not document the unused candidate as the effective imported maturity.
+
+Tranche and commission terms may be captured; this does not establish independent tranche or commission schedule creation by 2201. Refer to [LOAN_TRANCHE_API](../../../loan-tranche-api/README.md) for its separate responsibilities.
+
+### Dynamic field behavior
+
+| Trigger in KRD2201_1_API.SET_MULTI_ITEM | Source-observed action |
+|---|---|
+| P4_VADE | Set maturity using ADD_MONTHS of the logical business date and term. |
+| Product change | Read PKRD_TURKOD_PR and populate KHAT_TIP and KREDIT_KHAT. |
+| Interest-rate change | Mirror the rate to FAIZ_ORAN2; outside VIEW/RVIEW, clear KRD2201_4 when the recorded plan rate differs. |
+| Product, rate, amount or term change | When all are present and penalty rate is null or zero, look up the maximum matching configured penalty rate. |
+| Customer change | Populate customer type; types 10 and 11 set the first purpose code to 00. |
+| Loan-type change | Set SHOULD_OPEN_BLOCKED_ACC to N for non-QN values. |
+| MB_REQUEST_ID change | Warn when a guarantee record already has the request ID; load currency and amount from JURI_GUA_PROFILE. This warning is not an independently established backend uniqueness rule. |
+
+The penalty-rate lookup uses the entered term multiplied by 30 and checks product amount and interest ranges. It is a UI defaulting routine, not the full backend combination check. Parametric field configuration further controls required, readonly and hidden states, including the KK/OV combination, KX/KK line type and QN blocked-account choice.
+
+Some field changes also invoke expense preparation in MUH1201_0_API.EXPENSE_BLOCK. The availability and final charge posting must be verified separately; this event alone does not establish that a fee was charged.
 
 ## Account Creation
 
-KRD2201_0_API.DO_NEW inserts the master KRD_TEKLIF record. KRD2201_1_API.DO_NEW creates the KRD_TEKLIF_DETAY and KRD_TESIS records and establishes the shared loan identifiers used by related controllers.
+Account creation combines the header record, contract detail, facility and shared account-opening service. Distinguish account staging from actual account creation.
 
-The detail controller invokes LOAN_API.CREATE_ACCOUNT for CREATE_LOAN. The applicable account setup is product- and loan-type-dependent; refer to the [LOAN_API documentation](../../../loan-api/README.md) for shared account creation behavior. Automatic payment type 3 has a separate current-account product lookup, and the controller contains current-account staging logic. An optional blocked account uses a configured branch of the account-opening path.
+```mermaid
+flowchart TD
+    A["Master DO_NEW"] --> B["Insert KRD_TEKLIF"]
+    B --> C["Return FID to detail controller"]
+    C --> D["Detail DO_NEW reads staged inputs and product"]
+    D --> E{"Blocked current account requested?"}
+    E -->|Yes| F["Resolve and open blocked account"]
+    E -->|No| G["Insert contract and facility"]
+    F --> G
+    G --> H["Set shared loan identifiers"]
+    H --> I["LOAN_API.CREATE_ACCOUNT"]
+    I --> J["Applicable collateral registration"]
+```
 
-The memorandum workflow may be updated with the contract number and decision status. A BOB-specific online-offer branch can set KR_STATUS to B for non-QN loans; the ordinary path sets A. LOAN_STATUS is initialized to NORM in the supplied implementation. These are implementation values rather than a guarantee that funds were disbursed.
+### 1. Master record
+
+KRD2201_0_API.DO_NEW reads the header, uses the logical business date for TEKLIF_TAR and SON_ONAY_TAR, and inserts KRD_TEKLIF. It copies customer/group, branch, limits, description, staff and header-category attributes. The effective FIFD is read from 1X (null on the handled lookup failure). The returned KRD_TEKLIF.FID is assigned to KRD2201_1_API.G_FKID.
+
+### 2. Contract detail and facility
+
+KRD2201_1_API.DO_NEW loads the master (0), supplementary (1X/1Y), and schedule (3) log rows by TX_FID, and retrieves the product from PKRD_TURKOD_PR. If schedule conversion is required by the product, the conversion date cannot be absent.
+
+| Target | Principal data origin |
+|---|---|
+| KRD_TEKLIF_DETAY.FK_ID | Returned master FID |
+| KRD_TEKLIF_DETAY.SENED_NO | Detail document number |
+| KRD_TEKLIF_DETAY.TEKLIF_ID | Header agreement identifier |
+| KRD_TEKLIF_DETAY.TEKLIF_TUTAR / ESKI_TEKLIF_TUTAR | Initial agreement amount |
+| KRD_TEKLIF_DETAY.MEMORANDUM_ID | 1X |
+| KRD_TEKLIF_DETAY.ODEME_PLAN / INT_CALC_TYPE | 3 |
+| KRD_TEKLIF_DETAY.PYM_ORDER_TYPE | 1Y override, otherwise product default |
+| KRD_TEKLIF_DETAY.FLOW_RATE / SAME_ANNUITY / CALC_INT_IN_GRACE | 3 |
+| KRD_TEKLIF_DETAY.COMBINATION_NO / SCHEDULE_CONVERSION_DATE | 1Y |
+| KRD_TEKLIF_DETAY.HAS_COMMISSION and interest/penalty calculation settings | Product configuration |
+| KRD_TESIS | Branch, customer, product, document, currency, facility dates and payment coordinates |
+| KRD_TESIS.AUTO_PAYMENT_TYPE | 1Y |
+| KRD_TESIS.BLOK_HESAP_NO | Result of the optional blocked-account opening path |
+
+KRD_TEKLIF_DETAY is inserted with LIMIT_HESAP_NO and EHTIYAT_HESAP_NO initially null. Several KRD_TESIS loan-account coordinates are likewise initially null. The shared service is called after the records exist; the initial INSERT alone does not establish the final account mapping.
+
+LOAN_STATUS is initialized to NORM and KR_STATUS to A. The BOB-specific online-offer branch sets KR_STATUS to B for non-QN loans. The source also updates LM_FLOW.MUKAVELE_NO and later sets STATUS_END to OKK for the memorandum. These values are implementation outcomes, not proof of disbursement or a guarantee that an upstream workflow row was updated.
+
+### 3. Automatic payment account preparation
+
+OPEN_CARI_ACC runs from the detail controller during ordinary validation and execution. If OTOMATIK_ODENIS_EH = 3, it maps the loan product through KRD_CARI_URUN_KP_PR: CNT_TYPE = KKART selects current-account product 140001, otherwise 140000 (including the default CARI type).
+
+It resolves the balance account through GL_URUN_HESAP_PR using customer type, period code 62, the local/foreign currency mapping and SP_URUN_PR. It obtains the account coordinate through KREDI_API.GET_ACC_NO with account type CARI. If the corresponding TX_FID/customer/account entry is absent in SS_MX1411_0_LOG, it inserts a staged account-opening record. This is a preparation step; the source does not establish that the current account is opened merely by that insert.
+
+### 4. Optional blocked current account
+
+When 1Y.SHOULD_OPEN_BLOCKED_ACC = Y, DO_NEW resolves the configured balance account for product 140051 by customer type and local/foreign currency. It invokes GLBL_HESAP.YENI_M2_HESAPNO with period 62 and the loan document/transaction context and stores the resulting account coordinate in KRD_TESIS.BLOK_HESAP_NO. Missing or ambiguous balance-account configuration raises an error. The UI limits this option to the applicable QN context; the backend call itself is guarded by the flag.
+
+### 5. Shared loan-account creation
+
+Once the detail and facility exist, the controller sets G_SENED and G_MEMORANDUM, then calls LOAN_API.CREATE_ACCOUNT with:
+
+| Parameter | Value |
+|---|---|
+| P_DOC_NO | Detail SENED_NO |
+| P_OPER_TYPE | CREATE_LOAN |
+| P_TX_FID | Detail TX_FID |
+| P_CREATED_ACC | Returned loan-account collection |
+
+The shared service determines the applicable configured accounts; see [LOAN_API](../../../loan-api/README.md). The controller subsequently calls KRD2201_2_API.DO_NEW(NULL) in the non-migration branch. Related plan, category, rate and supplementary controllers follow in the master AFTER_TX sequence.
+
+Do not infer that every account type is opened for every loan, or that account creation alone transfers loan funds.
 
 ## Payment Schedule
 
