@@ -18,6 +18,8 @@
 | GNI_2201_1_MKM / GNI_2201_1_MKK | Check duplicate memorandum or agreement references on insert. |
 | Data has been updated by another user | Reload the current staged record and review differences before retrying. |
 | Proses Closed duzeltilemez | The master log trigger rejects insert/update for a closed transaction. Use the authorized lifecycle rather than editing closed log records. |
+| Edit lock failure / prior-business-date transaction | Check broker edit permissions, concurrent access and the transaction date. |
+| Master collection record absent | Verify that the requested transaction and its staging master remain accessible. |
 | Collateral currency missing | Verify the scoring collateral currency and corresponding source record. |
 | SCHEDULE_CONVERSION_DATE_NOTNULL | Verify the product's conversion requirement and 1Y conversion date. |
 | GNI_MAIN_GRACE_PERIOD_FORMAT / GNI_INT_GRACE_PERIOD_FORMAT | Check the comma-separated numeric or range syntax of grace values. |
