@@ -17,7 +17,7 @@ CREATE_LOAN registers a loan agreement and creates its relevant contract/facilit
 | EOD | N |
 | Row mode | SINGLE_ROW |
 
-**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Floating Interest Rates](#floating-interest-rates) · [Collateral](#collateral-registration) · [Loan Categories](#loan-categories) · [Additional Information](#additional-information) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal)
+**On this page:** [Business Rules](#business-rules) · [Product Conditions](#product-conditions) · [Contract Initialization](#contract-initialization) · [Account Creation](#account-creation) · [Payment Schedule](#payment-schedule) · [Floating Interest Rates](#floating-interest-rates) · [Collateral](#collateral-registration) · [Loan Categories](#loan-categories) · [Additional Information](#additional-information) · [Transaction Execution](#transaction-execution) · [Accounting](#accounting) · [Deletion](#deletion-and-reversal) · [Special Scenarios](#special-scenarios)
 
 ## Business Rules
 
@@ -465,49 +465,232 @@ This record describes additional contract terms. It does not independently estab
 
 ## Transaction Execution
 
+The transaction framework connects the staged form data to the master controller. The operation has distinct preparation, validation, authorization, execution and financial completion responsibilities. The exact workflow transitions between these responsibilities are deployment-dependent.
+
+### 1. Submit and register staged data
+
+The active Page 3 WriteDB process (sequence 40, AFTER_SUBMIT) runs for SAVE, CREATE and DELETE. It sets the broker transaction context, applies the master collection, obtains the staging PK and propagates applicable relationships to the remaining collections. It applies components in the following order:
+
+| Order | Component | Relationship or responsibility |
+|---|---|---|
+| 1 | 0 | Master staging record and PK |
+| 2 | 1 | Contract detail |
+| 3 | 3 | Schedule parameters, associated through document number |
+| 4–6 | 5, 6, 10 | Category, rate intervals and supplementary information |
+| 7 | 2 | Collateral, associated through document number |
+| 8 | 4 | Plan detail, associated through the schedule document |
+| 9–10 | 1X, 1Y | Supplementary contract staging records |
+
+The calls include UPDFK and APPLY_CHANGES; this is the intended propagation sequence rather than a guarantee that every generated collection routine updates its relationship correctly. The suffix-6 lookup uses the KRD2201_1 collection filter in the supplied code and remains an open question.
+
+The process then calls TRN_BROKER.STARTTX for the applicable request. The master log view trigger registers row changes against KRD2201_0_API. Staging commits do not by themselves constitute final contract creation. See [Technical Reference](../technical-reference.md#apex-persistence) for the collection states and log DML mechanism.
+
+### 2. Initialize and validate
+
+KRD2201_0_API.JUSTDOIT begins by clearing LOAN_API additional-information data and calling INIT. INIT obtains the workflow process, TX_FID and transaction argument, loads master records and prepares the transaction summary using TRN_BROKER.SETTXDETAILS.
+
+| Transaction summary | Source |
+|---|---|
+| Branch and description | First master log record |
+| Customer and currency | MAX of the corresponding detail-log columns |
+| Foreign-currency amount | SUM of detail TEKLIF_TUTAR |
+| Local-currency amount | Amount multiplied by configured currency rate, rounded to 2 decimals |
+| Book identifier | LOAN |
+
+The aggregate is restricted by TX_FID but does not explicitly exclude deleted detail rows. The separate non-delete master validation enforces a single non-deleted detail record.
+
+For the ordinary non-migration path, master VALIDATE_ALL invokes detail JUSTDOIT with VALIDATE. This includes product/contract checks, current-account staging where applicable, collateral and schedule validation, and the direct collateral preparation call described in [Collateral Registration](#collateral-registration). Online integration is also invoked when its condition applies.
+
+If P_REQUEST = VALIDATE, the master calls LOAN_API.CREATE_JOURNAL_ENTRIES with CREATE for ordinary registration and returns. It does not continue into the main DO_NEW or AFTER_TX loop in that request. Validation can nevertheless have preparation side effects; it is not a read-only preview.
+
+### 3. Workflow and approval
+
+KRD2201_0_API.SET_PROCESS_PARAMETER retrieves the product/branch limit configuration, with fallback to branch 801 and then 5000, calculates the transaction amount in local currency, and retrieves the current user's maximum R-type limit from URA_USER_LIMIT.
+
+The active code does not compare these values to decide the final LIMIT parameter: the amount comparison is commented. It passes -1 when CHECK_ONLINE_SALE is true and 1 otherwise. The concrete routing, voting requirements and interpretation of those values belong to the deployed workflow configuration and have not been established. A LIMIT value must not be interpreted as an authorization decision in isolation.
+
+### 4. Authorized execution and component order
+
 ```mermaid
 flowchart TD
-    A["Enter header and contract terms"] --> B["Prepare schedule and collateral where applicable"]
-    B --> C["Save staging data"]
-    C -.-> D["Broker validation and authorization"]
-    D --> E["Prepare applicable journals"]
-    E -.-> F["Authorized ALL request"]
-    F --> G["Create master and contract records"]
-    G --> H["Execute related controllers"]
-    H --> I["Applicable journal posting"]
-    I --> J["Loan history and transaction completion"]
+    A["Broker dispatch to master JUSTDOIT"] --> B["Initialize and run applicable validation"]
+    B --> C["Applicable online integration"]
+    C --> D{"VALIDATE request?"}
+    D -->|Yes| E["Prepare applicable journals and return"]
+    D -->|No| F{"Transaction argument"}
+    F -->|I or U| G["Master DO_NEW"]
+    F -->|D| H["Master DO_ERASE"]
+    G --> I["AFTER_TX - related controllers"]
+    H --> I
+    I --> J{"Ordinary non-migration path?"}
+    J -->|Yes| K["Applicable booking or erase and history"]
+    J -->|No| L["Skip ordinary booking and history"]
+    K --> M["ENDPROCESS"]
+    L --> M
 ```
 
-The master JUSTDOIT initializes transaction context and validates unless the migration path applies. A VALIDATE request prepares CREATE_LOAN journal data and returns. The ALL request dispatches I/U to DO_NEW and D to DO_ERASE. AFTER_TX calls the detail and related controllers in the order 1, 1X, 1Y, 3, 4, 5, 6, 10; collateral is handled by the detail controller. For non-migration I/U, BOOK_NEW performs applicable posting and LOAN_API.CREATE_LOAN_HISTORY records history. D invokes BOOK_ERASE and history. ENDPROCESS requests CLOSED or DELETED.
+The non-VALIDATE execution path (normally ALL) dispatches both I and U to DO_NEW. A separate U/DO_AMMEND branch follows and is unreachable in the reviewed code. Do not infer in-place amendment semantics from the U label.
 
-The exact workflow transitions are not inferred from this diagram. Validation may have preparation side effects; see [Transaction and Data Boundaries](../technical-reference.md#transaction-and-data-boundaries).
+AFTER_TX invokes the following controllers with ALL, in order:
+
+| Step | Controller | Responsibility |
+|---|---|---|
+| 1 | KRD2201_1_API | Contract, facility, accounts and applicable collateral |
+| 2 | KRD2201_1X_API | Supplementary staging lifecycle |
+| 3 | KRD2201_1Y_API | Supplementary staging lifecycle |
+| 4 | KRD2201_3_API | Plan parameters |
+| 5 | KRD2201_4_API | Permanent payment-plan rows |
+| 6 | KRD2201_5_API | Loan categories |
+| 7 | KRD2201_6_API | Floating-rate intervals |
+| 8 | KRD2201_10_API | Additional guarantee and contract information |
+
+This is the backend call order, not the Page 3 staging-write order. The detail controller repeats applicable validation during its ALL request. Some child controllers dispatch by their individual staged row STATE rather than only the master transaction argument, and some request transaction-state changes themselves. Exact broker state timing and commit/rollback behavior require runtime verification.
+
+### 5. Financial completion and history
+
+For ordinary I/U transactions, the master calls BOOK_NEW, retrieves one detail log record by TX_FID and calls LOAN_API.CREATE_LOAN_HISTORY with CREATE_LOAN, SENED_NO, logical business date, TX_FID and transaction argument. Failure to retrieve a single detail record is reported by the master as a detail-log lookup failure.
+
+For D, the ordinary path calls BOOK_ERASE with ERASE and CREATE_LOAN_HISTORY in deletion mode. ENDPROCESS requests DELETED for D and CLOSED otherwise.
+
+The shared [CREATE_LOAN_HISTORY](../../../loan-api/api-reference.md#create-loan-history) procedure can insert monetary history derived from posted journals, or a minimal history record when no qualifying monetary movements are present. History therefore does not by itself prove disbursement or posting. Its U path inserts history rather than updating a prior row in place.
+
+The master DOCUMENT procedure delegates to GLBL_REPORT.PRINT_FORM_DOCUMENTS, but its calls inside JUSTDOIT are commented. No automatic contract-document printing is established by the active master execution path.
 
 ## Accounting
 
-The supplied CREATE_LOAN voucher (FID 61, DEFAULT) applies when P_LOAN_TYPE is KX, OV or KK.
+### 1. Accounting configuration and applicability
 
-| Role | Debit | Credit |
+The supplied LOAN_OPERATION_DESC and LOAN_OPERATION_VOUCHER configuration identifies one CREATE_LOAN voucher template:
+
+| Attribute | Value |
+|---|---|
+| Operation | CREATE_LOAN |
+| Voucher FID | 61 |
+| Group | DEFAULT |
+| Requirement | P_LOAN_TYPE in ('KX', 'OV', 'KK') |
+| SEQUENCE_ID | Not supplied (NULL) |
+
+This template records the applicable contractual limit through the configured passive counter-account and loan limit account. It is distinct from an actual drawdown, principal repayment, or collateral voucher. Other loan types do not match this particular requirement, but additional configured expense or collateral processing is not excluded.
+
+### 2. Voucher query and account mapping
+
+The supplied operation query reads SS_KRD2201_0_LOG and SS_KRD2201_1_LOG for the transaction and left-joins KRD_TEKLIF_DETAY by SENED_NO. Deleted master rows are excluded. The mapping uses the following query aliases:
+
+| Alias | Source or calculation |
+|---|---|
+| P_BRANCH_NO | Detail SUBE_KOD |
+| P_CUSTOMER | Detail MUSTERI_NO |
+| P_LIM_ACC | Permanent contract LIMIT_HESAP_NO |
+| P_LOAN_TYPE | Detail KREDIT_KHAT |
+| P_COUNTER_ACC | GLBL_HESAP.GET_ACCOUNT_PR('COUNTER_FOR_PASSIVE_ACC') |
+| P_COUNTER_SUB | 9000 + permanent contract DOVIZ_KOD_LP |
+| P_AMOUNT | NVL(detail TEKLIF_TUTAR, 0) |
+| P_AMOUNT_LC | Configured currency rate for detail currency multiplied by P_AMOUNT |
+| P_DESC | Master ACIKLAMA |
+
+The left join means that the limit subaccount and the currency-dependent counter subaccount may not be available from the permanent contract at initial validation. Their resolution and successful journal creation depend on the shared service and actual transaction context. Do not replace missing coordinates with assumed account numbers.
+
+| Journal field | Debit | Credit |
 |---|---|---|
 | Branch | P_BRANCH_NO | P_BRANCH_NO |
 | Account | P_COUNTER_ACC | P_CUSTOMER |
-| Sub-account | P_COUNTER_SUB | P_LIM_ACC |
-| Amount | P_AMOUNT | P_AMOUNT |
-| Local currency amount | P_AMOUNT_LC | P_AMOUNT_LC |
+| Subaccount | P_COUNTER_SUB | P_LIM_ACC |
+| Transaction-currency amount | P_AMOUNT | P_AMOUNT |
+| Local-currency amount | P_AMOUNT_LC | P_AMOUNT_LC |
 | Description | P_DESC | P_DESC |
+| Customer type / period / product | NULL | NULL |
 
-The descriptor derives the counter account through COUNTER_FOR_PASSIVE_ACC, its sub-account as 9000 plus contract currency code, and the credit sub-account from the recorded limit account. The amount is the agreement amount (default zero); local currency amount uses the configured exchange rate. The voucher query excludes deleted master rows.
+The shared [CREATE_JOURNAL_ENTRIES](../../../loan-api/api-reference.md#create-journal-entries) resolves the operation, maps returned query columns to the configured template fields, evaluates the requirement and delegates the applicable journal records to the accounting service. The mapping is configuration-driven; no fixed deployed balance-account number was supplied.
 
-The master VALIDATE path requests LOAN_API.CREATE_JOURNAL_ENTRIES with CREATE; BOOK_NEW requests POST when journal rows exist. Other loan types do not match this supplied voucher, but collateral accounting or other configured processes may still apply. The presence of a voucher definition does not prove a posted journal.
+### 3. Journal preparation versus posting
+
+```mermaid
+flowchart TD
+    A["Master VALIDATE"] --> B["CREATE_JOURNAL_ENTRIES - CREATE"]
+    B --> C["Evaluate configured voucher and prepare journal"]
+    C -.-> D["Authorized business execution"]
+    D --> E["Master BOOK_NEW"]
+    E --> F{"Journal rows exist for TX_FID?"}
+    F -->|Yes| G["CREATE_JOURNAL_ENTRIES - POST"]
+    F -->|No| H["No POST call in BOOK_NEW"]
+    G --> I["Create loan history"]
+    H --> I
+```
+
+The master BOOK_NEW sets BOOKNEW and counts GL_JOURNAL_LINES for TX_FID. If any rows exist, it calls the shared journal service in POST mode. Its count does not filter JE_STATUS. The shared service's own template evaluation and posting conditions still apply.
+
+A1/D1 collateral can append KRTEM2 journal input, and certain form events prepare expense-related data. Neither is proof of an additional posted CREATE_LOAN voucher. Reconcile actual GL_JOURNAL_LINES and linked accounts, including the posted status, against the transaction history before concluding that accounting has completed.
 
 ## Deletion and Reversal
 
-The deletion path coordinates contract/account cleanup, plan and facility deletion, collateral cleanup and deposit unblocking in the reviewed detail controller, with applicable journal cancellation in the master controller and loan history recording. The master log uses a logical deletion state rather than physical deletion through the view. Confirm the authorized transaction route, subsequent operations and actual financial reversal before treating deletion as complete.
+Deleting the original registration is not equivalent to closing an existing loan through [2204 CLOSE](../../2204/operations/close.md). Deletion operates on the registration transaction and attempts to remove or reverse its effects. The supplied operation descriptor enables DELETE_CONTROL, but the full authorization and eligibility workflow is not supplied.
 
-Several component deletion/amendment routines are incomplete or have uncertain scope in the reviewed source; see [Open Questions](../error-handling.md#open-questions).
+### 1. Staging and authorization
+
+The master INSTEAD OF trigger maps deletion of a log-view record to STATE=D and VALID=Y rather than physically deleting the log row. It permits the delete action for CLOSED transactions while rejecting inserts/updates; this is a log-level constraint, not sufficient authorization to delete an approved agreement.
+
+The online-sale removal/rejection guard may prevent deletion through the applicable framework path. See [Special Scenarios](#special-scenarios).
+
+### 2. Master journal cancellation and contract cleanup
+
+On transaction argument D, the master DO_ERASE counts posted journal lines (JE_STATUS=P) for TX_FID. If any exist, it invokes PA_API#.MUHASEBE_FISSIL with mode 2 before AFTER_TX.
+
+The detail DO_ERASE subsequently retrieves KRD_TESIS and KRD_TEKLIF_DETAY by SENED_NO and performs these actions:
+
+| Sequence | Action |
+|---|---|
+| 1 | Call LOAN_API.CHANGE_ACCOUNT_STATUS with status C for the document. |
+| 2 | Delete KRD_TESIS, LOAN_PAYMENT_PLAN, KRD_ODEME_PLAN and KRD_TEKLIF_DETAY records by document. |
+| 3 | Set the corresponding LM_FLOW.STATUS_END to OK. |
+| 4 | Iterate the contract's KRD_SCOR_TEMINAT_ALAKA_C links and delete the applicable contract-side collateral records restricted by collateral FID and transaction FID. |
+| 5 | For applicable deposit collateral, resolve open CS_ACCOUNT records by IBAN and request unblocking through BLOKE_API.BLOKE_KOY_KALDIR (action BI, recorded pledged amount/block reference, LOAN_BLOCK parameter). |
+| 6 | Delete the matching deposit record and the document's contract-side collateral relationships. |
+
+For ordinary non-migration deletion, the detail JUSTDOIT also deletes KRD_TEKLIF by the staged TEKLIF_ID. This is separate from the earlier master journal cancellation. The old explicit current-account closing call in detail DO_ERASE is commented; the shared account-status routine defines the actual account-closing scope.
+
+The deposit lookup suppresses exceptions and the unblock call returns an error output that is not explicitly checked in the shown block. Supporting-detail deletion, foreign-key cascades and behavior for reused collateral must be verified rather than assumed.
+
+### 3. History and subsequent-operation control
+
+After the related controllers, the ordinary master deletion path calls BOOK_ERASE('ERASE'). That routine attempts journal cancellation only if broker state is WFDAP and posted rows remain. Its REVERSE branch is empty. This second conditional cancellation path is distinct from DO_ERASE.
+
+LOAN_API.CREATE_LOAN_HISTORY in D mode marks existing history TRN_TYPE=D. For DELETE_CONTROL=Y, the shared history procedure checks for later non-deleted operation FIDs for the same document and transaction date and raises an error if prerequisites remain. This is a same-date FID-based sequence check, not a proof that every possible later loan operation is covered. The history update precedes the check, making correct surrounding transaction handling important.
+
+ENDPROCESS requests DELETED. A DELETED state alone is not enough to establish that every external or financial effect was reversed.
+
+### 4. Cleanup boundaries
+
+The floating-rate controller deletes by its shared document identifier, the category deletion path has unresolved record-context handling, and the additional-information controller has an empty DO_ERASE. Some component amendments and collateral deletion also have unresolved behavior. No complete automatic cascade or recovery guarantee is established. See [Open Questions](../error-handling.md#open-questions).
 
 ## Special Scenarios
 
-The controller recognizes a migration description and bypasses ordinary validation, booking and history in that path. Online-sale detection invokes a separate integration path with external transaction context, signature-related conditions and autonomous transaction handling. The actual bank-specific activation and approval behavior is deployment-dependent. Neither route should be used as a substitute for ordinary registration controls.
+### Migration
+
+The supplied master recognizes a dedicated migration description and sets G_MIG=1. In that branch it skips the ordinary master validation and the ordinary booking/history block. The detail controller also skips its normal validation/current-account preparation, non-migration collateral copy and certain cleanup actions. The VALIDATE request skips journal preparation for the migration description.
+
+The master still initializes its context, invokes AFTER_TX on non-VALIDATE execution and calls ENDPROCESS. Other child controllers may run their own validation and persistence. Thus migration is not a separate configured operation and must not be described as bypassing all backend processing. The lifecycle and reset of the package-global migration flag require session-context verification.
+
+### Online-sale integration
+
+CHECK_ONLINE_SALE reads the transaction's master/detail logs and uses master CATEGORY_KOD=5 as the active condition. The function returns false on its handled errors. This flag is distinct from the detail controller's G_IS_ONLINE_OFFER, which is used in product checking and the BOB-specific KR_STATUS branch.
+
+When the online-sale condition applies, master JUSTDOIT calls PEAK_PROCESS before the VALIDATE/ALL dispatch. Its principal responsibilities are:
+
+| Responsibility | Reviewed mechanism |
+|---|---|
+| External context | Resolve the initiating user, map the branch and initialize IBS.API_CONTEXT. |
+| Source relationship | Read SRC_TRANSACTION_LINK; create a missing link through an autonomous transaction with an independent commit. |
+| Application synchronization | Resolve the external customer code and contract number, then use IBS.JUI_ONLINE_CREDIT / JUI_CREDIT_CSH to synchronize the source application and state. |
+| Signature-related condition | The ALL/non-delete path raises an error when its loaded external state differs from ONLINE_CRD_DIRECTOR_ACCEPTED. A null state does not satisfy an ordinary PL/SQL inequality, so this must not be characterized as a complete external-signature validation guarantee. |
+| State processing | The source contains NEW, SENDED_PEAK, REEVALUATION and DIRECTOR_ACCEPTED handling, including a request to set DONE_GNI. |
+| Additional file integration | Products 70010, 70012 and 70015 enter the applicable file-service branch. |
+| Removal/rejection | The controller includes conditional external deletion processing and a separate removal guard. CHECK_REMOVE_OPERTION rejects online-sale transactions based on the category condition, without independently checking the external acceptance state. |
+
+The source-link commit can survive a subsequent local transaction error. Actual external calls, accepted-state transitions, response/error handling and deployment availability have not been tested. The BOB-specific online-offer status branch in contract creation does not establish that the IBS/PEAK integration is active at BOB. The external integration is documented as a conditional path, not the universal 2201 workflow.
+
+### Other configuration-dependent paths
+
+The guarantee request integration, product-specific schedule behavior, account options and memorandum autofill are described in their respective sections. They remain variants of the same CREATE_LOAN operation, not additional operation codes.
 
 ## Dependencies and Error Handling
 
