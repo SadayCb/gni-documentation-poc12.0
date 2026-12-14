@@ -2,11 +2,11 @@
 
 [← 2201 — Loan Agreement Registration](README.md)
 
-## Initial Navigation
+## Initial navigation
 
 Use the transaction report (Page 2) to locate an existing transaction or open the registration form. Screen access, permitted actions and field availability depend on application authorization and deployed configuration.
 
-The working sequence is the contract header (Page 3), contract details (Page 4), repayment plan (Page 5), collateral (Page 7), and additional information (Page 13) where applicable. Not every loan requires every optional region.
+The main form opens the contract header (Page 3) and contract details (Page 4). From the detail form, open the repayment plan (Page 5), collateral (Page 7) and additional information (Page 13) as applicable. These are related forms, not a mandatory linear sequence for every product.
 
 ## Enter the agreement
 
@@ -24,17 +24,17 @@ The working sequence is the contract header (Page 3), contract details (Page 4),
 | P4_FAIZ_ORAN / P4_GECIKME_F_ORAN | Interest and penalty rates |
 | P4_MEMORANDUM_ID / P4_MUKAVALE_NO | Memorandum and agreement references |
 | P4_ODENIS_HESAP_NO | Payment account |
-| P4_ODEME_PLAN_EH | Schedule type |
+| P5_SCHEDULE_NO | Schedule type (repayment plan form) |
 
 ## Review the repayment plan
 
-Open the repayment plan form from the detail page. Select or confirm the applicable schedule type, first payment dates, periodicity and grace conditions. Generate and review the plan where available. Only schedules configured as editable permit manual changes; type 2 has a dedicated custom schedule path. KK and OV do not use the normal Page 5 generation path.
+Open the repayment plan form from the detail page. Select or confirm the applicable schedule type, first payment dates, periodicity and grace conditions. Generate and review the plan where available. Only schedules configured as editable permit manual changes. Type 2 is the editable type in the supplied catalog; use its explicit generation/recalculation controls when needed. Saving it does not automatically regenerate the existing rows. KK and OV skip the normal Page 5 generation path.
 
 If floating interest is enabled, enter and review the applicable rate intervals. Check payment dates against maturity and the contract date. See [Payment Schedule](operations/create-loan.md#payment-schedule).
 
 ## Review collateral and supplementary information
 
-Select applicable collateral in the collateral page. Confirm existing collateral references and any collateral sourced from the memorandum. For guarantee or leasing products, complete supplementary information where available. The request identifier may populate guarantee data automatically if the corresponding profile exists.
+Select applicable collateral in the collateral page. Confirm existing collateral references and any collateral sourced from the memorandum. Review category and subcategory selections on the detail form where applicable. For guarantee or leasing products, complete supplementary information where available. The request identifier may populate guarantee data automatically if the corresponding profile exists; review the returned amount, currency and beneficiary details before submitting.
 
 ## Save and approval
 
@@ -42,7 +42,7 @@ Save or submit the agreement using the permitted form action. The screen persist
 
 Check the transaction state and applicable approval information in the transaction report. After authorized execution, verify the contract number, linked accounts, repayment plan, collateral and relevant accounting. Exact approval roles and transitions depend on the deployment.
 
-For the backend sequence, see [CREATE_LOAN](operations/create-loan.md#transaction-execution). For failures, see [Troubleshooting](error-handling.md).
+For product constraints, see [Business Rules](operations/create-loan.md#business-rules). For the backend sequence, see [Transaction Execution](operations/create-loan.md#transaction-execution). For failures, see [Troubleshooting](error-handling.md).
 
 ## After registration
 
