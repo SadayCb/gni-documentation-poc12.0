@@ -38,6 +38,7 @@ The following are static source observations, not confirmed production defects.
 | Workflow | Effective approval transitions, roles and interpretation of LIMIT remain unverified. |
 | Amendments | In several controllers the I/U branch precedes a separate U branch, making that latter branch unreachable as written. Category and floating-rate amendment routines are empty. |
 | Validation | Account-log and collateral preparation can occur during validation; verify repeat execution and recovery semantics. |
+| Collateral collection | Page 7 UPD_INS removes KRD2201_2 members but passes COLL_NAME_D4 to the collateral insert; D4 is initialized as KRD2201_4. Verify deployed mapping. |
 | Collateral | DO_NEW(NULL) begins with an insert using a record lookup by NULL; verify intended handling. DO_ERASE uses G_FID rather than PFID. |
 | Category deletion | DO_ERASE uses a local record without populating it. |
 | Floating rates | DO_ERASE removes intervals by document; verify intended deletion scope. |
