@@ -1,6 +1,6 @@
 # 2201 — Technical Reference
 
-[← 2201 — Loan Agreement Registration](README.md)
+[← 2201](README.md) · [Operations](README.md#operations)
 
 ## Architecture
 
@@ -34,15 +34,34 @@ The diagram describes responsibilities, not a guarantee of a single database tra
 | 6 | Floating-rate intervals | LOAN_FLOW_RATIO_INFO |
 | 10 | Guarantee and related information | KRD_GUARANTEE_INFO |
 
-For these suffixes the object family includes KRD2201_<suffix>_API, APEX_KRD2201_<suffix>_COLL_P, APEX_KRD2201_<suffix>_API_P, APEX_KRD2201_<suffix>_COLL_V, SSV_KRD2201_<suffix>_LOG and SS_KRD2201_<suffix>_LOG. The inventory also contains suffix 9; its active role was not established and it is not included in the execution map.
+For these suffixes the object family includes `KRD2201_<suffix>_API`, `APEX_KRD2201_<suffix>_COLL_P`, `APEX_KRD2201_<suffix>_API_P`, `APEX_KRD2201_<suffix>_COLL_V`, `SSV_KRD2201_<suffix>_LOG` and `SS_KRD2201_<suffix>_LOG`. The inventory also contains suffix 9; its active role was not established and it is not included in the execution map.
 
 KRD2201_1_API exposes shared contract identifiers including G_FKID, G_SENED, G_MEMORANDUM and G_TXFID, consumed by related controllers. Its specification also exposes branch, loan type, product, start date and online-offer context.
 
 ## APEX Persistence
 
-Page 3 initializes the relevant collections and its active WriteDB process applies changes in the order 0, 1, 3, 5, 6, 10, 2, 4, 1X, 1Y, including foreign-key propagation before broker dispatch. This persistence order is not the same as the business execution order.
+Page 3 initializes the collections for CREATE_MAIN, INIT and VIEW. Initialization uses the following staging relationships:
 
-The reviewed master collection package maintains an original flag: O (existing unchanged), N (new), U (modified), D (deleted). APPLY_CHANGES maps N/U/D to the persistence API. A new unsaved member can be removed from the collection directly. When a checksum is supplied, the persistence API compares it against the current row before updating. A mismatch raises an error rather than silently overwriting the row.
+| Collection suffix | Initialization selector |
+|---|---|
+| 0 | Master log FID (PK) |
+| 1, 5, 6, 10 | FK_ID in master collection FIDs |
+| 2, 3 | FK_ID in detail collection FIDs |
+| 4 | FK_ID in schedule parameter collection FIDs |
+| 1X, 1Y | TX_FID in master collection transaction IDs |
+
+The active WriteDB process persists these collections and invokes the broker. Its exact sequence is documented in [Transaction Execution](operations/create-loan.md#transaction-execution). Staging FIDs are not interchangeable with the permanent KRD_TEKLIF.FID returned during contract creation.
+
+The reviewed master collection package uses a collection change flag, distinct from the persisted transaction argument or log STATE.
+
+| Collection flag | Meaning | APPLY_CHANGES action |
+|---|---|---|
+| O | Existing, unchanged | None |
+| N | New | Insert |
+| U | Modified existing member | Update |
+| D | Deleted existing member | Delete through persistence API |
+
+A new unsaved member can be removed directly. A modified new member remains N. When a checksum is supplied, the persistence API compares it against the current row before updating; a mismatch raises an error. These details are established for the master implementation, not automatically for every child package.
 
 The master log view exposes valid rows associated with caller 2201 and transaction metadata, with initiating-user/request filtering. The INSTEAD OF trigger resolves the transaction ID from the row or broker, logs the action, blocks insert/update for CLOSED transactions, maps DML to the base table and registers the row against KRD2201_0_API. A delete marks STATE = D and preserves VALID = Y. The base-table trigger assigns a sequence-generated FID when needed and maintains creation/update audit information.
 
@@ -61,9 +80,9 @@ flowchart TD
     I --> J["CLOSED or DELETED"]
 ```
 
-The reviewed master collection package commits in CREATE_COLL, DROP_COLL and APPLY_CHANGES. SET_SEQ_ID uses an autonomous transaction. Online integration also contains an autonomous transaction path. Therefore the staging lifecycle and final business execution cannot be described as one atomic rollback boundary. Validation is not necessarily read-only: the contract controller contains account-log and collateral preparation calls. Actual rollback behavior requires verification in the transaction framework.
+The reviewed master collection package commits in CREATE_COLL, DROP_COLL and APPLY_CHANGES. SET_SEQ_ID uses an autonomous transaction. Schedule request logging and online source-link creation also have autonomous transaction paths. Therefore the staging lifecycle and final business execution cannot be described as one atomic rollback boundary. Validation is not necessarily read-only: the contract controller contains account-log and collateral preparation calls. Actual rollback behavior requires verification in the transaction framework.
 
-KRD2201_0_API.SET_PROCESS_PARAMETER calculates limit context, but the active supplied implementation sets LIMIT to -1 for online sale and 1 otherwise; the amount-comparison code is commented. The actual workflow interpretation of these values, role assignment and transitions is not established by that procedure alone. Do not infer authorization from LIMIT or bypass the configured approval process.
+Workflow parameter calculation is described in [Workflow and approval](operations/create-loan.md#3-workflow-and-approval). Effective role assignment and transitions remain unverified. A workflow parameter is not an authorization decision.
 
 ## Configuration and Shared Services
 
