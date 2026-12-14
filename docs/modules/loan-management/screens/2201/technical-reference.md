@@ -50,6 +50,8 @@ Page 3 initializes the collections for CREATE_MAIN, INIT and VIEW. Initializatio
 | 4 | FK_ID in schedule parameter collection FIDs |
 | 1X, 1Y | TX_FID in master collection transaction IDs |
 
+The Page 3 Lock Record process runs on INIT and checks `TRN_BROKER.WF_LOCK_AMEND_ERASE` for the current transaction and application user. The separate EDIT_KONTROL process runs on VIEW/INIT: it changes FORM_REQUEST to VIEW when the broker reports delete-only access, rejects editing transactions dated before the logical business date, and rejects access if the corresponding master collection record is absent. These checks are not a complete specification of broker authorization.
+
 The active WriteDB process persists these collections and invokes the broker. Its exact sequence is documented in [Transaction Execution](operations/create-loan.md#transaction-execution). Staging FIDs are not interchangeable with the permanent KRD_TEKLIF.FID returned during contract creation.
 
 The reviewed master collection package uses a collection change flag, distinct from the persisted transaction argument or log STATE.
