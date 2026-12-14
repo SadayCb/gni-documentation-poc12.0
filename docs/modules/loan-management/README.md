@@ -8,6 +8,7 @@ Documentation for loan origination, disbursement, repayment, restructuring and l
 
 | Screen | Description |
 |---|---|
+| [2201 — Loan Agreement Registration](screens/2201/README.md) | Loan agreement registration, accounts, repayment conditions and collateral. |
 | [2204 — Loan Operations](screens/2204/README.md) | Loan disbursement, repayment, closure, limit changes, restructuring and schedule management. |
 
 ## Packages
