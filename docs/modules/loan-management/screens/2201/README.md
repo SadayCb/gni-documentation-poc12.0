@@ -12,8 +12,9 @@ Screen 2201 registers a loan agreement and its related loan accounts, repayment 
 |---|---|
 | APEX application | 2201 — KRTEK (reviewed export) |
 | Main working pages | 2 — report; 3 — header; 4 — contract details; 5 — schedule; 7 — collateral; 13 — additional information where applicable |
-| Main controller | KRD2201_0_API |
-| Contract controller | KRD2201_1_API |
+| Main controller | `KRD2201_0_API` |
+| Contract controller | `KRD2201_1_API` |
+| Documentation coverage | One operation reference and four screen-level documents including this overview |
 | Shared services | [LOAN_API](../../loan-api/README.md), [LOAN_CATEGORY_API](../../loan-category-api/README.md), [LOAN_TRANCHE_API](../../loan-tranche-api/README.md) |
 
 ## Operations
@@ -34,4 +35,14 @@ There is one configured loan operation for caller 2201 in the supplied operation
 
 ## Evidence and review boundary
 
-Initial reference based on the supplied December 2026 APEX export, controller bodies, representative collection and persistence packages, master log view and triggers, field configuration, operation/voucher configuration and schedule-type catalog. Deployment-specific approval routing and special-case activation remain open. The documentation is statically reviewed, not runtime-certified. Original company source files and exports are not included in this deliverable. Publication of company-specific derived technical material requires appropriate organizational approval.
+| Evidence | Coverage |
+|---|---|
+| APEX application 2201 export (14 December 2026) | Working pages, requests, collection initialization, submission and form processing |
+| Controller bodies and specifications | Contract creation, related data, validation, booking, deletion and conditional integrations |
+| Representative master collection, persistence packages, view and triggers | Staging lifecycle and broker registration; child implementation details may differ |
+| Operation, voucher, schedule and field configuration | Supplied CREATE_LOAN definition, conditional accounting, schedule types and UI behavior |
+| Shared package references | Existing account, plan, accounting and history documentation |
+
+The scope is the established CREATE_LOAN workflow, not a catalog of every exported page. Deployment-specific approval routing, external integration availability and transaction recovery remain [open questions](error-handling.md#open-questions). These documents describe static source behavior, not runtime certification.
+
+Original company source files and exports are not part of this deliverable. Publication of company-specific derived technical material requires appropriate organizational approval.
