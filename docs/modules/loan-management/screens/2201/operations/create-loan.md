@@ -1,4 +1,4 @@
-# CREATE_LOAN — Loan agreement registration
+# CREATE_LOAN — Loan Agreement Registration
 
 [← 2201 — Operations](../README.md#operations)
 
@@ -419,9 +419,9 @@ The editable Page 4 KRD2201_5 region is distinct from the header CATEGORY_KOD fi
 
 Page 3 initializes KRD2201_5 from the relevant header staging rows. Its active WriteDB process calls the collection foreign-key propagation and APPLY_CHANGES before broker dispatch.
 
-The initial controller review established that KRD2201_5_API closes active LOAN_CATEGORY rows for the same document/category with a different subcategory, then inserts the selected category with the master FK, document, logical begin date, operator and decision. An existing matching subcategory is not described as deduplicated merely by this close-and-insert logic.
+The reviewed KRD2201_5_API logic closes active LOAN_CATEGORY rows for the same document/category with a different subcategory, then inserts the selected category with the master FK, document, logical begin date, operator and decision. An existing matching subcategory is not described as deduplicated merely by this close-and-insert logic.
 
-This is direct category persistence within CREATE_LOAN, not the separate category lifecycle managed by [LOAN_CATEGORY_API](../../../loan-category-api/README.md). The exact category amendment and deletion implementation remains an open review item; the controller body was not available for reinspection in this revision.
+This is direct category persistence within CREATE_LOAN, not the separate category lifecycle managed by [LOAN_CATEGORY_API](../../../loan-category-api/README.md). Category amendment/deletion behavior remains an [open question](../error-handling.md#open-questions). The category body was reviewed during discovery but was not available for direct reinspection during the later editing pass.
 
 ## Additional Information
 
@@ -611,7 +611,7 @@ flowchart TD
     C -.-> D["Authorized business execution"]
     D --> E["Master BOOK_NEW"]
     E --> F{"Journal rows exist for TX_FID?"}
-    F -->|Yes| G["CREATE_JOURNAL_ENTRIES - POST"]
+    F -->|Yes| G["Request CREATE_JOURNAL_ENTRIES - POST"]
     F -->|No| H["No POST call in BOOK_NEW"]
     G --> I["Create loan history"]
     H --> I
@@ -666,7 +666,7 @@ The floating-rate controller deletes by its shared document identifier, the cate
 
 ### Migration
 
-The supplied master recognizes a dedicated migration description and sets G_MIG=1. In that branch it skips the ordinary master validation and the ordinary booking/history block. The detail controller also skips its normal validation/current-account preparation, non-migration collateral copy and certain cleanup actions. The VALIDATE request skips journal preparation for the migration description.
+The supplied master recognizes a dedicated migration description and sets G_MIG=1. The exact marker is a source-specific internal condition, not a user-facing migration instruction. In that branch it skips the ordinary master validation and the ordinary booking/history block. The detail controller also skips its normal validation/current-account preparation, non-migration collateral copy and certain cleanup actions. The VALIDATE request skips journal preparation for the migration description.
 
 The master still initializes its context, invokes AFTER_TX on non-VALIDATE execution and calls ENDPROCESS. Other child controllers may run their own validation and persistence. Thus migration is not a separate configured operation and must not be described as bypassing all backend processing. The lifecycle and reset of the package-global migration flag require session-context verification.
 
@@ -694,4 +694,4 @@ The guarantee request integration, product-specific schedule behavior, account o
 
 ## Dependencies and Error Handling
 
-See the [Technical Reference](../technical-reference.md) for the full component mapping, transaction boundaries and shared services, and [Troubleshooting](../error-handling.md) for source-observed error identifiers and unresolved issues. This initial reference is based on static inspection and supplied configuration; it does not certify runtime behavior.
+See the [Technical Reference](../technical-reference.md) for the full component mapping, transaction boundaries and shared services, and [Troubleshooting](../error-handling.md) for source-observed error identifiers and unresolved issues. This reference is based on static inspection and supplied configuration; it does not certify runtime behavior. See the [evidence boundary](../README.md#evidence-and-review-boundary).
