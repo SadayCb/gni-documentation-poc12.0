@@ -6,7 +6,7 @@
 
 Use the transaction report (Page 2) to locate an existing transaction or open the registration form. Screen access, permitted actions and field availability depend on application authorization and deployed configuration.
 
-The main form opens the contract header (Page 3) and contract details (Page 4). From the detail form, open the repayment plan (Page 5), collateral (Page 7) and additional information (Page 13) as applicable. These are related forms, not a mandatory linear sequence for every product.
+The main form opens the contract header (Page 3) and contract details (Page 4). From the detail form, open the repayment plan (Page 5), collateral (Page 7) and additional information (Page 13) as applicable. These are related forms, not a mandatory linear sequence for every product. An existing transaction may be restricted to viewing or deletion by the transaction framework; the reviewed edit path also rejects editing a transaction from an earlier business date.
 
 ## Enter the agreement
 
